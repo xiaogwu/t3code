@@ -1,6 +1,6 @@
 import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
 import { SearchIcon } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import type * as React from "react";
 import { cn } from "~/lib/utils";
 import { useNativeTitlebarHeight } from "~/lib/windowControlsOverlay";
@@ -20,6 +20,7 @@ import {
   DIALOG_SOLID_POPUP_CLASS,
 } from "~/components/ui/dialog-styles";
 import { Button } from "~/components/ui/button";
+import { closeOpenPopups } from "~/components/ui/open-popups";
 
 const CommandDialog = CommandDialogPrimitive.Root;
 
@@ -62,6 +63,13 @@ function CommandDialogViewport({ className, ...props }: CommandDialogPrimitive.V
   );
 }
 
+// Rendered inside the portal, so it mounts each time the palette opens.
+function CloseOpenPopups(): null {
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- popups opened before the palette would stay drawn above it
+  useEffect(closeOpenPopups, []);
+  return null;
+}
+
 function CommandDialogPopup({
   className,
   children,
@@ -73,6 +81,7 @@ function CommandDialogPopup({
   const popupRef = useRef<HTMLDivElement>(null);
   return (
     <CommandDialogPortal>
+      <CloseOpenPopups />
       <CommandDialogBackdrop onPointerDown={onBackdropPointerDown} />
       <CommandDialogViewport>
         <CommandDialogPrimitive.Popup

@@ -243,7 +243,7 @@ export function HomeRouteScreen() {
           v2ThreadSortOrder={listOptions.v2ThreadSortOrder}
           visible={visible}
         />
-        <ThreadUndoNotice visible={visible} />
+        <ThreadUndoNotice visible={visible} onOpenThread={selectThreadRoute} />
       </>
     </AndroidHomeFabLayout>
   );

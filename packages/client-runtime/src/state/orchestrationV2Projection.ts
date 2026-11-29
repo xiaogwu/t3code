@@ -341,9 +341,10 @@ export function applyOrchestrationV2ProjectionEvent(
     case "thread.pull-request-synced":
     case "thread.issue-synced":
       return { ...base, thread: event.payload, updatedAt: event.payload.updatedAt };
-    // Visited tracking, bookmarks, and tags are read state, not activity: skip the updatedAt bump.
+    // Visited tracking, bookmarks, tags and tool overrides are read/annotation state, not activity: skip the updatedAt bump.
     case "thread.visited":
     case "thread.tags-updated":
+    case "thread.tool-overrides-updated":
     case "thread.marked-unread":
     case "thread.bookmark-added":
     case "thread.bookmark-removed":
