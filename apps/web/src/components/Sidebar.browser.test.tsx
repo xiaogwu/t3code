@@ -20,7 +20,7 @@ import {
 } from "@t3tools/contracts";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi, type Mock } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { act, fakeTimers, render } from "../../test/render";
@@ -541,7 +541,7 @@ function mountThreadMenu(overrides: Partial<EnvironmentThreadShell>) {
   return { thread, threadRef };
 }
 
-function shownItems(show: { mock: { lastCall?: unknown[] } }) {
+function shownItems(show: Mock) {
   return (show.mock.lastCall?.[0] ?? []) as ReadonlyArray<ThreadMenuItem>;
 }
 
