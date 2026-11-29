@@ -185,7 +185,7 @@ it("removes the leaving thread's popup on a thread switch", async () => {
 it("keeps the popover open when Escape cancels a block drag", async () => {
   using fixture = setup();
   await using _screen = await render(<Card threadRef={threadB} inline={false} fixture={fixture} />);
-  await act(() => useRightPanelStore.getState().setThreadPanelOpen(threadB, "popover", true));
+  await act(() => useRightPanelStore.getState().setThreadPanelOpen(threadB, "popover", true, false));
   const grip = page.getByRole("button", { name: "Grip" }).element();
   grip.setAttribute("aria-pressed", "true");
   grip.focus();
