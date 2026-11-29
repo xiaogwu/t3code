@@ -43,8 +43,11 @@ import { useThreadRunningTerminalIds } from "../state/terminalSessions";
 import { useTerminalUiStateStore } from "../terminalUiStateStore";
 import { useThreadSelectionStore } from "../threadSelectionStore";
 import { readLocalApi } from "../localApi";
+import { closeSnoozeForDialog, readSnoozeForDialogState } from "../snoozeForDialog";
+import { useUiStateStore } from "../uiStateStore";
 import type { Project } from "../types";
 import Sidebar from "./Sidebar";
+import { getSidebarPeekHoldCount } from "./Sidebar.autoHide";
 import { THREAD_JUMP_HINT_SHOW_DELAY_MS } from "./Sidebar.logic";
 import { SortableThreadRow } from "./sidebar/SidebarThreadRow";
 import { SidebarProvider, useSidebar } from "./ui/sidebar";
@@ -491,6 +494,133 @@ describe("sidebar thread menu", () => {
     await userEvent.click(row, { button: "right" });
     await vi.waitFor(() => expect(show).toHaveBeenCalledTimes(2));
     expect(show.mock.lastCall?.[2]).toBe("mouse");
+  });
+});
+
+const completedRun: NonNullable<EnvironmentThreadShell["latestRun"]> = {
+  runId: "run-1" as never,
+  status: "completed",
+  assistantMessageId: null,
+  requestedAt: "2026-01-01T00:00:00.000Z",
+  startedAt: "2026-01-01T00:00:00.000Z",
+  completedAt: "2026-01-01T00:05:00.000Z",
+};
+
+type ThreadMenuItem = {
+  readonly id: string;
+  readonly label: string;
+  readonly children?: ReadonlyArray<ThreadMenuItem>;
+};
+
+function mountThreadMenu(overrides: Partial<EnvironmentThreadShell>) {
+  const activeProject = project("active");
+  const thread = { ...threadShell(activeProject.id, 0), ...overrides };
+  const threadRef = { environmentId: activeProject.environmentId, threadId: thread.id };
+  vi.mocked(readEnvironmentScope).mockReturnValue(true);
+  vi.mocked(useProjects).mockReturnValue([activeProject]);
+  vi.mocked(useQuietThreadShells).mockReturnValue([thread]);
+  vi.mocked(useThreadRouteTarget).mockReturnValue({ kind: "server", threadRef });
+  // A loaded server config is what enables the snooze entries.
+  vi.mocked(useServerConfigs).mockReturnValue(
+    new Map([
+      [
+        activeProject.environmentId,
+        { environment: { capabilities: {} } } as unknown as EnvironmentServerConfig,
+      ],
+    ]),
+  );
+  vi.mocked(useHandleNewThread).mockReturnValue({
+    activeDraftThread: null,
+    activeThread: null,
+    defaultProjectRef: { environmentId: activeProject.environmentId, projectId: activeProject.id },
+    defaultProjectFallbackReady: true,
+    handleNewThread: vi.fn().mockResolvedValue(null),
+    routeDraftId: null,
+    routeThreadRef: threadRef,
+  });
+  return { thread, threadRef };
+}
+
+function shownItems(show: { mock: { lastCall?: unknown[] } }) {
+  return (show.mock.lastCall?.[0] ?? []) as ReadonlyArray<ThreadMenuItem>;
+}
+
+describe("sidebar thread menu actions", () => {
+  it("offers Mark read on a thread marked unread", async () => {
+    using stack = new DisposableStack();
+    const { thread, threadRef } = mountThreadMenu({
+      latestRun: completedRun,
+    });
+    const show = vi.fn().mockResolvedValue(null);
+    vi.mocked(readLocalApi).mockReturnValue({ contextMenu: { show } } as unknown as LocalApi);
+    stack.defer(() => useUiStateStore.setState({ threadManuallyUnreadById: {} }));
+    useUiStateStore.getState().markThreadManuallyUnread(scopedThreadKey(threadRef));
+    await using screen = await render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+    );
+    await userEvent.click(screen.getByText(thread.title).first(), { button: "right" });
+    await vi.waitFor(() => expect(show).toHaveBeenCalledTimes(1));
+
+    const labels = shownItems(show).map((item) => item.label);
+    expect(labels).toContain("Mark read");
+    expect(labels).not.toContain("Mark unread");
+  });
+
+  it("offers Mark unread on a read thread with a completed run", async () => {
+    const { thread } = mountThreadMenu({ latestRun: completedRun });
+    const show = vi.fn().mockResolvedValue(null);
+    vi.mocked(readLocalApi).mockReturnValue({ contextMenu: { show } } as unknown as LocalApi);
+    await using screen = await render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+    );
+    await userEvent.click(screen.getByText(thread.title).first(), { button: "right" });
+    await vi.waitFor(() => expect(show).toHaveBeenCalledTimes(1));
+
+    const labels = shownItems(show).map((item) => item.label);
+    expect(labels).toContain("Mark unread");
+    expect(labels).not.toContain("Mark read");
+  });
+
+  it("opens the custom snooze dialog from Until…", async () => {
+    using stack = new DisposableStack();
+    stack.defer(closeSnoozeForDialog);
+    const { thread } = mountThreadMenu({});
+    const show = vi.fn().mockResolvedValue("snooze-for");
+    vi.mocked(readLocalApi).mockReturnValue({ contextMenu: { show } } as unknown as LocalApi);
+    await using screen = await render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+    );
+    await userEvent.click(screen.getByText(thread.title).first(), { button: "right" });
+    await vi.waitFor(() => expect(show).toHaveBeenCalledTimes(1));
+
+    const snooze = shownItems(show).find((item) => item.id === "snooze");
+    expect(snooze?.children?.find((item) => item.id === "snooze-for")?.label).toBe("Until…");
+    await vi.waitFor(() => expect(readSnoozeForDialogState().status).toBe("open"));
+  });
+
+  it("holds the sidebar peek open only while the menu is showing", async () => {
+    const { thread } = mountThreadMenu({});
+    const menu = Promise.withResolvers<string | null>();
+    const show = vi.fn().mockReturnValue(menu.promise);
+    vi.mocked(readLocalApi).mockReturnValue({ contextMenu: { show } } as unknown as LocalApi);
+    const holdsBefore = getSidebarPeekHoldCount();
+    await using screen = await render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+    );
+    await userEvent.click(screen.getByText(thread.title).first(), { button: "right" });
+    await vi.waitFor(() => expect(show).toHaveBeenCalledTimes(1));
+    expect(getSidebarPeekHoldCount()).toBe(holdsBefore + 1);
+
+    menu.resolve(null);
+    await vi.waitFor(() => expect(getSidebarPeekHoldCount()).toBe(holdsBefore));
   });
 });
 
