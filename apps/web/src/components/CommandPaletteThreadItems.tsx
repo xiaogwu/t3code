@@ -22,7 +22,7 @@ import type {
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { MessageSquareIcon } from "lucide-react";
-import { useState } from "react";
+import { createContext, use, useState } from "react";
 import { useGT, useMessages } from "gt-react";
 
 import {
@@ -39,10 +39,12 @@ import {
 import { useThreadSearch } from "../state/queries";
 import { primaryServerProvidersAtom } from "../state/server";
 import { threadEnvironment } from "../state/threads";
+import { useStableCallback } from "../hooks/useStableCallback";
 import { useAtomCommand } from "../state/use-atom-command";
 import { buildThreadRouteParams } from "../threadRoutes";
 import { useThreadMessageRevealStore } from "../threadMessageRevealStore";
 import { formatRelativeTimeLabel } from "../timestampFormat";
+import type { SidebarThreadSummary } from "../types";
 import { useUiStateStore } from "../uiStateStore";
 import { buildThreadActionItems, ITEM_ICON_CLASS } from "./CommandPalette.logic";
 import { useEnvironmentLookups, useProjectLookups } from "./CommandPaletteLookups";
@@ -76,6 +78,22 @@ function useProviderEntryByEnvironmentAndInstanceId() {
   );
 }
 
+/**
+ * The query thread rows match a pull request number against. A context, so typing re-renders
+ * only the number, not every thread row.
+ */
+export const CommandPaletteThreadQueryContext = createContext("");
+
+function PaletteThreadPullRequestNumber({ thread }: { thread: SidebarThreadSummary }) {
+  return (
+    <ThreadSearchPullRequestNumber
+      thread={thread}
+      query={use(CommandPaletteThreadQueryContext)}
+      settled={thread.settledOverride === "settled"}
+    />
+  );
+}
+
 function useConnectedThreadSearch(query: string, scope: OrchestrationThreadSearchScope) {
   const { environments } = useEnvironments();
   const { projectEnvironmentLocationById } = useEnvironmentLookups();
@@ -106,47 +124,27 @@ function useConnectedThreadSearch(query: string, scope: OrchestrationThreadSearc
   return { environmentIds, threadSearch, contentMatchByKey };
 }
 
+type PaletteActiveThread = { readonly environmentId: EnvironmentId; readonly id: ThreadId };
+
 /**
- * Every visible thread as a palette item, plus, for a non-empty
- * `threadSearchQuery`, the threads whose messages match, best first.
- * `scope: "archived"` searches archived threads instead; the caller builds those items
- * from `contentMatchByKey` because archived shells are not in the client's shell list.
+ * Every visible thread as a palette item. Its own hook, so the rows are cached on the
+ * threads alone and keep their identity while the query changes.
  */
-export function useCommandPaletteThreadItems(input: {
-  readonly activeThread: { readonly environmentId: EnvironmentId; readonly id: ThreadId } | null;
-  readonly threadSearchQuery: string;
-  readonly scope: OrchestrationThreadSearchScope;
+function useThreadActionItems(input: {
+  readonly activeThread: PaletteActiveThread | null;
+  readonly runThread: (thread: SidebarThreadSummary) => Promise<void>;
 }) {
-  const { activeThread, threadSearchQuery, scope } = input;
+  const { activeThread, runThread } = input;
   const messages = useMessages();
   const gt = useGT();
-  const navigate = useNavigate();
   const threads = useVisibleThreadShells();
   const delegatedUnderParent = useDelegatedUnderParent();
+  const { environments } = useEnvironments();
   const { projectEnvironmentLocationById } = useEnvironmentLookups();
   const providerEntryByEnvironmentAndInstanceId = useProviderEntryByEnvironmentAndInstanceId();
-  const {
-    environmentIds,
-    threadSearch: messageSearch,
-    contentMatchByKey,
-  } = useConnectedThreadSearch(threadSearchQuery, scope);
   const { projectByKey } = useProjectLookups();
-  const visitThread = useAtomCommand(threadEnvironment.visit, { reportFailure: false });
-  // Ranking is relative to when the palette opened, so rows do not reorder as time passes.
-  const [now] = useState(() => Date.now());
   const threadLastVisitedAtById = useUiStateStore((store) => store.threadLastVisitedAtById);
-  // Called after navigating to an unarchived thread: its content hit scrolls to the
-  // message it matched. Requesting before navigation resolves would be cleared by
-  // the thread switch. Active message rows open find at the message instead.
-  const requestContentMatchReveal = (ref: ScopedThreadRef) => {
-    const messageId = contentMatchByKey.get(threadSearchMatchKey(ref))?.messageId;
-    if (messageId !== undefined) {
-      useThreadMessageRevealStore.getState().requestReveal(ref, messageId);
-    }
-  };
-
-  const { environments } = useEnvironments();
-  const threadItems = buildThreadActionItems(
+  return buildThreadActionItems(
     {
       threads,
       delegatedUnderParent,
@@ -162,11 +160,7 @@ export function useCommandPaletteThreadItems(input: {
       renderLeadingContent: (thread) => <ThreadRowLeadingStatus thread={thread} />,
       renderTrailingContent: (thread) => (
         <>
-          <ThreadSearchPullRequestNumber
-            thread={thread}
-            query={threadSearchQuery}
-            settled={thread.settledOverride === "settled"}
-          />
+          <PaletteThreadPullRequestNumber thread={thread} />
           <ThreadRowTrailingStatus thread={thread} />
         </>
       ),
@@ -207,39 +201,76 @@ export function useCommandPaletteThreadItems(input: {
           unread: hasUnseenCompletion({ ...thread, lastVisitedAt }),
         };
       },
-      runThread: async (thread) => {
-        // A pick sends its open with the query, always, so the server records
-        // it; the thread view then skips its own open. The open thread is no pick.
-        const isOpen =
-          activeThread?.environmentId === thread.environmentId && activeThread.id === thread.id;
-        if (threadSearchQuery.trim().length > 0 && !threadSearchQuery.startsWith(">") && !isOpen) {
-          // oxlint-disable-next-line react/purity -- runs in an event handler (oxc#27309)
-          claimThreadOpen(thread.environmentId, thread.id, Date.now());
-        }
-        if (
-          threadSearchQuery.trim().length > 0 &&
-          !threadSearchQuery.startsWith(">") &&
-          thread.lastVisitedAt !== undefined &&
-          !isOpen
-        ) {
-          void visitThread({
-            environmentId: thread.environmentId,
-            input: {
-              threadId: thread.id,
-              visitedAt: thread.updatedAt,
-              opened: true,
-              searchQuery: pickedQuery(threadSearchQuery),
-            },
-          });
-        }
-        await navigate({
-          to: "/$environmentId/$threadId",
-          params: buildThreadRouteParams(scopeThreadRef(thread.environmentId, thread.id)),
-        });
-      },
+      runThread,
     },
     messages,
   );
+}
+
+/**
+ * Every visible thread as a palette item, plus, for a non-empty
+ * `threadSearchQuery`, the threads whose messages match, best first.
+ * `scope: "archived"` searches archived threads instead; the caller builds those items
+ * from `contentMatchByKey` because archived shells are not in the client's shell list.
+ */
+export function useCommandPaletteThreadItems(input: {
+  readonly activeThread: PaletteActiveThread | null;
+  readonly threadSearchQuery: string;
+  readonly scope: OrchestrationThreadSearchScope;
+}) {
+  const { activeThread, threadSearchQuery, scope } = input;
+  const messages = useMessages();
+  const navigate = useNavigate();
+  const {
+    environmentIds,
+    threadSearch: messageSearch,
+    contentMatchByKey,
+  } = useConnectedThreadSearch(threadSearchQuery, scope);
+  const visitThread = useAtomCommand(threadEnvironment.visit, { reportFailure: false });
+  // Ranking is relative to when the palette opened, so rows do not reorder as time passes.
+  const [now] = useState(() => Date.now());
+  // Rows already shown keep their places when a slower environment answers.
+  const [shownOrder, setShownOrder] = useState<ShownOrder | null>(null);
+  // Reads the query when picked, so the rows need not be rebuilt on every keystroke.
+  const runThread = useStableCallback(async (thread: SidebarThreadSummary) => {
+    // A pick sends its open with the query, always, so the server records
+    // it; the thread view then skips its own open. The open thread is no pick.
+    const isOpen =
+      activeThread?.environmentId === thread.environmentId && activeThread.id === thread.id;
+    if (threadSearchQuery.trim().length > 0 && !threadSearchQuery.startsWith(">") && !isOpen) {
+      claimThreadOpen(thread.environmentId, thread.id, Date.now());
+    }
+    if (
+      threadSearchQuery.trim().length > 0 &&
+      !threadSearchQuery.startsWith(">") &&
+      thread.lastVisitedAt !== undefined &&
+      !isOpen
+    ) {
+      void visitThread({
+        environmentId: thread.environmentId,
+        input: {
+          threadId: thread.id,
+          visitedAt: thread.updatedAt,
+          opened: true,
+          searchQuery: pickedQuery(threadSearchQuery),
+        },
+      });
+    }
+    await navigate({
+      to: "/$environmentId/$threadId",
+      params: buildThreadRouteParams(scopeThreadRef(thread.environmentId, thread.id)),
+    });
+  });
+  // Called after navigating to an unarchived thread: its content hit scrolls to the
+  // message it matched. Requesting before navigation resolves would be cleared by
+  // the thread switch. Active message rows open find at the message instead.
+  const requestContentMatchReveal = (ref: ScopedThreadRef) => {
+    const messageId = contentMatchByKey.get(threadSearchMatchKey(ref))?.messageId;
+    if (messageId !== undefined) {
+      useThreadMessageRevealStore.getState().requestReveal(ref, messageId);
+    }
+  };
+  const threadItems = useThreadActionItems({ activeThread, runThread });
 
   const itemByValue = new Map(threadItems.map((item) => [item.value, item]));
   const itemForMatch = (match: EnvironmentThreadSearchMatch) =>
@@ -279,8 +310,6 @@ export function useCommandPaletteThreadItems(input: {
     ];
   });
 
-  // Rows already shown keep their places when a slower environment answers.
-  const [shownOrder, setShownOrder] = useState<ShownOrder | null>(null);
   const order = nextShownOrder(
     shownOrder,
     messageSearch.query,

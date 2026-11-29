@@ -1,6 +1,9 @@
 import * as Migrator from "effect/sql/Migrator";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
+import * as Option from "effect/Option";
+import * as Ref from "effect/Ref";
+import * as DatabaseMigrationProgress from "./DatabaseMigrationProgress.ts";
 import {
   DATABASE_MIGRATION_PROGRESS_MESSAGE,
   DATABASE_MIGRATIONS_FINISHED_MESSAGE,
@@ -134,6 +137,25 @@ import Migration0107 from "./Migrations/107_TurnStartReadIndexes.ts";
 // Upstream ships these as 101-102.
 import Migration0108 from "./Migrations/108_DelegatedTaskReadIndexes.ts";
 import Migration0109 from "./Migrations/109_ThreadItemCounts.ts";
+// Upstream ships these as 103-120.
+import Migration0110 from "./Migrations/110_IssueTrackerAdditionalScopes.ts";
+import Migration0111 from "./Migrations/111_ProjectionProjectsTrackedFolders.ts";
+import Migration0112 from "./Migrations/112_TaskFolders.ts";
+import Migration0113 from "./Migrations/113_WorktreePathKeyIndex.ts";
+import Migration0114 from "./Migrations/114_DeferredSlashCommandIndex.ts";
+import Migration0115 from "./Migrations/115_AgentFeedback.ts";
+import Migration0116 from "./Migrations/116_IssueTrackerAccounts.ts";
+import Migration0117 from "./Migrations/117_Workflows.ts";
+import Migration0118 from "./Migrations/118_SupersededRunAttemptIndex.ts";
+import Migration0119 from "./Migrations/119_LayoutCommandApprovals.ts";
+import Migration0120 from "./Migrations/120_WorkflowSkippedRuns.ts";
+import Migration0121 from "./Migrations/121_WorkflowRunIndexes.ts";
+import Migration0122 from "./Migrations/122_WorkflowRunTags.ts";
+import Migration0123 from "./Migrations/123_ForkHistoryMembership.ts";
+import Migration0124 from "./Migrations/124_WorkflowMailSender.ts";
+import Migration0125 from "./Migrations/125_WorkflowPools.ts";
+import Migration0126 from "./Migrations/126_WorkflowRunSubject.ts";
+import Migration0127 from "./Migrations/127_PeerLinkReachabilityErrors.ts";
 
 // Upstream ships this as 079.
 import Migration0086 from "./Migrations/086_DelegatedRecoveryIndexes.ts";
@@ -275,6 +297,25 @@ export const migrationEntries = [
   // Upstream ships these as 101-102.
   [108, "DelegatedTaskReadIndexes", Migration0108],
   [109, "ThreadItemCounts", Migration0109],
+  // Upstream ships these as 103-120.
+  [110, "IssueTrackerAdditionalScopes", Migration0110],
+  [111, "ProjectionProjectsTrackedFolders", Migration0111],
+  [112, "TaskFolders", Migration0112],
+  [113, "WorktreePathKeyIndex", Migration0113],
+  [114, "DeferredSlashCommandIndex", Migration0114],
+  [115, "AgentFeedback", Migration0115],
+  [116, "IssueTrackerAccounts", Migration0116],
+  [117, "Workflows", Migration0117],
+  [118, "SupersededRunAttemptIndex", Migration0118],
+  [119, "LayoutCommandApprovals", Migration0119],
+  [120, "WorkflowSkippedRuns", Migration0120],
+  [121, "WorkflowRunIndexes", Migration0121],
+  [122, "WorkflowRunTags", Migration0122],
+  [123, "ForkHistoryMembership", Migration0123],
+  [124, "WorkflowMailSender", Migration0124],
+  [125, "WorkflowPools", Migration0125],
+  [126, "WorkflowRunSubject", Migration0126],
+  [127, "PeerLinkReachabilityErrors", Migration0127],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);
@@ -363,6 +404,7 @@ export const runMigrations = Effect.fn("runMigrations")(function* ({
   // Upstream reconciles V2 preview ledgers (OrchestrationV2 at 53 or 54) here.
   // The fork drops it: no fork store recorded V2 there, and its renumbering
   // targets ids 54-56, which the fork already uses.
+  const progress = yield* Effect.serviceOption(DatabaseMigrationProgress.DatabaseMigrationProgress);
   // The desktop waits past its readiness budget until the finished line follows this one.
   const hasPending = yield* hasPendingMigrations();
   if (hasPending) yield* Effect.log(DATABASE_MIGRATIONS_STARTED_MESSAGE);
@@ -389,17 +431,26 @@ export const runMigrations = Effect.fn("runMigrations")(function* ({
   // One transaction per migration: an index build on a large database can take minutes, and a
   // restart then resumes after the last finished migration instead of rolling all of them back.
   const executedMigrations: Array<readonly [id: number, name: string]> = [];
-  for (const [index, [id, name]] of pending.entries()) {
-    if (latestRecordedId > 0) {
-      yield* Effect.log(DATABASE_MIGRATION_PROGRESS_MESSAGE).pipe(
-        Effect.annotateLogs({
-          migration: `${id}_${name}`,
-          progress: `${index + 1} of ${pending.length}`,
-        }),
-      );
+  yield* Effect.gen(function* () {
+    for (const [index, [id, name]] of pending.entries()) {
+      if (Option.isSome(progress)) {
+        yield* Ref.set(progress.value.current, { current: index + 1, total: pending.length });
+      }
+      if (latestRecordedId > 0) {
+        yield* Effect.log(
+          `${DATABASE_MIGRATION_PROGRESS_MESSAGE} (${index + 1} of ${pending.length})`,
+        ).pipe(
+          Effect.annotateLogs({
+            migration: `${id}_${name}`,
+            progress: `${index + 1} of ${pending.length}`,
+          }),
+        );
+      }
+      executedMigrations.push(...(yield* run({ loader: makeMigrationLoader(id) })));
     }
-    executedMigrations.push(...(yield* run({ loader: makeMigrationLoader(id) })));
-  }
+  }).pipe(
+    Effect.ensuring(Option.isSome(progress) ? Ref.set(progress.value.current, null) : Effect.void),
+  );
   const migrations = executedMigrations.map(([id, name]) => `${id}_${name}`);
   yield* migrations.length === 0
     ? Effect.logDebug("Database schema is current")

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { REPLY_BLOCK_PROPERTY, rehypeMarkReplyBlocks } from "./markdownReplyBlocks";
+import { REPLY_BLOCK_PROPERTY, addReplyBlocks, rehypeMarkReplyBlocks } from "./markdownReplyBlocks";
 
 type Node = {
   type: string;
@@ -63,5 +63,23 @@ describe("rehypeMarkReplyBlocks", () => {
     expect(
       replyBlocks(el("blockquote", el("p", text("Quoted one")), el("p", text("Quoted two")))),
     ).toEqual(["p:Quoted one", "p:Quoted two"]);
+  });
+});
+
+describe("addReplyBlocks", () => {
+  it("ends inline blocks with a reply button, leaving code blocks to their action row", () => {
+    const tree: Node = {
+      type: "root",
+      children: [
+        el("p", text("Para")),
+        el("pre", el("code", text("x"))),
+        el("ul", el("li", text("Item"))),
+      ],
+    };
+    addReplyBlocks(tree as never);
+    const [paragraph, pre, list] = tree.children ?? [];
+    expect(paragraph?.children?.at(-1)?.tagName).toBe("button");
+    expect(pre?.children?.at(-1)?.tagName).toBe("code");
+    expect(list?.children?.[0]?.children?.at(-1)?.properties?.dataReplyBlockButton).toBe("");
   });
 });

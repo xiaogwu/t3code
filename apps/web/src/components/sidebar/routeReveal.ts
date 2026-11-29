@@ -116,6 +116,15 @@ export function useActiveRowReveal(
     ) {
       return undefined;
     }
+    const isManual = reveal.manualKey === rowKey;
+    const revealInPlace = reveal.pendingKey === rowKey && reveal.pendingInPlace === true;
+    // A row under the pointer was just clicked, so it is in view. These cases skip the scroll,
+    // so settle them before measuring: this runs mid-commit, where a measure forces layout.
+    if (!isManual && (revealInPlace || autoReveal === "off" || row.matches(":hover"))) {
+      completeSidebarRouteReveal(reveal);
+      mountRevealOwed.current = false;
+      return undefined;
+    }
     // The closed narrow sheet keeps rows mounted but hidden, and opening it does not
     // re-render them, so wait for the row to get a box before spending the reveal.
     if (row.getClientRects().length === 0) {
@@ -131,11 +140,10 @@ export function useActiveRowReveal(
       scrollRow(row, true);
       return undefined;
     }
-    const revealInPlace = reveal.pendingKey === rowKey && reveal.pendingInPlace === true;
     completeSidebarRouteReveal(reveal);
     mountRevealOwed.current = false;
-    if (autoReveal === "off" || revealInPlace) return undefined;
-    scrollRow(row, false);
+    // Keyboard activation can come from a focused row scrolled out of view.
+    row.scrollIntoView({ block: "nearest" });
     return undefined;
   };
   const revealNow = (manual: boolean) => {

@@ -15,7 +15,7 @@ layer("062_OrchestrationV2", (it) => {
     Effect.sync(() => {
       assert.deepStrictEqual(
         migrationEntries.map(([id]) => id),
-        Array.from({ length: 109 }, (_, index) => index + 1),
+        Array.from({ length: 127 }, (_, index) => index + 1),
       );
     }),
   );
@@ -75,6 +75,24 @@ layer("062_OrchestrationV2", (it) => {
         [107, "TurnStartReadIndexes"],
         [108, "DelegatedTaskReadIndexes"],
         [109, "ThreadItemCounts"],
+        [110, "IssueTrackerAdditionalScopes"],
+        [111, "ProjectionProjectsTrackedFolders"],
+        [112, "TaskFolders"],
+        [113, "WorktreePathKeyIndex"],
+        [114, "DeferredSlashCommandIndex"],
+        [115, "AgentFeedback"],
+        [116, "IssueTrackerAccounts"],
+        [117, "Workflows"],
+        [118, "SupersededRunAttemptIndex"],
+        [119, "LayoutCommandApprovals"],
+        [120, "WorkflowSkippedRuns"],
+        [121, "WorkflowRunIndexes"],
+        [122, "WorkflowRunTags"],
+        [123, "ForkHistoryMembership"],
+        [124, "WorkflowMailSender"],
+        [125, "WorkflowPools"],
+        [126, "WorkflowRunSubject"],
+        [127, "PeerLinkReachabilityErrors"],
       ]);
       assert.deepStrictEqual(yield* runMigrations(), []);
 
