@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { AssistantThreadBookmark } from "@t3tools/contracts";
 
-import { findOverlappingBookmark } from "./threadBookmarks.logic";
+import { findOverlappingBookmark, orderThreadMarks } from "./threadBookmarks.logic";
 
 function bookmark(
   id: string,
@@ -82,5 +82,60 @@ describe("findOverlappingBookmark", () => {
       end: 110,
     });
     expect(found).toBeNull();
+  });
+});
+
+describe("orderThreadMarks", () => {
+  const messages = [
+    { id: "u1", role: "user", text: "first question" },
+    { id: "a1", role: "assistant", text: "first answer" },
+    { id: "u2", role: "user", text: "second question" },
+    { id: "a2", role: "assistant", text: "second answer" },
+  ];
+
+  it("orders by message, then by position within the message", () => {
+    const result = orderThreadMarks(
+      [
+        bookmark("late", { messageId: "a2", start: 0, end: 3 }),
+        bookmark("b", { messageId: "a1", start: 20, end: 30 }),
+        bookmark("a", { messageId: "a1", start: 5, end: 9 }),
+      ],
+      messages,
+    );
+    expect(result.map((mark) => mark.bookmark.id)).toEqual(["a", "b", "late"]);
+  });
+
+  it("resolves the last user message before each mark", () => {
+    const result = orderThreadMarks(
+      [
+        bookmark("x", { messageId: "a1", start: 0, end: 1 }),
+        bookmark("y", { messageId: "a2", start: 0, end: 1 }),
+      ],
+      messages,
+    );
+    expect(result.map((mark) => mark.prompt)).toEqual(["first question", "second question"]);
+  });
+
+  it("has no prompt when no user message precedes the mark", () => {
+    const result = orderThreadMarks(
+      [bookmark("x", { messageId: "a1", start: 0, end: 1 })],
+      [{ id: "a1", role: "assistant", text: "hi" }],
+    );
+    expect(result[0]?.prompt).toBeNull();
+  });
+
+  it("puts marks on unloaded history first, oldest first", () => {
+    const older = { ...bookmark("old", { messageId: "gone", start: 0, end: 1 }) };
+    const newer = {
+      ...bookmark("new", { messageId: "gone-2", start: 0, end: 1 }),
+      createdAt: "2026-02-01T00:00:00.000Z",
+    } as AssistantThreadBookmark;
+    const result = orderThreadMarks(
+      [bookmark("loaded", { messageId: "a1", start: 0, end: 1 }), newer, older],
+      messages,
+    );
+    expect(result.map((mark) => mark.bookmark.id)).toEqual(["old", "new", "loaded"]);
+    expect(result[0]?.prompt).toBeNull();
+    expect(result[1]?.prompt).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 import type {
+  AssistantThreadBookmark,
   EditorId,
   EnvironmentId,
   ProjectId,
@@ -31,6 +32,10 @@ import {
   type ThreadDetailsUsageInput,
 } from "./ThreadDetailsUsage";
 import { ThreadDetailsTasks } from "./ThreadDetailsTasks";
+import { ThreadDetailsMarks } from "./ThreadDetailsMarks";
+import type { ThreadMark } from "../../lib/threadBookmarks.logic";
+import { assistantCitationNavigation } from "../../lib/assistantCitationNavigation";
+import { useNavigate } from "@tanstack/react-router";
 import type { TaskListPlan } from "../../session-logic";
 import { ThreadDetailsItemsMenuItems } from "./ThreadDetailsItemsMenu";
 import {
@@ -99,11 +104,14 @@ interface ThreadDetailsPanelProps extends Pick<
   onDeleteProjectScript: (scriptId: string) => Promise<ProjectScriptActionResult>;
   usage: ThreadDetailsUsageInput;
   taskList: TaskListPlan | null;
+  marks: ReadonlyArray<ThreadMark>;
+  onRemoveMark?: ((bookmark: AssistantThreadBookmark) => void) | undefined;
 }
 
 export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
   const visible = useClientSettings(resolveThreadDetailsVisibility);
   const order = useClientSettings(resolveThreadDetailsOrder);
+  const navigate = useNavigate();
   const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null);
   const t3File = useT3ProjectFileState(
     props.environmentId,
@@ -310,6 +318,17 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 threadId={props.threadId}
                 showLineage={visible.lineage}
                 showSideChats={visible.sideChats}
+              />
+            ) : null,
+          marks:
+            density !== "essential" && !props.draftId && visible.marks && props.marks.length > 0 ? (
+              <ThreadDetailsMarks
+                marks={props.marks}
+                compact={density !== "full"}
+                onOpen={(bookmark) =>
+                  void navigate(assistantCitationNavigation(bookmark.citation, null))
+                }
+                onRemove={props.onRemoveMark}
               />
             ) : null,
           tasks:
