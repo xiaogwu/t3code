@@ -39,13 +39,15 @@ vi.mock("../hooks/useHandleNewThread", async (original) => {
     ...actual,
     useHandleNewThread: () => ({
       ...actual.useHandleNewThread(),
-      activeThread: entities.activeThread,
+      activeThread: entities.activeThread ?? null,
       handleNewThread: entities.handleNewThread,
     }),
   };
 });
 vi.mock("../state/entities", async (original) => ({
   ...(await original<typeof import("../state/entities")>()),
+  readThreadShell: () => entities.activeThread ?? null,
+  readEnvironmentServerConfigLoaded: () => true,
   useProjects: () => entities.projects,
   useVisibleThreadShells: () => entities.threads,
   useDelegatedUnderParent: () => entities.delegatedUnderParent,
@@ -383,5 +385,35 @@ describe("CommandPalette open intents", () => {
 
     await userEvent.keyboard("{Escape}");
     await expect.element(palette).not.toBeInTheDocument();
+  });
+});
+
+describe("CommandPalette current thread actions", () => {
+  it("lists each action of the open thread once", async () => {
+    setup({
+      projects: [makeProject("acme")],
+      activeThread: makeThreadFixture({
+        environmentId: EnvironmentId.make("local"),
+        projectId: ProjectId.make("acme"),
+        title: "Open thread",
+      }),
+    });
+    await using _screen = await render(<CommandPalette>{null}</CommandPalette>, {
+      router: "/local/thread-test",
+    });
+
+    openCommandPalette({ query: "" });
+    await expect.element(page.getByRole("option").first()).toBeVisible();
+    const titles = [...document.querySelectorAll("[role=option]")]
+      .map((option) => option.textContent ?? "")
+      .filter((text) => !text.includes("Settings ·"));
+
+    expect(titles.filter((title, index) => titles.indexOf(title) !== index)).toEqual([]);
+    expect(titles.filter((title) => /^Reveal/.test(title))).toEqual(["Reveal Thread in Sidebar"]);
+    expect(titles.filter((title) => /^Export/.test(title))).toEqual([
+      "Export thread as Markdown",
+      "Export thread as HTML",
+      "Export thread as PDF",
+    ]);
   });
 });
