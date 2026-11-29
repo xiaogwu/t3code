@@ -13239,5 +13239,9 @@
   "9a0d4e2bbb72187d": "To pick up a block, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel.",
   "e4ed2fe1630d8098": "{item} is over {target}.",
   "b0fd34adb523d69c": "Dropped {item} at {target}.",
-  "f8dbc1bf18416476": "{item} is back in its place."
+  "f8dbc1bf18416476": "{item} is back in its place.",
+  "a3752c215f4da423": "Marks",
+  "4593f97013325c87": "Marks",
+  "dd7154ded192d9a2": "from \"{prompt}\" · {date}",
+  "1f98b7ad6b925b0b": "Remove mark"
 }

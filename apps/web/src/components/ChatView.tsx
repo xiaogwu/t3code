@@ -79,6 +79,7 @@ import {
   AuthPreviewOperateScope,
   AuthTerminalOperateScope,
   type AssistantCitation,
+  type AssistantThreadBookmark,
   type ChatFileAttachment,
   type ThreadBookmarkId,
   type EnvironmentId,
@@ -185,6 +186,7 @@ import { DEFAULT_INTERACTION_MODE, type ChatMessage } from "../types";
 import { buildThreadRouteParams } from "../threadRoutes";
 import { useTheme } from "../hooks/useTheme";
 import { copyThreadReference } from "../lib/copyThreadReference";
+import { orderThreadMarks } from "../lib/threadBookmarks.logic";
 import { subscribeSnapShotComposerFocus } from "../lib/desktopSnapShot";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { FileMetadataThreadProvider } from "../hooks/FileMetadataThreadProvider";
@@ -1740,6 +1742,7 @@ export default function ChatView(props: ChatViewProps) {
   const timelineMessages = timelineEntries.flatMap((entry) =>
     entry.kind === "message" ? [entry.message] : [],
   );
+  const threadMarks = orderThreadMarks(serverProjection?.thread.bookmarks ?? [], timelineMessages);
   const timelineEmpty = timelineEntries.length === 0 && !hasStreamedTimelineRows;
   const displayedTimelineKey = activeThreadKey ?? routeThreadKey;
   const displayedThreadRef = parseScopedThreadKey(displayedTimelineKey);
@@ -4303,6 +4306,13 @@ export default function ChatView(props: ChatViewProps) {
                     contextWindow: activeContextWindow,
                   }}
                   taskList={findLatestTaskList(serverProjection)}
+                  marks={threadMarks}
+                  {...(canOperateThread && serverProjection?.thread.archivedAt == null
+                    ? {
+                        onRemoveMark: (bookmark: AssistantThreadBookmark) =>
+                          toggleThreadBookmarkStable(bookmark.citation, bookmark.id),
+                      }
+                    : {})}
                 />
 
                 <PullRequestThreadDialogHost
