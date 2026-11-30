@@ -87,6 +87,7 @@ function makeFakeBrowserWindow() {
     copyImageAt: vi.fn(),
     focus: vi.fn(),
     isDestroyed: vi.fn(() => false),
+    isFocused: vi.fn(() => true),
     getURL: vi.fn(() => "t3code-dev://app/"),
     getZoomLevel: vi.fn(() => zoomLevel),
     getZoomFactor: vi.fn(() => 1.2 ** zoomLevel),
@@ -156,6 +157,8 @@ function makeFakeBrowserWindow() {
     isMinimized: window.isMinimized,
     loadURL: window.loadURL,
     maximize: window.maximize,
+    isPageFocused: webContents.isFocused,
+    focusPage: webContents.focus,
     openDevTools: webContents.openDevTools,
     reload: webContents.reload,
     reloadIgnoringCache: webContents.reloadIgnoringCache,
@@ -1274,6 +1277,40 @@ describe("DesktopWindow", () => {
         assert.deepEqual(mainWindowBoundsUpdates, [{ x: 160, y: 100, width: 1360, height: 900 }]);
       }).pipe(Effect.provide(layer));
     }),
+  );
+
+  it.effect.each([
+    { pageFocused: false, refocuses: true },
+    { pageFocused: true, refocuses: false },
+  ])(
+    "restores page focus when the window gains focus ($pageFocused)",
+    ({ pageFocused, refocuses }) =>
+      Effect.gen(function* () {
+        const fakeWindow = makeFakeBrowserWindow();
+        const createCount = yield* Ref.make(0);
+        const mainWindow = yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none());
+        const layer = layerTest({
+          window: fakeWindow.window,
+          createCount,
+          mainWindow,
+          mainWindowBoundsUpdates: [],
+        });
+
+        yield* Effect.gen(function* () {
+          const desktopWindow = yield* DesktopWindow.DesktopWindow;
+          yield* desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773"));
+
+          const focus = fakeWindow.windowListeners.get("focus");
+          if (!focus) {
+            return yield* Effect.die("window focus listener was not registered");
+          }
+          fakeWindow.isPageFocused.mockReturnValue(pageFocused);
+          fakeWindow.focusPage.mockClear();
+          focus();
+
+          assert.equal(fakeWindow.focusPage.mock.calls.length, refocuses ? 1 : 0);
+        }).pipe(Effect.provide(layer));
+      }),
   );
 
   it.effect("persists normal bounds and state for a maximized window", () =>

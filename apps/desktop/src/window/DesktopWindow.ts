@@ -897,6 +897,11 @@ export const make = Effect.gen(function* () {
       event.preventDefault();
       window.setTitle(environment.displayName);
     });
+    // macOS can return key focus to the window without restoring it to the page
+    // after a link opens in another app, leaving the page deaf to clicks and keys.
+    window.on("focus", () => {
+      if (!window.isDestroyed() && !window.webContents.isFocused()) window.webContents.focus();
+    });
     window.on("resize", scheduleBoundsPersist);
     window.on("move", scheduleBoundsPersist);
     window.on("maximize", scheduleBoundsPersist);
