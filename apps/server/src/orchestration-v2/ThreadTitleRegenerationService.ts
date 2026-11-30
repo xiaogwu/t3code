@@ -37,8 +37,8 @@ export class ThreadTitleRegenerationService extends Context.Service<
   {
     /**
      * `initial` and `regenerate` complete the in-flight marker `requestId` armed.
-     * `policy` runs after each run, never arms a marker, and re-titles every
-     * `refreshEveryTurns`th run or once the title stops matching its rule.
+     * `policy` runs after each run, never arms a marker, and re-titles after the first run,
+     * every `refreshEveryTurns`th run, or once the title stops matching its rule.
      */
     readonly execute: (input: {
       readonly threadId: ThreadId;
@@ -279,7 +279,8 @@ const make = Effect.gen(function* () {
         linkedPullRequestUrls,
       );
       if (kind.type === "policy") {
-        const due = kind.runOrdinal % policy.defaults.refreshEveryTurns === 0;
+        const due =
+          kind.runOrdinal === 1 || kind.runOrdinal % policy.defaults.refreshEveryTurns === 0;
         const titleMissesRule =
           plan.type === "template"
             ? plan.title !== currentTitle
