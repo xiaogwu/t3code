@@ -1217,6 +1217,7 @@ describe("title policy", () => {
             kind: { type: "policy", runOrdinal },
           });
 
+        yield* afterRun(2);
         yield* afterRun(3);
         assert.equal(harness.generateThreadTitle.mock.calls.length, 0);
         assert.equal((yield* titleState(threadId)).title, "Seed title");
@@ -1247,6 +1248,49 @@ describe("title policy", () => {
         assert.deepEqual(yield* titleState(threadId), { title: "Mine", provenance: "manual" });
       }).pipe(Effect.provide(harness.layer));
     }),
+  );
+
+  it.effect(
+    "re-titles after the first run even when the opening title already has the prefix",
+    () =>
+      Effect.gen(function* () {
+        let next = "PR#4821: Review PR 4821";
+        const harness = makeHarness({ generateTitle: () => Effect.succeed({ title: next }) });
+        yield* Effect.gen(function* () {
+          const service = yield* ThreadTitleRegeneration.ThreadTitleRegenerationService;
+          const threadId = yield* createThread({ command: "first:create", thread: "thread:first" });
+          yield* dispatchUserMessage({
+            command: "first:m1",
+            threadId,
+            text: `/pr-review ${PR_URL}`,
+          });
+          const requestId = yield* armRegeneration({ command: "first:title", threadId });
+          yield* service.execute({
+            threadId,
+            requestId,
+            kind: { type: "initial", messageId: MessageId.make("first:m1:message") },
+          });
+          assert.equal((yield* titleState(threadId)).title, "PR#4821: Review PR 4821");
+          const afterRun = (runOrdinal: number) =>
+            service.execute({
+              threadId,
+              requestId: CommandId.make(`first:policy:${runOrdinal}`),
+              kind: { type: "policy", runOrdinal },
+            });
+
+          yield* afterRun(2);
+          yield* afterRun(3);
+          assert.equal(harness.generateThreadTitle.mock.calls.length, 1);
+
+          next = "Prevent sidebar scroll resets";
+          yield* afterRun(1);
+          assert.equal(harness.generateThreadTitle.mock.calls.length, 2);
+          assert.equal(
+            (yield* titleState(threadId)).title,
+            "PR#4821: Prevent sidebar scroll resets",
+          );
+        }).pipe(Effect.provide(harness.layer));
+      }),
   );
 
   it.effect("drops a policy title once the title it replaced has changed", () =>

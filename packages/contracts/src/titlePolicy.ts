@@ -56,7 +56,7 @@ export type TitlePolicyExample = typeof TitlePolicyExample.Type;
 
 export const TitlePolicyDefaults = Schema.Struct({
   maxCharacters: Schema.Int.check(Schema.isGreaterThan(0)),
-  /** Re-title every Nth turn of a thread. */
+  /** Re-title after the first run and every Nth run of a thread. */
   refreshEveryTurns: Schema.Int.check(Schema.isGreaterThan(0)),
   /** Not read by the server; kept so saved v1 policies still decode. */
   renameOnGoalChange: Schema.Boolean,
