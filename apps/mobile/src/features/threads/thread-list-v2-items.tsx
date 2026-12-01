@@ -24,14 +24,10 @@ import {
   formatWorkingDurationLabel,
   resolveThreadWorkingStartedAt,
 } from "@t3tools/client-runtime/state/models";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-} from "@t3tools/contracts";
+import { type EnvironmentId, type EnvironmentMachineKind } from "@t3tools/contracts";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
-import { canSnooze } from "@t3tools/client-runtime/state/thread-settled";
+import { canSnooze, type SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import type { MenuAction } from "@react-native-menu/menu";
 import { useNavigation } from "@react-navigation/native";
@@ -53,13 +49,16 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { Menu } from "../../components/ui/Menu";
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { ProjectFavicon } from "../../components/ProjectFavicon";
-import { ProviderInstanceIcon, providerInstanceNameLabel } from "../../components/ProviderIcon";
+import {
+  ProviderIcon,
+  ProviderInstanceIcon,
+  providerInstanceNameLabel,
+} from "../../components/ProviderIcon";
 import { useNowAfter } from "../../lib/clock";
 import { cn } from "../../lib/cn";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { copyThreadReference } from "../../lib/copyThreadReference";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
-import { useEnvironmentScope, useEnvironmentScopeDenied } from "../../state/session";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";
 import {
   pendingDraftBranchNeedsRefs,
@@ -77,8 +76,8 @@ import { ThreadSwipeable } from "../home/thread-swipe-actions";
 import { buildThreadTitleRegenerationMenuItems } from "./thread-title-regeneration-menu";
 import { canTurnThreadIntoProject, turnThreadIntoProject } from "./turnThreadIntoProject";
 import { threadCanArchive } from "../home/threadArchive";
-import { useCanShareWithGuest } from "./useCanShareWithGuest";
 import { useShareThreadMarkdown } from "./useShareThreadMarkdown";
+import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import {
   threadListV2ShowMoreAccessibilityLabel,
   resolveThreadListV2SnoozeGateExpiryMs,
@@ -87,6 +86,7 @@ import {
   threadHasUnseenCompletion,
   resolveThreadListV2RowStatus,
   resolveThreadListV2Status,
+  resolveThreadListV2ProviderStack,
   resolveThreadListV2SwipeActions,
   layoutThreadListV2RowMenuActions,
   threadListV2RowAccessibilityLabel,
@@ -869,7 +869,8 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   readonly wokeAt: string | null;
   readonly snoozeWakeLabelText?: string;
   readonly timeLabel: string;
-  readonly snoozePresetMinute: string;
+  readonly snoozePresetMinute: string | undefined;
+  readonly resolvedSnoozePresets: ReadonlyArray<SnoozePreset> | undefined;
   readonly project: EnvironmentProject | null;
   readonly providers: ReadonlyArray<ThreadListProvider> | undefined;
   readonly providerInstance: ThreadRowProviderInstance | null;
@@ -904,6 +905,10 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   readonly pinningSupported: boolean;
   readonly autoSettleOptOutSupported: boolean;
   readonly titleRegenerationSupported: boolean;
+  readonly canOperateThread: boolean;
+  readonly triageOnly: boolean;
+  readonly canShareWithGuest: boolean;
+  readonly canMoveThreads: boolean;
   readonly reorderSupported?: boolean;
   readonly onMoveThread?: (
     thread: EnvironmentThreadShell,
@@ -949,11 +954,17 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   const dormant = useSwipeRowDormant(props.activationKey);
 
   const selectThread = () => onSelectThread(thread);
-  const providerIconUrl = props.providers?.find(
-    (candidate) =>
-      candidate.instanceId ===
-      (thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId),
-  )?.iconUrl;
+  const { providerStack, providerIconUrl } = useMemo(() => {
+    const provider = props.providers?.find(
+      (candidate) =>
+        candidate.instanceId ===
+        (thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId),
+    );
+    return {
+      providerStack: resolveThreadListV2ProviderStack(thread, props.providers),
+      providerIconUrl: provider?.iconUrl,
+    };
+  }, [thread, props.providers]);
 
   const providerInstance = props.providerInstance;
   const providerNameLabel = providerInstance
@@ -1044,13 +1055,9 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
 
   const handleDelete = useCallback(() => onDeleteThread(thread), [onDeleteThread, thread]);
   const handleRename = useCallback(() => onRenameThread(thread), [onRenameThread, thread]);
-  const canOperateThread = useEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope);
   const shareThreadMarkdown = useShareThreadMarkdown();
-  // Until the host answers, only settle, snooze and their undo are offered: they can queue.
-  const triageOnly =
-    !useEnvironmentScopeDenied(thread.environmentId, AuthOrchestrationOperateScope) &&
-    !canOperateThread;
-  const canShareWithGuest = useCanShareWithGuest(thread.environmentId);
+  const { canOperateThread, triageOnly, canShareWithGuest } = props;
+  const canContinueElsewhere = props.canMoveThreads && threadCanStartHandoff(thread.handoff);
   const handleRegenerateTitle = useCallback(
     () => onRegenerateThreadTitle(thread),
     [onRegenerateThreadTitle, thread],
@@ -1089,14 +1096,17 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
     snoozable: canSnooze(thread, { now: snoozeGateNow }),
     snoozed: snoozedRow,
   });
-  const snoozePresets = resolveThreadListV2SnoozePresets(
-    {
-      secondary: swipeActions.secondary,
-      now: props.snoozePresetMinute || snoozeGateNow,
-      presets: props.snoozePresets,
-    },
-    m,
-  );
+  const snoozePresets =
+    swipeActions.secondary === "snooze" && props.snoozePresetMinute && props.resolvedSnoozePresets
+      ? props.resolvedSnoozePresets
+      : resolveThreadListV2SnoozePresets(
+          {
+            secondary: swipeActions.secondary,
+            now: props.snoozePresetMinute ?? snoozeGateNow,
+            presets: props.snoozePresets,
+          },
+          m,
+        );
   const snoozePresetActions = useMemo<MenuAction[]>(
     () => [
       ...snoozePresets.map((preset) => ({
@@ -1227,6 +1237,17 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
       ...(canShareWithGuest
         ? [{ id: "share-guest", title: gt("Share with guest"), image: "person.badge.plus" }]
         : []),
+      ...(canContinueElsewhere
+        ? [
+            {
+              id: "continue-elsewhere",
+              title: gt("Continue on another machine"),
+              image: "arrow.up.right",
+              // The server refuses a move while a turn runs.
+              attributes: { disabled: !threadCanArchive(thread.runtime) },
+            } satisfies MenuAction,
+          ]
+        : []),
     ];
     if (snoozedRow) {
       return layoutThreadListV2RowMenuActions(
@@ -1307,6 +1328,8 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   }, [
     autoSettleMenuItems,
     canShareWithGuest,
+    canContinueElsewhere,
+    thread.runtime,
     canUnsettle,
     pinMenuItems,
     props.settlementSupported,
@@ -1361,6 +1384,12 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
       }
       if (nativeEvent.event === "share-guest") {
         navigation.navigate("ThreadGuestShare", {
+          environmentId: thread.environmentId,
+          threadId: thread.id,
+        });
+      }
+      if (nativeEvent.event === "continue-elsewhere") {
+        navigation.navigate("ThreadHandoff", {
           environmentId: thread.environmentId,
           threadId: thread.id,
         });
@@ -1514,6 +1543,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
           instance: providerInstance,
           iconUrl: providerIconUrl,
           nameLabel: providerNameLabel,
+          earlier: providerStack.slice(0, -1),
         }
       : null,
     subagents: thread.pendingBackgroundTasks.filter((task) => task.kind === "subagent").length,
@@ -1837,6 +1867,8 @@ export interface ThreadRowItemContent {
     readonly instance: ThreadRowProviderInstance;
     readonly iconUrl: string | null | undefined;
     readonly nameLabel: string | null;
+    /** Providers the thread was handed off from, oldest first. */
+    readonly earlier?: ReadonlyArray<ThreadListProvider>;
   } | null;
   /** Subagents the thread is running. */
   readonly subagents: number;
@@ -1931,7 +1963,7 @@ export function threadRowItemNode(
           <Text className={cn("font-mono text-xs", tone.text)}>
             {content.issues.length === 1
               ? content.issues[0].displayKey.replace(/^#/, "")
-              : content.issues.length}
+              : `+${content.issues.length}`}
           </Text>
         </View>
       ) : null;
@@ -1987,6 +2019,13 @@ export function threadRowItemNode(
     case "agents":
       return agents ? (
         <View className="flex-row items-center">
+          {agents.earlier?.map((provider) => (
+            // Clipped, not covered: the next logo starts 6px in, and a clip holds on any row
+            // background, including the hover one.
+            <View key={provider.instanceId} className="mr-px w-[5px] overflow-hidden opacity-30">
+              <ProviderIcon provider={provider.driver} iconUrl={provider.iconUrl} size={12} />
+            </View>
+          ))}
           <ProviderInstanceIcon
             iconUrl={agents.iconUrl}
             provider={agents.instance.driverKind}
@@ -2045,8 +2084,14 @@ export function ThreadRowLines(props: {
   const { content, layout } = props;
   const { metrics } = content;
   const status = props.status ?? null;
-  const itemNode = (token: SidebarRowToken) =>
-    token.id === "time" && status !== null ? status : threadRowItemNode(token, content);
+  const nodes = new Map<SidebarRowToken, ReactNode>();
+  const itemNode = (token: SidebarRowToken) => {
+    if (nodes.has(token)) return nodes.get(token);
+    const node =
+      token.id === "time" && status !== null ? status : threadRowItemNode(token, content);
+    nodes.set(token, node);
+    return node;
+  };
   const titleLine =
     (["top", "middle", "bottom"] as const).find((line) =>
       layout[line].some((token) => token.id === "title"),

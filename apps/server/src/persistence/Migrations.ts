@@ -156,6 +156,8 @@ import Migration0124 from "./Migrations/124_WorkflowMailSender.ts";
 import Migration0125 from "./Migrations/125_WorkflowPools.ts";
 import Migration0126 from "./Migrations/126_WorkflowRunSubject.ts";
 import Migration0127 from "./Migrations/127_PeerLinkReachabilityErrors.ts";
+// Upstream ships this as 121.
+import Migration0128 from "./Migrations/128_AgentFeedbackErrorCode.ts";
 
 // Upstream ships this as 079.
 import Migration0086 from "./Migrations/086_DelegatedRecoveryIndexes.ts";
@@ -316,6 +318,8 @@ export const migrationEntries = [
   [125, "WorkflowPools", Migration0125],
   [126, "WorkflowRunSubject", Migration0126],
   [127, "PeerLinkReachabilityErrors", Migration0127],
+  // Upstream ships this as 121.
+  [128, "AgentFeedbackErrorCode", Migration0128],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);
