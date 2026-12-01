@@ -122,6 +122,7 @@ function makeFakeBrowserWindow() {
     getBounds: vi.fn(() => ({ x: 0, y: 0, width: 1100, height: 780 })),
     getNormalBounds: vi.fn(() => ({ x: 0, y: 0, width: 1100, height: 780 })),
     isDestroyed: vi.fn(() => false),
+    isFocused: vi.fn(() => true),
     isFullScreen: vi.fn(() => false),
     isMaximized: vi.fn(() => false),
     isMinimized: vi.fn(() => false),
@@ -744,6 +745,41 @@ describe("DesktopWindow", () => {
         );
         beforeInput(event, { ...input, key: "r", isAutoRepeat: false });
         assert.isFalse(fakeWindow.setIgnoreMenuShortcuts.mock.lastCall?.[0]);
+      }).pipe(Effect.provide(layer));
+    }),
+  );
+
+  it.effect("traces mouse and key input without disturbing gesture forwarding", () =>
+    Effect.gen(function* () {
+      const fakeWindow = makeFakeBrowserWindow();
+      const createCount = yield* Ref.make(0);
+      const mainWindow = yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none());
+      const layer = layerTest({ window: fakeWindow.window, createCount, mainWindow });
+
+      yield* Effect.gen(function* () {
+        const desktopWindow = yield* DesktopWindow.DesktopWindow;
+        yield* desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773"));
+
+        const inputEvent = fakeWindow.webContentsListeners.get("input-event");
+        if (!inputEvent) return yield* Effect.die("input-event listener was not registered");
+
+        // Spans are not captured by this harness; assert the handler runs and gestures still send.
+        fakeWindow.send.mockClear();
+        assert.doesNotThrow(() => {
+          inputEvent({}, { type: "mouseDown", button: "left" });
+          inputEvent({}, { type: "mouseMove" });
+          inputEvent({}, { type: "keyDown", isAutoRepeat: false });
+          inputEvent({}, { type: "keyDown", isAutoRepeat: true });
+          inputEvent({}, { type: "gestureScrollBegin" });
+        });
+        assert.equal(fakeWindow.send.mock.calls.length, 1);
+
+        for (const name of ["blur", "show", "hide"]) {
+          assert.doesNotThrow(() => fakeWindow.windowListeners.get(name)?.());
+        }
+        for (const name of ["focus", "blur"]) {
+          assert.doesNotThrow(() => fakeWindow.webContentsListeners.get(name)?.());
+        }
       }).pipe(Effect.provide(layer));
     }),
   );
