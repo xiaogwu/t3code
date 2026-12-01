@@ -40,6 +40,11 @@ Tools that act as a running T3 thread (`delegate_task`, `create_threads`, `reque
 - Pass `projectId` or `threadId` explicitly (or `allProjects: true` on `t3_thread_list`).
 - **MCP Events (`io.modelcontextprotocol/events`)**: Bots can poll, stream, or subscribe via HTTPS webhooks (up to 1-hour leases; latest 1,000 milestones buffered in memory) for turn, approval, guest, PR watch, and workflow events. For local webhook testing, set `T3CODE_MCP_WEBHOOK_ALLOWED_HOSTS=localhost,127.0.0.1` on the server.
 
+## Grok Bot
+
+- **Grok Bot → T3 Code**: Run **Use T3 Code in another app (MCP)**, pick **Grok Bot**, and send the copied message to any of your Grok Bots (the connection is shared with all of them). Grant **Full access** for unattended work: a bot cannot answer permission prompts, and a thread waiting on one never finishes its turn. Ask the bot to start each thread in a new worktree so your checkout stays untouched.
+- **T3 Code → Grok Bot**: Give the bot a routine with a webhook trigger. After saving, its panel shows the POST URL and key. Agents POST JSON with `Authorization: Bearer <key>`; `200` only means the run started. To get the answer back, include the thread's id in the body and have the routine reply with `t3_thread_send`. Keep the key in a file only you can read, never in a prompt or repository.
+
 ## Host scripts (`t3 thread`)
 
 On the server machine itself, drive threads directly without OAuth:
