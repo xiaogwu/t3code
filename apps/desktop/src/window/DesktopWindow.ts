@@ -876,8 +876,32 @@ export const make = Effect.gen(function* () {
         event.preventDefault();
       }
     });
+    // Diagnoses input loss after the app is deactivated by openExternal.
+    const traceFocusInput = (event: string, attributes: Record<string, unknown> = {}) => {
+      if (window.isDestroyed()) return;
+      runFork(
+        Effect.void.pipe(
+          Effect.withSpan("desktop.window.focusInput", {
+            attributes: {
+              event,
+              windowFocused: window.isFocused(),
+              pageFocused: window.webContents.isFocused(),
+              ...attributes,
+            },
+          }),
+        ),
+      );
+    };
     window.webContents.on("input-event", (_event, input) => {
       if (window.isDestroyed()) return;
+      if (input.type === "mouseDown") {
+        traceFocusInput("input", {
+          type: input.type,
+          button: "button" in input ? input.button : undefined,
+        });
+      } else if (input.type === "keyDown" && !("isAutoRepeat" in input && input.isAutoRepeat)) {
+        traceFocusInput("input", { type: input.type });
+      }
       if (input.type === "gestureScrollBegin") {
         window.webContents.send(TRACKPAD_SCROLL_BEGIN_CHANNEL);
       } else if (input.type === "gestureScrollEnd") {
@@ -900,8 +924,16 @@ export const make = Effect.gen(function* () {
     // macOS can return key focus to the window without restoring it to the page
     // after a link opens in another app, leaving the page deaf to clicks and keys.
     window.on("focus", () => {
-      if (!window.isDestroyed() && !window.webContents.isFocused()) window.webContents.focus();
+      if (window.isDestroyed()) return;
+      const refocused = !window.webContents.isFocused();
+      if (refocused) window.webContents.focus();
+      traceFocusInput("window-focus", { refocused });
     });
+    window.on("blur", () => traceFocusInput("window-blur"));
+    window.on("show", () => traceFocusInput("window-show"));
+    window.on("hide", () => traceFocusInput("window-hide"));
+    window.webContents.on("focus", () => traceFocusInput("page-focus"));
+    window.webContents.on("blur", () => traceFocusInput("page-blur"));
     window.on("resize", scheduleBoundsPersist);
     window.on("move", scheduleBoundsPersist);
     window.on("maximize", scheduleBoundsPersist);
