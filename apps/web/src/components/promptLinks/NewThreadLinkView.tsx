@@ -284,7 +284,7 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
   };
 
   const localPullRequestThread =
-    ready && link.kind === "pull-request"
+    link.kind === "pull-request"
       ? findPromptLinkPullRequestThread(threads, link.pullRequest)
       : undefined;
   // Mounted only while deciding, so "Open it again" asks the server again.
@@ -324,6 +324,7 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
   );
 
   const existingThread = resolvePromptLinkExistingThread({
+    ready,
     local: localPullRequestThread,
     linked: serverPullRequestThread,
     search: {
@@ -335,7 +336,7 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
     },
   });
 
-  if (ready && existingThread !== undefined && state.status === "opening" && !started) {
+  if (existingThread !== undefined && state.status === "opening" && !started) {
     setStarted(true);
     const pullRequestThread = existingThread ?? undefined;
     const repository = link.kind === "new" ? link.repository : link.pullRequest;
