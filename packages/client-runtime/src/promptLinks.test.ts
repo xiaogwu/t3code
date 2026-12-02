@@ -111,27 +111,72 @@ describe("resolvePromptLinkExistingThread", () => {
   const search = (best?: string, pending = false) => ({ pending, best });
   it("prefers linked threads, then the best search match, and waits for answers", () => {
     expect(
-      resolvePromptLinkExistingThread({ local: "a", linked: undefined, search: search() }),
+      resolvePromptLinkExistingThread({
+        ready: true,
+        local: "a",
+        linked: undefined,
+        search: search(),
+      }),
     ).toBe("a");
     expect(
-      resolvePromptLinkExistingThread({ local: undefined, linked: "b", search: search("s") }),
+      resolvePromptLinkExistingThread({
+        ready: true,
+        local: undefined,
+        linked: "b",
+        search: search("s"),
+      }),
     ).toBe("b");
     expect(
-      resolvePromptLinkExistingThread({ local: undefined, linked: undefined, search: search("s") }),
+      resolvePromptLinkExistingThread({
+        ready: true,
+        local: undefined,
+        linked: undefined,
+        search: search("s"),
+      }),
     ).toBeUndefined();
     expect(
       resolvePromptLinkExistingThread({
+        ready: true,
         local: undefined,
         linked: null,
         search: search("s", true),
       }),
     ).toBeUndefined();
     expect(
-      resolvePromptLinkExistingThread({ local: undefined, linked: null, search: search("s") }),
+      resolvePromptLinkExistingThread({
+        ready: true,
+        local: undefined,
+        linked: null,
+        search: search("s"),
+      }),
     ).toBe("s");
     expect(
-      resolvePromptLinkExistingThread({ local: undefined, linked: null, search: search() }),
+      resolvePromptLinkExistingThread({
+        ready: true,
+        local: undefined,
+        linked: null,
+        search: search(),
+      }),
     ).toBeNull();
+  });
+
+  it("opens a local thread before every connection is ready, and waits otherwise", () => {
+    expect(
+      resolvePromptLinkExistingThread({
+        ready: false,
+        local: "a",
+        linked: undefined,
+        search: search(),
+      }),
+    ).toBe("a");
+    expect(
+      resolvePromptLinkExistingThread({
+        ready: false,
+        local: undefined,
+        linked: null,
+        search: search("s"),
+      }),
+    ).toBeUndefined();
   });
 
   it("takes only a search match that holds the URL as a whole word", () => {

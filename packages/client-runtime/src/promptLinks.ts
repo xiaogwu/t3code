@@ -99,14 +99,17 @@ export function pickPromptLinkSearchMatch<T extends { readonly quality?: number 
 
 /**
  * The thread a pull request link opens: one linked to the pull request, else the best search
- * match. `undefined` while the server lookup or the search is still answering.
+ * match. `undefined` while the server lookup or the search is still answering. A thread already
+ * loaded locally opens at once; the lookups are only trusted once every connection is `ready`.
  */
 export function resolvePromptLinkExistingThread<T>(input: {
+  readonly ready: boolean;
   readonly local: T | undefined;
   readonly linked: T | null | undefined;
   readonly search: { readonly pending: boolean; readonly best: T | undefined };
 }): T | null | undefined {
   if (input.local !== undefined) return input.local;
+  if (!input.ready) return undefined;
   if (input.linked === undefined) return undefined;
   if (input.linked !== null) return input.linked;
   return input.search.pending ? undefined : (input.search.best ?? null);
