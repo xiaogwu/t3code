@@ -1,3 +1,4 @@
+import { orderPinnedEnvironmentsFirst } from "@t3tools/client-runtime/state/presentation";
 import type { EnvironmentId, SidebarV2ThreadSortOrder } from "@t3tools/contracts";
 import * as Arr from "effect/Array";
 import * as Order from "effect/Order";
@@ -12,8 +13,8 @@ export const THREAD_SORT_OPTIONS: ReadonlyArray<{
   readonly value: SidebarV2ThreadSortOrder;
   readonly label: string;
 }> = [
-  { value: "updated_at", label: "Last user message" },
-  { value: "created_at", label: "Created at" },
+  { value: "updated_at", label: msg("Last user message") },
+  { value: "created_at", label: msg("Created at") },
 ];
 
 export interface HomeListFilterMenuEnvironment {
@@ -22,15 +23,19 @@ export interface HomeListFilterMenuEnvironment {
 }
 
 export function homeListFilterEnvironments(environments: ReadonlyArray<WorkspaceEnvironment>) {
-  return Arr.sort(
-    environments
-      .filter((environment) => environment.isEnabled)
-      .map((environment) => ({
-        environmentId: environment.environmentId,
-        label: environment.environmentLabel,
-        connectionState: environment.connectionState,
-      })),
-    Order.mapInput(Order.String, (environment: { readonly label: string }) => environment.label),
+  return orderPinnedEnvironmentsFirst(
+    Arr.sort(
+      environments
+        .filter((environment) => environment.isEnabled)
+        .map((environment) => ({
+          environmentId: environment.environmentId,
+          label: environment.environmentLabel,
+          connectionState: environment.connectionState,
+          isPinned: environment.isPinned,
+        })),
+      Order.mapInput(Order.String, (environment: { readonly label: string }) => environment.label),
+    ),
+    (environment) => environment.isPinned,
   );
 }
 
@@ -56,10 +61,10 @@ export function buildHomeListFilterMenuItems(
   const items: AppBarMenuItem[] = [
     {
       id: "environment",
-      title: resolve(msg("Environment", { $context: "filter menu heading" })),
+      title: resolve(msg({ context: "filter menu heading" })`Environment`),
       items: [
         {
-          id: "environment:all",
+          id: "all-environments",
           title: resolve(msg("All environments")),
           subtitle: resolve(msg("Show threads from every environment")),
           selected: props.selectedEnvironmentId === null,
@@ -78,7 +83,7 @@ export function buildHomeListFilterMenuItems(
   if (props.projects.length > 0) {
     items.push({
       id: "project",
-      title: resolve(msg("Project", { $context: "filter menu heading" })),
+      title: resolve(msg({ context: "filter menu heading" })`Project`),
       items: [
         {
           id: "project:all",
@@ -101,10 +106,10 @@ export function buildHomeListFilterMenuItems(
   // fork's Sidebar v2 thread sort and stays user-selectable.
   items.push({
     id: "thread-sort",
-    title: "Sort threads",
+    title: resolve(msg("Sort threads")),
     items: THREAD_SORT_OPTIONS.map((option) => ({
       id: `thread-sort:${option.value}`,
-      title: option.label,
+      title: resolve(option.label),
       selected: props.v2ThreadSortOrder === option.value,
       onPress: () => props.onV2ThreadSortOrderChange(option.value),
     })),

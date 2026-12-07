@@ -40,7 +40,6 @@ const SIDEBAR_WIDTH_MOBILE = "calc(100vw - var(--spacing) * 3)";
 const SIDEBAR_WIDTH_ICON = "3rem";
 const SIDEBAR_RESIZE_DEFAULT_MIN_WIDTH = 16 * 16;
 const SIDEBAR_COLLAPSE_DRAG_RATIO = 0.75;
-const SIDEBAR_TITLEBAR_CONTROL_SIZE = "max-sm:[--workspace-titlebar-control-size:--spacing(8)]";
 
 type SidebarContextProps = {
   state: ResponsiveSidebarState;
@@ -534,7 +533,7 @@ function Sidebar({
             }
           >
             <SheetHeader className="sr-only">
-              <SheetTitle>{props["aria-label"] ?? gt("Sidebar")}</SheetTitle>
+              <SheetTitle>{props["aria-label"] ?? gt`Sidebar`}</SheetTitle>
               <SheetDescription>
                 <T>Displays the mobile sidebar.</T>
               </SheetDescription>
@@ -542,7 +541,6 @@ function Sidebar({
             <div
               className={cn(
                 "flex h-full w-full flex-col pb-safe pt-safe",
-                SIDEBAR_TITLEBAR_CONTROL_SIZE,
                 side === "left" ? "pl-safe" : "pr-safe",
               )}
               {...props}
@@ -563,9 +561,10 @@ function Sidebar({
     <SidebarInstanceContext value={instanceContextValue}>
       {desktopPanel}
       {/* Auto-hide reveals through its own edge peek, so the drag-restore handle stays out of its way. */}
-      {!autoHide && offcanvasCollapsed && side === "left" && resolvedResizable?.collapseOnResize && (
-        <SidebarRestoreHandle options={resolvedResizable} />
-      )}
+      {!autoHide &&
+        offcanvasCollapsed &&
+        side === "left" &&
+        resolvedResizable?.collapseOnResize && <SidebarRestoreHandle options={resolvedResizable} />}
     </SidebarInstanceContext>
   );
 }
@@ -680,7 +679,7 @@ function SidebarRestoreHandle({ options }: { options: SidebarResolvedResizableOp
       onPointerLeave={() => setNear(false)}
     >
       <button
-        aria-label={gt("Show sidebar")}
+        aria-label={gt`Show sidebar`}
         className={cn(
           "absolute inset-0 cursor-e-resize before:absolute before:inset-y-0 before:left-0 before:w-1/2 before:rounded-md before:bg-sidebar-border",
           !near && "opacity-0",
@@ -726,8 +725,8 @@ function SidebarRail({
   // fully hidden sidebar has nothing to drag.
   const visuallyOpen = open || peeked;
   const canResize = resolvedResizable !== null && visuallyOpen;
-  const railLabel = canResize ? gt("Resize Sidebar") : gt("Toggle Sidebar");
-  const railTitle = canResize ? gt("Drag to resize sidebar") : gt("Toggle Sidebar");
+  const railLabel = canResize ? gt`Resize Sidebar` : gt`Toggle Sidebar`;
+  const railTitle = canResize ? gt`Drag to resize sidebar` : gt`Toggle Sidebar`;
   const resize = useResizeDrag<HTMLButtonElement>((event) => {
     const options = resolvedResizable;
     if (!options || !visuallyOpen) return null;

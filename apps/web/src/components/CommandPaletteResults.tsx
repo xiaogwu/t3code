@@ -33,6 +33,7 @@ import {
   THREAD_SEARCH_MATCH_EXCERPT_CLASS,
   ThreadSearchMatchContent,
 } from "./ThreadSearchMatch";
+import { PickerRowContent } from "./ui/picker-row-content";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
 
 export function isCommandPaletteTextOverflowing(
@@ -258,10 +259,6 @@ export function CommandPaletteVirtualizedResults(props: CommandPaletteVirtualize
   );
 }
 
-export function CommandPaletteTitleIcon(props: { children: ReactNode }) {
-  return <span className="flex h-5 shrink-0 items-center self-start pt-0.5">{props.children}</span>;
-}
-
 function CommandPaletteTitle({
   item,
 }: {
@@ -302,41 +299,48 @@ function ThreadRowContext({
   ) : null;
 }
 
+function CommandPaletteResultContent({
+  item,
+}: {
+  item: CommandPaletteActionItem | CommandPaletteSubmenuItem;
+}) {
+  const description = item.threadContentMatch ? (
+    <ThreadContentMatch match={item.threadContentMatch} tooltip={item.contentTooltip} />
+  ) : item.description ? (
+    item.matchHint ? (
+      <SearchMatchHintLine hint={item.matchHint} />
+    ) : (
+      <OverflowTooltipText
+        className="min-w-0 truncate text-muted-foreground/70 text-xs"
+        tooltip={item.descriptionTooltip}
+      >
+        {item.description}
+      </OverflowTooltipText>
+    )
+  ) : null;
+
+  return (
+    <PickerRowContent
+      variant="palette"
+      icon={item.icon}
+      title={
+        <>
+          {item.titleLeadingContent}
+          <CommandPaletteTitle item={item} />
+          {description ? <ThreadRowContext item={item} /> : null}
+        </>
+      }
+      description={description}
+    />
+  );
+}
+
 function DisabledCommandPaletteResultRow(props: {
   item: CommandPaletteActionItem | CommandPaletteSubmenuItem;
 }) {
   return (
     <div className="flex min-h-8 select-none items-center gap-2 rounded-sm px-2 py-1.5 text-base opacity-64 sm:min-h-7 sm:text-sm">
-      <CommandPaletteTitleIcon>{props.item.icon}</CommandPaletteTitleIcon>
-      {props.item.description || props.item.threadContentMatch ? (
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="flex min-w-0 items-center gap-1.5 text-sm text-foreground">
-            {props.item.titleLeadingContent}
-            <CommandPaletteTitle item={props.item} />
-            <ThreadRowContext item={props.item} />
-          </span>
-          {props.item.threadContentMatch ? (
-            <ThreadContentMatch
-              match={props.item.threadContentMatch}
-              tooltip={props.item.contentTooltip}
-            />
-          ) : props.item.matchHint ? (
-            <SearchMatchHintLine hint={props.item.matchHint} />
-          ) : props.item.description ? (
-            <OverflowTooltipText
-              className="min-w-0 truncate text-muted-foreground/70 text-xs"
-              tooltip={props.item.descriptionTooltip}
-            >
-              {props.item.description}
-            </OverflowTooltipText>
-          ) : null}
-        </span>
-      ) : (
-        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-foreground">
-          {props.item.titleLeadingContent}
-          <CommandPaletteTitle item={props.item} />
-        </span>
-      )}
+      <CommandPaletteResultContent item={props.item} />
       {props.item.titleTrailingContent}
     </div>
   );
@@ -378,36 +382,7 @@ function CommandPaletteResultRow(props: {
         props.onExecuteItem(props.item);
       }}
     >
-      <CommandPaletteTitleIcon>{props.item.icon}</CommandPaletteTitleIcon>
-      {props.item.description || props.item.threadContentMatch ? (
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="flex min-w-0 items-center gap-1.5 text-sm text-foreground">
-            {props.item.titleLeadingContent}
-            <CommandPaletteTitle item={props.item} />
-            <ThreadRowContext item={props.item} />
-          </span>
-          {props.item.threadContentMatch ? (
-            <ThreadContentMatch
-              match={props.item.threadContentMatch}
-              tooltip={props.item.contentTooltip}
-            />
-          ) : props.item.matchHint ? (
-            <SearchMatchHintLine hint={props.item.matchHint} />
-          ) : props.item.description ? (
-            <OverflowTooltipText
-              className="min-w-0 truncate text-muted-foreground/70 text-xs"
-              tooltip={props.item.descriptionTooltip}
-            >
-              {props.item.description}
-            </OverflowTooltipText>
-          ) : null}
-        </span>
-      ) : (
-        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-foreground">
-          {props.item.titleLeadingContent}
-          <CommandPaletteTitle item={props.item} />
-        </span>
-      )}
+      <CommandPaletteResultContent item={props.item} />
       {props.item.titleTrailingContent}
       {props.item.kind === "action" && props.item.pin ? (
         <ProjectPinButton

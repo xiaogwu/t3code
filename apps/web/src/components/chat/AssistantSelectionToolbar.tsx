@@ -7,22 +7,22 @@ import {
   type ThreadBookmarkId,
 } from "@t3tools/contracts";
 import { useGT } from "gt-react";
-import { BookmarkIcon, QuoteIcon } from "lucide-react";
+import { BookmarkIcon, QuoteIcon, Volume2Icon } from "lucide-react";
 import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   captureAssistantTextSelection,
   type AssistantCitationSourceAnchor,
 } from "~/lib/assistantTextSelection";
-import { findOverlappingBookmark } from "~/lib/threadBookmarks.logic";
 import {
   isSelectionRectVisible,
   observeSelectionActions,
   resolveSelectionActionPosition,
   type SelectionActionPoint,
 } from "~/lib/selectionActions";
-import { Button } from "../ui/button";
+import { findOverlappingBookmark } from "~/lib/threadBookmarks.logic";
 import { cn } from "~/lib/utils";
+import { Button } from "../ui/button";
 import { BackgroundThreadContext } from "./backgroundThread";
 
 export function AssistantSelectionToolbar({
@@ -31,37 +31,40 @@ export function AssistantSelectionToolbar({
   bookmarks,
   onCite,
   onToggleBookmark,
+  readFromHere,
 }: {
   viewport: HTMLElement | null;
   threadRef: ScopedThreadRef;
   /** Every bookmark on the thread, used only for overlap detection. */
   bookmarks?: ReadonlyArray<AssistantThreadBookmark>;
-  onCite: (citation: AssistantCitation, sourceAnchor: AssistantCitationSourceAnchor) => boolean;
+  onCite?: (citation: AssistantCitation, sourceAnchor: AssistantCitationSourceAnchor) => boolean;
   onToggleBookmark?: (
     citation: AssistantCitation,
     existingBookmarkId: ThreadBookmarkId | null,
   ) => void;
+  /** Reads a reply aloud from the start of the selection. */
+  readFromHere?: {
+    readonly canRead: (messageId: MessageId) => boolean;
+    readonly read: (messageId: MessageId, node: Node, offset: number) => void;
+  };
 }) {
   const [selection, setSelection] = useState<{
     citation: AssistantCitation;
     position: SelectionActionPoint;
     sourceAnchor: AssistantCitationSourceAnchor;
   } | null>(null);
-  // The action container, not a single button: Tab-focus and the
-  // pointerdown/focus guards below need one element that contains every
-  // button in the popup.
-  const containerRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<ReturnType<typeof observeSelectionActions> | null>(null);
   const backgroundThread = use(BackgroundThreadContext);
   const gt = useGT();
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures the toolbar DOM node and clamps its position inside the window before paint
   useLayoutEffect(() => {
-    const container = containerRef.current;
-    if (!container || !selection) return;
-    const rect = container.getBoundingClientRect();
-    container.style.left = `${Math.max(8, Math.min(selection.position.x, window.innerWidth - rect.width - 8))}px`;
-    container.style.top = `${Math.max(8, Math.min(selection.position.y, window.innerHeight - rect.height - 8))}px`;
+    const toolbar = toolbarRef.current;
+    if (!toolbar || !selection) return;
+    const rect = toolbar.getBoundingClientRect();
+    toolbar.style.left = `${Math.max(8, Math.min(selection.position.x, window.innerWidth - rect.width - 8))}px`;
+    toolbar.style.top = `${Math.max(8, Math.min(selection.position.y, window.innerHeight - rect.height - 8))}px`;
   }, [selection]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to document selectionchange and keydown to track text selections in the viewport
@@ -156,7 +159,7 @@ export function AssistantSelectionToolbar({
     };
     const actions = observeSelectionActions({
       element: viewport,
-      getActionElement: () => containerRef.current,
+      getActionElement: () => toolbarRef.current,
       restoreAfterScroll: true,
       immediateMultiClick: true,
       onSelection: update,
@@ -164,7 +167,7 @@ export function AssistantSelectionToolbar({
     });
     actionsRef.current = actions;
     const focusActions = (event: KeyboardEvent) => {
-      const container = containerRef.current;
+      const toolbar = toolbarRef.current;
       if (
         event.key !== "Tab" ||
         event.shiftKey ||
@@ -173,16 +176,16 @@ export function AssistantSelectionToolbar({
         event.metaKey ||
         event.isComposing ||
         event.defaultPrevented ||
-        !container ||
-        container.contains(event.target as Node)
+        !toolbar ||
+        toolbar.contains(event.target as Node)
       ) {
         return;
       }
-      const focusTarget = container.querySelector<HTMLButtonElement>("button:not(:disabled)");
-      if (!focusTarget) return;
+      const action = toolbar.querySelector<HTMLButtonElement>("button:enabled");
+      if (!action) return;
       event.preventDefault();
       event.stopPropagation();
-      focusTarget.focus({ preventScroll: true });
+      action.focus({ preventScroll: true });
     };
     // Tab belongs to the foreground chat; a background timeline only follows its selection.
     if (!backgroundThread) document.addEventListener("keydown", focusActions, true);
@@ -205,7 +208,7 @@ export function AssistantSelectionToolbar({
     setSelection(null);
   };
   const cite = () => {
-    if (tooLong || !onCite(selection.citation, selection.sourceAnchor)) return false;
+    if (tooLong || !onCite?.(selection.citation, selection.sourceAnchor)) return false;
     window.getSelection()?.removeAllRanges();
     dismiss();
     return true;
@@ -216,11 +219,23 @@ export function AssistantSelectionToolbar({
     window.getSelection()?.removeAllRanges();
     dismiss();
   };
+  const { messageId } = selection.citation;
+  const readable = readFromHere?.canRead(messageId) === true;
+  const read = () => {
+    const { range } = selection.sourceAnchor;
+    readFromHere?.read(messageId, range.startContainer, range.startOffset);
+    window.getSelection()?.removeAllRanges();
+    dismiss();
+  };
+  if (!onCite && !readable && !onToggleBookmark) return null;
   return createPortal(
     <div
-      ref={containerRef}
+      ref={toolbarRef}
+      role="toolbar"
+      aria-label={gt`Selection actions`}
       className="fixed z-50 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-border/60 bg-popover/95 p-1 shadow-sm"
       style={{ left: selection.position.x, top: selection.position.y }}
+      onPointerDown={(event) => event.preventDefault()}
       onKeyDown={(event) => {
         event.stopPropagation();
         if (event.key === "Escape" && !event.nativeEvent.isComposing) {
@@ -229,22 +244,21 @@ export function AssistantSelectionToolbar({
         }
       }}
     >
-      <Button
-        type="button"
-        size="xs"
-        variant="glass"
-        disabled={tooLong}
-        aria-label={
-          tooLong ? gt("Selection is too long to cite") : gt("Cite selection in composer")
-        }
-        onPointerDown={(event) => event.preventDefault()}
-        onClick={cite}
-      >
-        <QuoteIcon aria-hidden="true" className="size-3.5" />
-        {tooLong
-          ? gt("Shorten selection")
-          : gt("Cite", { $context: "verb, button that quotes the selected text" })}
-      </Button>
+      {onCite ? (
+        <Button
+          type="button"
+          size="xs"
+          variant="glass"
+          disabled={tooLong}
+          aria-label={tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`}
+          onClick={cite}
+        >
+          <QuoteIcon aria-hidden="true" className="size-3.5" />
+          {tooLong
+            ? gt`Shorten selection`
+            : gt({ context: "verb, button that quotes the selected text" })`Cite`}
+        </Button>
+      ) : null}
       {onToggleBookmark ? (
         <Button
           type="button"
@@ -254,12 +268,11 @@ export function AssistantSelectionToolbar({
           aria-pressed={existingBookmark !== null}
           aria-label={
             tooLong
-              ? gt("Selection is too long to bookmark")
+              ? gt`Selection is too long to bookmark`
               : existingBookmark
-                ? gt("Remove bookmark")
-                : gt("Bookmark selection")
+                ? gt`Remove bookmark`
+                : gt`Bookmark selection`
           }
-          onPointerDown={(event) => event.preventDefault()}
           onClick={toggleBookmark}
         >
           <BookmarkIcon
@@ -267,8 +280,14 @@ export function AssistantSelectionToolbar({
             className={cn("size-3.5", existingBookmark !== null && "fill-current")}
           />
           {existingBookmark
-            ? gt("Unmark", { $context: "button that removes a bookmark" })
-            : gt("Mark", { $context: "button that bookmarks the selected text" })}
+            ? gt({ context: "button that removes a bookmark" })`Unmark`
+            : gt({ context: "button that bookmarks the selected text" })`Mark`}
+        </Button>
+      ) : null}
+      {readable ? (
+        <Button type="button" size="xs" variant="glass" onClick={read}>
+          <Volume2Icon aria-hidden="true" className="size-3.5" />
+          {gt`Read from here`}
         </Button>
       ) : null}
     </div>,

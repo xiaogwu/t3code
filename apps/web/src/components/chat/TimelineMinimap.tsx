@@ -185,10 +185,8 @@ export function TimelineMinimap({
           <button
             aria-label={
               activeItem?.kind === "bookmark"
-                ? gt("Jump to bookmark: {text}", { text: activeItem.bookmark.citation.text })
-                : gt("Jump to message: {text}", {
-                    text: activeItem?.userText ?? gt("User message"),
-                  })
+                ? gt`Jump to bookmark: ${{ text: activeItem.bookmark.citation.text }}`
+                : gt`Jump to message: ${{ text: activeItem?.userText ?? gt`User message` }}`
             }
             className="absolute inset-y-0 left-0 w-full cursor-pointer bg-transparent before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
             onBlur={() => setActiveIndex(null)}
@@ -201,6 +199,14 @@ export function TimelineMinimap({
               event.currentTarget.blur();
             }}
             onFocus={() => setActiveIndex((current) => current ?? resolvedCurrentIndex ?? 0)}
+            // Capture so Escape dismisses the preview before embedded side-chat bubble listeners.
+            onKeyDownCapture={(event) => {
+              if (event.key !== "Escape" || activeItem === null || event.defaultPrevented) return;
+              if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+              event.preventDefault();
+              event.stopPropagation();
+              setActiveIndex(null);
+            }}
             onKeyDown={(event) => {
               if (event.key === "ArrowDown") {
                 event.preventDefault();
@@ -311,7 +317,7 @@ export function TimelineMinimap({
                         </span>
                         {onRemoveBookmark ? (
                           <button
-                            aria-label={gt("Remove bookmark")}
+                            aria-label={gt`Remove bookmark`}
                             className="-mt-1 -mr-1 shrink-0 cursor-pointer rounded-md p-1 text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
                             onClick={(event) => {
                               event.stopPropagation();
@@ -385,7 +391,7 @@ function TimelineMinimapNavigationButton({
 }) {
   const gt = useGT();
   const previous = direction === "previous";
-  const label = previous ? gt("Previous turn") : gt("Next turn");
+  const label = previous ? gt`Previous turn` : gt`Next turn`;
   const Icon = previous ? ChevronUpIcon : ChevronDownIcon;
 
   return (

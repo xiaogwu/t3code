@@ -158,6 +158,19 @@ import Migration0126 from "./Migrations/126_WorkflowRunSubject.ts";
 import Migration0127 from "./Migrations/127_PeerLinkReachabilityErrors.ts";
 // Upstream ships this as 121.
 import Migration0128 from "./Migrations/128_AgentFeedbackErrorCode.ts";
+// Upstream ships these as 122-133.
+import Migration0129 from "./Migrations/129_WorkflowOpenedRunReceipts.ts";
+import Migration0130 from "./Migrations/130_WorkflowRunTagIndex.ts";
+import Migration0131 from "./Migrations/131_PullRequestThreadIndex.ts";
+import Migration0132 from "./Migrations/132_WorkflowRunReferenceLookup.ts";
+import Migration0133 from "./Migrations/133_ScheduledTaskPendingOutcome.ts";
+import Migration0134 from "./Migrations/134_ScheduledRunPromptIndex.ts";
+import Migration0135 from "./Migrations/135_RunRestartContinuationIndex.ts";
+import Migration0136 from "./Migrations/136_PendingSettleScripts.ts";
+import Migration0137 from "./Migrations/137_CleanMessageSearchIndex.ts";
+import Migration0138 from "./Migrations/138_WorkflowRunResultPreviews.ts";
+import Migration0139 from "./Migrations/139_DropCommandReceiptSequenceIndex.ts";
+import Migration0140 from "./Migrations/140_StripStoredToolOutputImageBytes.ts";
 
 // Upstream ships this as 079.
 import Migration0086 from "./Migrations/086_DelegatedRecoveryIndexes.ts";
@@ -320,6 +333,19 @@ export const migrationEntries = [
   [127, "PeerLinkReachabilityErrors", Migration0127],
   // Upstream ships this as 121.
   [128, "AgentFeedbackErrorCode", Migration0128],
+  // Upstream ships these as 122-133.
+  [129, "WorkflowOpenedRunReceipts", Migration0129],
+  [130, "WorkflowRunTagIndex", Migration0130],
+  [131, "PullRequestThreadIndex", Migration0131],
+  [132, "WorkflowRunReferenceLookup", Migration0132],
+  [133, "ScheduledTaskPendingOutcome", Migration0133],
+  [134, "ScheduledRunPromptIndex", Migration0134],
+  [135, "RunRestartContinuationIndex", Migration0135],
+  [136, "PendingSettleScripts", Migration0136],
+  [137, "CleanMessageSearchIndex", Migration0137],
+  [138, "WorkflowRunResultPreviews", Migration0138],
+  [139, "DropCommandReceiptSequenceIndex", Migration0139],
+  [140, "StripStoredToolOutputImageBytes", Migration0140],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);

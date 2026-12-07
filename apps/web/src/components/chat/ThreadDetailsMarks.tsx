@@ -35,7 +35,7 @@ export function ThreadDetailsMarks({
     return (
       <ThreadDetailsSection
         headingId="thread-details-marks-heading"
-        title={gt("Marks")}
+        title={gt`Marks`}
         showHeading={false}
       >
         {latest ? (
@@ -44,7 +44,7 @@ export function ThreadDetailsMarks({
             className={`flex h-6 w-full min-w-0 items-center gap-2 rounded-md px-2.5 text-left text-xs ${THREAD_DETAILS_PANEL_ROW_SURFACE_CLASS}`}
             onClick={() => onOpen(latest.bookmark)}
           >
-            <span className="shrink-0 text-muted-foreground">{gt("Marks")}</span>
+            <span className="shrink-0 text-muted-foreground">{gt`Marks`}</span>
             <span className="min-w-0 flex-1 truncate text-foreground/80">
               {flat(latest.bookmark.citation.text)}
             </span>
@@ -62,7 +62,7 @@ export function ThreadDetailsMarks({
   return (
     <ThreadDetailsSection
       headingId="thread-details-marks-heading"
-      title={gt("Marks")}
+      title={gt`Marks`}
       actions={
         <span className="text-2xs font-medium text-muted-foreground tabular-nums">
           {marks.length}
@@ -97,7 +97,7 @@ export function ThreadDetailsMarks({
                 <Button
                   variant="ghost-muted"
                   size="icon-micro"
-                  aria-label={gt("Remove mark")}
+                  aria-label={gt`Remove mark`}
                   onClick={() => onRemove(bookmark)}
                 >
                   <XIcon aria-hidden />
@@ -115,7 +115,7 @@ export function ThreadDetailsMarks({
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? gt("Show less") : gt("Show {count} more", { count: hidden })}
+          {expanded ? gt`Show less` : gt`Show ${{ count: hidden }} more`}
         </Button>
       ) : null}
     </ThreadDetailsSection>

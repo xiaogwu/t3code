@@ -81,7 +81,7 @@ export function TitlePolicySettings() {
       resetAction={
         mixed || !Equal.equals(saved, DEFAULT_SERVER_SETTINGS.titlePolicy) ? (
           <SettingResetButton
-            ariaLabel={gt("Reset thread title policy to default")}
+            ariaLabel={gt`Reset thread title policy to default`}
             onClick={() => updateSettings({ titlePolicy: DEFAULT_SERVER_SETTINGS.titlePolicy })}
           />
         ) : null
