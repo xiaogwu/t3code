@@ -3933,7 +3933,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     "resumes a stopped query with empty SDK content and a fresh native process, buffered: $buffered, adopted: $adopted, exitedBeforeResume: $exitedBeforeResume",
     ({ buffered, adopted, exitedBeforeResume }) =>
       Effect.gen(function* () {
-        const harness = yield* makeResumableWakeHarness([WAKE_NATIVE_SESSION], {
+        const harness = yield* makeResumableWakeHarness([WAKE_NATIVE_SESSION, "adopted-resume-session"], {
           freshQueueOnReopen: true,
           close: (queue) => Queue.shutdown(queue),
         });
@@ -4016,7 +4016,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
 
   it.effect("resumes the session a /clear selected after the Claude process is replaced", () =>
     Effect.gen(function* () {
-      const harness = yield* makeWakeHarnessWithOptions({
+      const harness = yield* makeResumableWakeHarness(["cleared-native-session-2"], {
         freshQueueOnReopen: true,
         close: (queue) => Queue.shutdown(queue),
       });
@@ -10397,7 +10397,9 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     "renegotiates auto only when switching API models after fallback to default: %s",
     (nextModel) =>
       Effect.gen(function* () {
-        const harness = yield* makeWakeHarnessWithOptions({ freshQueueOnReopen: true });
+        const harness = yield* makeResumableWakeHarness([WAKE_NATIVE_SESSION], {
+          freshQueueOnReopen: true,
+        });
         const modelSelection = {
           instanceId: ClaudeAdapterV2.CLAUDE_DEFAULT_INSTANCE_ID,
           model: "claude-haiku-4-5-20251001",
@@ -13597,6 +13599,14 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     const attachmentsDir = yield* fileSystem.makeTempDirectoryScoped({
       prefix: `t3-claude-v2-${name}-`,
     });
+    // Fork: a resume needs a transcript on disk.
+    const configDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-claude-v2-config-" });
+    const projectDir = NodePath.join(configDir, "projects", "-workspace");
+    yield* fileSystem.makeDirectory(projectDir, { recursive: true });
+    yield* fileSystem.writeFileString(
+      NodePath.join(projectDir, `native-${name}.jsonl`),
+      `{"type":"user","message":{"role":"user","content":"hello"},"sessionId":"native-${name}"}\n`,
+    );
     const openedResumes: Array<boolean> = [];
     const queryQueues: Array<
       Queue.Queue<SDKMessage, ClaudeAdapterV2.ClaudeAgentSdkQueryRunnerError>
@@ -13605,7 +13615,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     const adapter = yield* ClaudeAdapterV2.makeClaudeAdapterV2({
       instanceId: ClaudeAdapterV2.CLAUDE_DEFAULT_INSTANCE_ID,
       settings: DEFAULT_CLAUDE_SETTINGS,
-      environment: {},
+      environment: { CLAUDE_CONFIG_DIR: configDir },
       attachmentsDir,
       fileSystem,
       path: yield* Path.Path,
