@@ -19,6 +19,7 @@ import {
   DEFAULT_CLIENT_SETTINGS,
   EnvironmentId,
   IssueTrackerKind,
+  type LocalApi,
   ProjectId,
   ProviderInstanceId,
   RunId,

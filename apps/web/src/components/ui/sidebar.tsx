@@ -304,11 +304,7 @@ function SidebarProvider({
     <SidebarContext value={contextValue}>
       <SidebarMobileContext value={mobileContextValue}>
         <div
-          className={cn(
-            "group/sidebar-wrapper flex min-h-svh w-full",
-            SIDEBAR_TITLEBAR_CONTROL_SIZE,
-            className,
-          )}
+          className={cn("group/sidebar-wrapper flex min-h-svh w-full", className)}
           data-peek={peeked ? "true" : undefined}
           data-sidebar-state={state}
           data-slot="sidebar-wrapper"

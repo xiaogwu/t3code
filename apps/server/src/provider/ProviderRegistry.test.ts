@@ -373,6 +373,7 @@ const hangingScopedHandle = (killCalls: Ref.Ref<number>) =>
     const handle = ChildProcessSpawner.makeHandle({
       pid: ChildProcessSpawner.ProcessId(1),
       exitCode: Effect.never,
+      exitStatus: Effect.never,
       isRunning: Effect.succeed(true),
       kill: () => Ref.update(killCalls, (current) => current + 1),
       unref: Effect.succeed(Effect.void),

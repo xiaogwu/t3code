@@ -72,11 +72,13 @@ function readRepository(value: string, pullRequest = false): PromptLinkRepositor
   if (url.protocol !== "https:" && url.protocol !== "http:") return null;
   if (url.hostname.toLowerCase() === "www.github.com") url.hostname = "github.com";
   // A link may only clone from a host T3 Code knows.
+  const recognized = sourceControlClients.recognizeRemote(url.href)?.kind ?? "unknown";
   const kind =
-    sourceControlClients.recognizeRemote(url.href)?.kind ??
-    (pullRequest && PULL_REQUEST_ONLY_GITHUB_HOSTS.has(url.hostname.toLowerCase())
+    recognized === "unknown" &&
+    pullRequest &&
+    PULL_REQUEST_ONLY_GITHUB_HOSTS.has(url.hostname.toLowerCase())
       ? "github"
-      : "unknown");
+      : recognized;
   if (kind === "unknown") return null;
   const written = url.pathname.replace(/\/+$/u, "").replace(/^\/+/u, "");
   // Most hosts drop a trailing `.git`; one whose repository keys keep it (Azure) names it literally.

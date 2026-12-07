@@ -45,10 +45,10 @@ import { buildThreadRouteParams } from "../threadRoutes";
 import { useThreadMessageRevealStore } from "../threadMessageRevealStore";
 import { formatRelativeTimeLabel } from "../timestampFormat";
 import type { SidebarThreadSummary } from "../types";
+import { hasUnseenCompletion } from "@t3tools/client-runtime/state/thread-status";
 import { useUiStateStore } from "../uiStateStore";
 import { buildThreadActionItems, ITEM_ICON_CLASS } from "./CommandPalette.logic";
 import { useEnvironmentLookups, useProjectLookups } from "./CommandPaletteLookups";
-import { hasUnseenCompletion } from "./Sidebar.logic";
 import { ThreadCommandSubtitle } from "./ThreadCommandSubtitle";
 import {
   ThreadRowLeadingStatus,

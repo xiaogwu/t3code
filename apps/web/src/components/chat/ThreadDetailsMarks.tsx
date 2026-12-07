@@ -85,10 +85,7 @@ export function ThreadDetailsMarks({
                 <span className="block truncate text-3xs/4 text-muted-foreground/70">
                   {prompt === null
                     ? formatMarkDate(bookmark.createdAt)
-                    : gt('from "{prompt}" · {date}', {
-                        prompt: flat(prompt),
-                        date: formatMarkDate(bookmark.createdAt),
-                      })}
+                    : gt`from "${{ prompt: flat(prompt) }}" · ${{ date: formatMarkDate(bookmark.createdAt) }}`}
                 </span>
               </span>
             </button>

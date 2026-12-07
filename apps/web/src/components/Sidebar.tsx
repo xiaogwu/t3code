@@ -628,7 +628,7 @@ function useSidebarThreads(input: {
         setSettledShelfExpanded(true);
         changed = true;
       }
-      const index = listedSettledThreads.findIndex(
+      const index = shelves.listedSettledThreads.findIndex(
         (thread) => threadShellKey(thread) === threadKey,
       );
       if (index >= settledVisibleCount) {

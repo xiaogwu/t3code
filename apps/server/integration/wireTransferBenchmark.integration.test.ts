@@ -216,6 +216,7 @@ import * as WorkspaceFileSystem from "../src/workspace/WorkspaceFileSystem.ts";
 import * as WorkspaceFolders from "../src/workspace/WorkspaceFolders.ts";
 import * as WorkspacePaths from "../src/workspace/WorkspacePaths.ts";
 import * as Ws from "../src/ws.ts";
+import * as TextGeneration from "../src/textGeneration/TextGeneration.ts";
 import {
   diffWebSocketTransferTotals,
   measureHttpGet,
@@ -2857,5 +2858,8 @@ it.live("enforces bidirectional RX+TX wire transfer benchmarks across real serve
 
     yield* Effect.log(markdown);
     assert.deepEqual(wireTransferBenchmarkViolations(report), []);
-  }).pipe(Effect.provide(NodeServices.layer)),
+  }).pipe(
+    // Fork: the route layer reads TextGeneration (fork-only dependency).
+    Effect.provide(Layer.merge(Layer.mock(TextGeneration.TextGeneration)({}), NodeServices.layer)),
+  ),
 );

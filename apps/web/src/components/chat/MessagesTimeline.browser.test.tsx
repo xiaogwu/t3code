@@ -1174,6 +1174,10 @@ describe("MessagesTimeline citations", () => {
       timelineEntries: entries,
       timelineAnchorMessageId: null,
       setTimelineAnchor,
+      timelineMessages: [],
+      threadHistoryControls: undefined,
+      anchorRunSettled: true,
+      activeTurnInProgress: false,
     });
     return (
       <div className="relative flex h-80 w-[640px] flex-col">

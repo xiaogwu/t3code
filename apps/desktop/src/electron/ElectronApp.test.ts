@@ -1,4 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
+import * as Effect from "effect/Effect";
 import { beforeEach, vi } from "vite-plus/test";
 
 const { createFromDataURLMock, getSystemLocaleMock, getUserDefaultMock, setDockIconMock } =
