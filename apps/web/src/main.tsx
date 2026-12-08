@@ -11,9 +11,14 @@ import { startAppServices } from "./appInit";
 import { AppRoot } from "./AppRoot";
 import { whenLocaleReady } from "./i18n/runtime";
 import { chunkLoadState } from "./lib/chunkReloadGuard";
+import { tracePageInput } from "./observability/pageInputTrace";
 
 const stopTrackingKeyboardLayout = trackKeyboardLayout();
 import.meta.hot?.dispose(stopTrackingKeyboardLayout);
+if (isElectron) {
+  const stopTracingPageInput = tracePageInput();
+  import.meta.hot?.dispose(stopTracingPageInput);
+}
 
 const router = startAppServices();
 
