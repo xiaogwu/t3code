@@ -568,7 +568,19 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt`Project order`]
       : []),
     ...(settings.sidebarV2ThreadSortOrder !== DEFAULT_UNIFIED_SETTINGS.sidebarV2ThreadSortOrder
-      ? ["Sort threads"]
+      ? [gt`Sort threads`]
+      : []),
+    ...(settings.sidebarAutoHide !== DEFAULT_UNIFIED_SETTINGS.sidebarAutoHide
+      ? [gt`Auto-hide sidebar`]
+      : []),
+    ...(settings.sidebarAutoReveal !== DEFAULT_UNIFIED_SETTINGS.sidebarAutoReveal
+      ? [gt`Reveal open thread in sidebar`]
+      : []),
+    ...(settings.externalTerminal !== DEFAULT_UNIFIED_SETTINGS.externalTerminal
+      ? [gt`External terminal`]
+      : []),
+    ...(!Equal.equals(settings.titlePolicy, DEFAULT_UNIFIED_SETTINGS.titlePolicy)
+      ? [gt`Thread title policy`]
       : []),
     ...(settings.sidebarWorkingShelfEnabled !== DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled
       ? [gt`Working section`]
@@ -773,6 +785,10 @@ export function useSettingsRestore(onRestored?: () => void) {
       sidebarProjectSortOrder: DEFAULT_UNIFIED_SETTINGS.sidebarProjectSortOrder,
       sidebarV2ThreadSortOrder: DEFAULT_UNIFIED_SETTINGS.sidebarV2ThreadSortOrder,
       sidebarWorkingShelfEnabled: DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled,
+      sidebarAutoHide: DEFAULT_UNIFIED_SETTINGS.sidebarAutoHide,
+      sidebarAutoReveal: DEFAULT_UNIFIED_SETTINGS.sidebarAutoReveal,
+      externalTerminal: DEFAULT_UNIFIED_SETTINGS.externalTerminal,
+      titlePolicy: DEFAULT_UNIFIED_SETTINGS.titlePolicy,
       sidebarAutoSettleAfterDays: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays,
       sidebarAutoSettleKeepPullRequests: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleKeepPullRequests,
       sidebarAutoSettleOnMerge: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleOnMerge,
@@ -1023,7 +1039,7 @@ export function GeneralSettingsPanel() {
         />
         <SettingsRow
           {...setting("thread-sorting")}
-          description="Choose how threads are ordered in the sidebar."
+          description={gt`Choose how threads are ordered in the sidebar.`}
           resetAction={
             settings.sidebarV2ThreadSortOrder !==
             DEFAULT_UNIFIED_SETTINGS.sidebarV2ThreadSortOrder ? (
@@ -1046,7 +1062,7 @@ export function GeneralSettingsPanel() {
                 }
               }}
             >
-              <SelectTrigger size="sm" className="w-full sm:w-44" aria-label="Sort threads">
+              <SelectTrigger size="sm" className="w-full sm:w-44" aria-label={gt`Sort threads`}>
                 <SelectValue>
                   {SIDEBAR_V2_THREAD_SORT_LABELS[settings.sidebarV2ThreadSortOrder]}
                 </SelectValue>
@@ -1335,11 +1351,12 @@ export function GeneralSettingsPanel() {
         />
       </SettingsSection>
 
-      <SettingsSection id="external-terminal-section" title="External terminal">
+      <SettingsSection id="external-terminal-section" title={gt`External terminal`}>
         <SettingsRow
+          serverScoped
+          settingKeys={["externalTerminal"]}
           {...setting("external-terminal")}
-          title="External terminal"
-          description="Choose the native terminal opened by Open Worktree in External Terminal. Automatic uses a host-appropriate fallback."
+          description={gt`Choose the native terminal opened by Open Worktree in External Terminal. Automatic uses a host-appropriate fallback.`}
           resetAction={
             settings.externalTerminal !== DEFAULT_UNIFIED_SETTINGS.externalTerminal ? (
               <SettingResetButton
@@ -1359,10 +1376,10 @@ export function GeneralSettingsPanel() {
                 }
               }}
             >
-              <SelectTrigger className="w-full sm:w-40" aria-label="External terminal">
+              <SelectTrigger className="w-full sm:w-40" aria-label={gt`External terminal`}>
                 <SelectValue>
                   {EXTERNAL_TERMINALS.find((terminal) => terminal.id === settings.externalTerminal)
-                    ?.label ?? "Automatic"}
+                    ?.label ?? gt`Automatic`}
                 </SelectValue>
               </SelectTrigger>
               <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -2451,7 +2468,7 @@ export function ThreadsSettingsPanel() {
           serverScoped
           settingKeys={["textGenerationFallbackModelSelections"]}
           {...setting("text-generation-fallback-models")}
-          description="Tried in order when the text generation model fails, for example when its subscription limit is reached."
+          description={gt`Tried in order when the text generation model fails, for example when its subscription limit is reached.`}
           resetAction={
             hasServerTargets && isTextGenerationFallbackModelsDirty ? (
               <SettingResetButton
@@ -2468,11 +2485,11 @@ export function ThreadsSettingsPanel() {
           control={
             !hasServerTargets ? (
               <span className="text-sm text-muted-foreground">
-                Connect an environment to choose its text generation model.
+                <T>Connect an environment to choose its text generation model.</T>
               </span>
             ) : !hasTextGenerationProvider ? (
               <span className="text-sm text-muted-foreground">
-                No text generation providers available.
+                <T>No text generation providers available.</T>
               </span>
             ) : (
               <div className="flex flex-col items-end gap-1.5">
@@ -2489,7 +2506,7 @@ export function ThreadsSettingsPanel() {
                       instanceEntries={textGenerationModelInstanceEntries}
                       modelOptionsByInstance={textGenerationModelOptionsByInstance}
                       triggerClassName={SETTINGS_PICKER_TRIGGER_CLASSNAME}
-                      {...(mixedTextGenerationFallbackModels ? { triggerLabel: "Mixed" } : {})}
+                      {...(mixedTextGenerationFallbackModels ? { triggerLabel: gt`Mixed` } : {})}
                       getModelDisabledReason={textGenerationModelDisabledReason}
                       {...(environmentId
                         ? {
@@ -2506,7 +2523,7 @@ export function ThreadsSettingsPanel() {
                         if (reason) {
                           toastManager.add({
                             type: "error",
-                            title: "Fallback model not saved",
+                            title: gt`Fallback model not saved`,
                             description: reason,
                           });
                           return;
@@ -2534,7 +2551,7 @@ export function ThreadsSettingsPanel() {
                             ),
                         })
                       }
-                      aria-label={`Remove fallback model ${index + 1}`}
+                      aria-label={gt`Remove fallback model ${{ number: index + 1 }}`}
                     >
                       <XIcon className="size-3" />
                     </Button>
@@ -2554,7 +2571,7 @@ export function ThreadsSettingsPanel() {
                   }
                 >
                   <PlusIcon className="size-3" />
-                  Add fallback
+                  <T>Add fallback</T>
                 </Button>
               </div>
             )

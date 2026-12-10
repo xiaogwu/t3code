@@ -11,7 +11,7 @@ import { useAtomValue } from "@effect/atom-react";
 import * as Equal from "effect/Equal";
 import * as Schema from "effect/Schema";
 import { useGT } from "gt-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -39,19 +39,23 @@ export function TitlePolicySettings() {
   const saved = useScopedSettings((settings) => settings.titlePolicy);
   const mixed = useScopedSettingsMixed(["titlePolicy"]);
   const updateSettings = useUpdateScopedSettings();
-  const { target } = useSettingsScope();
+  const { scope, target } = useSettingsScope();
   const savedJson = format(saved);
   // The draft follows the saved policy until the user edits it.
   const [draft, setDraft] = useState<{ readonly base: string; readonly text: string } | null>(null);
-  const text = draft !== null && draft.base === savedJson ? draft.text : savedJson;
-  const dirty = text !== savedJson;
+  const hasDraft = draft !== null && draft.base === savedJson;
+  const text = hasDraft ? draft.text : savedJson;
+  const dirty = hasDraft && (mixed || text !== savedJson);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<ReadonlyArray<TitlePolicyPreviewResult> | null>(null);
   const [previewing, setPreviewing] = useState(false);
+  const previewRequestRef = useRef(0);
   const runPreview = useAtomCommand(serverEnvironment.previewTitlePolicy, {
     reportFailure: false,
   });
   const environmentId = target?.environmentId ?? null;
+  const environmentWide = scope.kind === "project" || scope.kind === "checkout";
+  const readOnly = environmentWide || environmentId === null;
   const canPreview = useAtomValue(
     serverEnvironment.previewTitlePolicy.permissionAtom(environmentId),
   );
@@ -62,12 +66,21 @@ export function TitlePolicySettings() {
       setError(null);
       return policy;
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "The policy is not valid JSON.");
+      setError(cause instanceof Error ? cause.message : gt`The policy is not valid JSON.`);
       return null;
     }
   };
   const edit = (next: string) => {
+    previewRequestRef.current += 1;
+    setPreviewing(false);
     setDraft({ base: savedJson, text: next });
+    setError(null);
+    setPreview(null);
+  };
+  const discard = () => {
+    previewRequestRef.current += 1;
+    setPreviewing(false);
+    setDraft(null);
     setError(null);
     setPreview(null);
   };
@@ -77,7 +90,7 @@ export function TitlePolicySettings() {
       serverScoped
       settingKeys={["titlePolicy"]}
       {...searchableSetting("thread-title-policy")}
-      description="Rules for automatic thread titles: fixed prefixes such as PR#123:, exact title templates with {today:MM/DD/YYYY} and {now:HH:mm}, and how many turns pass between refreshes. Titles you or an agent rename stay as they are."
+      description={gt`Rules for automatic thread titles: fixed prefixes such as PR#123:, exact title templates with {today:MM/DD/YYYY} and {now:HH:mm}, and how many turns pass between refreshes. Titles you or an agent rename stay as they are.`}
       resetAction={
         mixed || !Equal.equals(saved, DEFAULT_SERVER_SETTINGS.titlePolicy) ? (
           <SettingResetButton
@@ -89,8 +102,8 @@ export function TitlePolicySettings() {
       control={
         <div className="flex items-center gap-1.5">
           {dirty ? (
-            <Button size="sm" variant="ghost" onClick={() => edit(savedJson)}>
-              Discard
+            <Button size="sm" variant="ghost" onClick={discard}>
+              {gt`Discard`}
             </Button>
           ) : null}
           <Button
@@ -99,23 +112,29 @@ export function TitlePolicySettings() {
             disabled={!dirty}
             onClick={() => {
               const policy = parse();
-              if (policy !== null) updateSettings({ titlePolicy: policy });
+              if (policy !== null) {
+                updateSettings({ titlePolicy: policy });
+                setDraft(null);
+              }
             }}
           >
-            Apply
+            {gt`Apply`}
           </Button>
         </div>
       }
     >
-      <div className="mt-3 flex max-w-2xl flex-col items-start gap-2 pb-3.5">
+      <div
+        className="mt-3 flex max-w-2xl flex-col items-start gap-2 pb-3.5"
+        inert={readOnly || undefined}
+      >
         <Textarea
-          aria-label="Thread title policy JSON"
+          aria-label={gt`Thread title policy JSON`}
           aria-invalid={error !== null || undefined}
           rows={14}
           spellCheck={false}
-          value={mixed && !dirty ? "" : text}
+          value={mixed && !hasDraft ? "" : text}
           placeholder={
-            mixed ? "Mixed. Apply a policy to use it on all selected targets." : undefined
+            mixed ? gt`Mixed. Apply a policy to use it on all selected targets.` : undefined
           }
           onChange={(event) => edit(event.target.value)}
         />
@@ -123,33 +142,38 @@ export function TitlePolicySettings() {
         <Button
           size="xs"
           variant="outline"
-          disabled={environmentId === null || !canPreview || previewing}
+          disabled={readOnly || (mixed && !hasDraft) || !canPreview || previewing}
           onClick={() => {
             const policy = parse();
             if (policy === null || environmentId === null) return;
+            const requestId = previewRequestRef.current + 1;
+            previewRequestRef.current = requestId;
             setPreviewing(true);
             void runPreview({ environmentId, input: { policy } }).then((result) => {
+              if (previewRequestRef.current !== requestId) return;
               setPreviewing(false);
               if (result._tag === "Success") setPreview(result.value);
               else if (!isAtomCommandInterrupted(result))
-                setError(`Preview failed: ${String(squashAtomCommandFailure(result))}`);
+                setError(
+                  gt`Preview failed: ${{ error: String(squashAtomCommandFailure(result)) }}`,
+                );
             });
           }}
         >
-          {previewing ? "Testing examples…" : "Test against examples"}
+          {previewing ? gt`Testing examples…` : gt`Test against examples`}
         </Button>
         {preview !== null ? (
           <ul className="space-y-1 text-xs">
-            {preview.map((result) => (
+            {preview.map((result, position) => (
               <li
-                key={`${result.example.previousTitle ?? ""}\n${result.example.thread}`}
+                key={`${result.example.previousTitle ?? ""}\n${result.example.thread}\n${result.example.expected}\n${result.actual}\n${String(position)}`}
                 className={result.pass ? "text-foreground" : "text-destructive"}
               >
                 {result.pass ? "✓" : "✗"} {result.actual}
                 {result.pass ? null : (
                   <span className="text-muted-foreground">
                     {" "}
-                    (expected {result.example.expected})
+                    ({gt`expected ${{ expected: result.example.expected }}`})
                   </span>
                 )}
               </li>

@@ -85,21 +85,38 @@ const resolveTextGeneration = Effect.fn("TextGeneration.resolveTextGeneration")(
   operation: TextGenerationOp,
   instanceId: ProviderInstanceId,
 ): Effect.fn.Return<ResolvedTextGeneration, TextGenerationError, never> {
-  const textGenerator =
-    textGenerators === undefined ? undefined : yield* textGenerators.runner(instanceId);
-  if (textGenerator !== undefined) {
-    // A switched-off generator's runner fails with its own "is off" message.
-    return {
-      enabled: true,
-      textGeneration: TextGenerationOperations.fromRunner("TextGenerator", textGenerator),
-    };
+  if (textGenerators !== undefined) {
+    if (textGenerators.resolve !== undefined) {
+      const resolved = yield* textGenerators.resolve(instanceId);
+      if (resolved !== undefined) {
+        return {
+          enabled: resolved.enabled,
+          textGeneration: TextGenerationOperations.fromRunner("TextGenerator", resolved.runner),
+        };
+      }
+    } else {
+      const textGenerator = yield* textGenerators.runner(instanceId);
+      if (textGenerator !== undefined) {
+        return {
+          enabled: true,
+          textGeneration: TextGenerationOperations.fromRunner("TextGenerator", textGenerator),
+        };
+      }
+    }
   }
   return yield* resolveInstance(registry, operation, instanceId);
 });
 
+const NON_RETRYABLE_CANDIDATE_FAILURE =
+  /\b(?:40[13]|forbidden|unauthori[sz]ed|quota|usage limit|is off|is disabled)\b/iu;
+
+const isRetryableCandidateError = (error: TextGenerationError) =>
+  !NON_RETRYABLE_CANDIDATE_FAILURE.test(error.detail);
+
 interface WithModelSelection {
   readonly modelSelection: ModelSelection;
   readonly fallbackModelSelections?: ReadonlyArray<ModelSelection> | undefined;
+  readonly projectId?: ProjectId | null | undefined;
 }
 
 /** A candidate model, plus its zero-based position in the attempt order (0 is the primary). */
@@ -143,6 +160,7 @@ const runWithFallback = Effect.fn("TextGeneration.runWithFallback")(function* <
   A,
 >(
   registry: ProviderInstanceRegistry.ProviderInstanceRegistry["Service"],
+  serverSettings: ServerSettings.ServerSettingsService["Service"] | undefined,
   textGenerators: TextGeneratorsService | undefined,
   gate: InstallationGate["execute"],
   operation: TextGenerationOp,
@@ -154,8 +172,31 @@ const runWithFallback = Effect.fn("TextGeneration.runWithFallback")(function* <
 ): Effect.fn.Return<A, TextGenerationError, never> {
   const candidates = dedupeCandidates(input);
   const failures: Array<CandidateFailure> = [];
+  const settings =
+    serverSettings !== undefined && input.projectId != null && candidates.length > 1
+      ? yield* serverSettings.getSettings.pipe(Effect.orElseSucceed(() => undefined))
+      : undefined;
 
   for (const candidate of candidates) {
+    if (
+      candidate.index > 0 &&
+      settings !== undefined &&
+      input.projectId != null &&
+      !resolveProjectProviderInstanceEnabled(
+        settings,
+        input.projectId,
+        candidate.modelSelection.instanceId,
+      )
+    ) {
+      failures.push({
+        candidate,
+        error: new TextGenerationError({
+          operation,
+          detail: `Provider instance '${candidate.modelSelection.instanceId}' is disabled for this project.`,
+        }),
+      });
+      continue;
+    }
     const attempt = yield* resolveTextGeneration(
       registry,
       textGenerators,
@@ -186,7 +227,13 @@ const runWithFallback = Effect.fn("TextGeneration.runWithFallback")(function* <
                   modelSelection: candidate.modelSelection,
                 }),
               ),
-            ).pipe(Effect.retry({ times: 1, schedule: Schedule.exponential("2 seconds") })),
+            ).pipe(
+              Effect.retry({
+                times: 1,
+                schedule: Schedule.exponential("2 seconds"),
+                while: isRetryableCandidateError,
+              }),
+            ),
       ),
       Effect.result,
     );
@@ -359,6 +406,7 @@ export const makeTextGenerationFromRegistry = (
       const prepared = yield* preflight("generateCommitMessage", input);
       return yield* runWithFallback(
         registry,
+        serverSettings,
         textGenerators,
         gate,
         "generateCommitMessage",
@@ -370,6 +418,7 @@ export const makeTextGenerationFromRegistry = (
       const prepared = yield* preflight("generatePrContent", input);
       return yield* runWithFallback(
         registry,
+        serverSettings,
         textGenerators,
         gate,
         "generatePrContent",
@@ -381,6 +430,7 @@ export const makeTextGenerationFromRegistry = (
       const prepared = yield* preflight("generateBranchName", input);
       return yield* runWithFallback(
         registry,
+        serverSettings,
         textGenerators,
         gate,
         "generateBranchName",
@@ -438,6 +488,7 @@ export const makeTextGenerationFromRegistry = (
             ));
       return yield* runWithFallback(
         registry,
+        serverSettings,
         textGenerators,
         gate,
         "generateThreadTitle",

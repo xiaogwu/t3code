@@ -422,9 +422,9 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "thread-details-open-by-default",
-    title: "Open thread details by default",
+    title: msg("Open thread details by default"),
     to: "/settings/appearance",
-    searchTerms: ["show hide card panel header button new thread closed expanded"],
+    searchTerms: [msg("show hide card panel header button new thread closed expanded")],
   },
   {
     id: "sidebar-row-layout",
@@ -455,15 +455,15 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "sidebar-auto-hide",
-    title: "Auto-hide sidebar",
+    title: msg("Auto-hide sidebar"),
     to: "/settings/appearance",
-    searchTerms: ["reveal peek hover edge float pin unpin dia"],
+    searchTerms: [msg("reveal peek hover edge float pin unpin dia")],
   },
   {
     id: "sidebar-auto-reveal",
-    title: "Reveal open thread in sidebar",
+    title: msg("Reveal open thread in sidebar"),
     to: "/settings/appearance",
-    searchTerms: ["scroll expand folder shelf switch thread follow"],
+    searchTerms: [msg("scroll expand folder shelf switch thread follow")],
   },
   {
     id: "environment-identification",
@@ -560,9 +560,9 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "thread-sorting",
-    title: "Sort threads",
+    title: msg("Sort threads"),
     to: "/settings/general",
-    searchTerms: ["sidebar order sort last user message created at"],
+    searchTerms: [msg("sidebar order sort last user message created at")],
   },
   {
     id: "working-shelf",
@@ -851,8 +851,9 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "external-terminal",
-    title: "External terminal",
+    title: msg("External terminal"),
     to: "/settings/general",
+    scope: "environment-defaults",
   },
   {
     id: "thread-notifications",
@@ -1062,19 +1063,21 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "text-generation-fallback-models",
-    title: "Text generation fallback models",
+    title: msg("Text generation fallback models"),
     to: "/settings/threads",
     scope: "project-defaults",
     searchTerms: [
-      "fallback backup retry generated thread titles subscription limit exhausted provider",
+      msg("fallback backup retry generated thread titles subscription limit exhausted provider"),
     ],
   },
   {
     id: "thread-title-policy",
-    title: "Thread title policy",
+    title: msg("Thread title policy"),
     to: "/settings/threads",
     scope: "environment-defaults",
-    searchTerms: ["automatic thread titles rules prefix PR number issue radar date refresh rename"],
+    searchTerms: [
+      msg("automatic thread titles rules prefix PR number issue radar date refresh rename"),
+    ],
   },
   {
     id: "thread-title-instructions",

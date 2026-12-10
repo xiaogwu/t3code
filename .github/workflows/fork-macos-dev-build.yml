@@ -1,6 +1,6 @@
 # Fork-only: builds the (DEV) macOS app from `integration-v2` on GitHub-hosted
 # runners. Upstream's workflows target Blacksmith runners, which this fork has
-# no access to, so they queue forever here. This one uses `macos-15` (arm64),
+# no access to, so they queue forever here. This one uses `macos-26` (arm64),
 # free for public repositories.
 #
 # The zip comes out unsigned. Signing stays on the Mac so the keychain's
@@ -30,6 +30,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          filter: blob:none
 
       # The app version is the newest upstream nightly already merged into
       # this tree, matching upgrade-integration.sh. The fork carries no
@@ -37,6 +38,7 @@ jobs:
       - name: Resolve nightly version
         id: version
         run: |
+          set -euo pipefail
           git ls-remote --tags https://github.com/pingdotgg/t3code.git 'v*-nightly.*' \
             | sed -E 's#refs/tags/##; s#\^\{\}$##' \
             | awk '{print $2, $1}' \
@@ -66,10 +68,22 @@ jobs:
         with:
           targets: aarch64-apple-darwin
 
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
       # Vite does not read .env.example. Without these public values the
       # packaged app hides T3 Connect sign-in, and the staging gate rejects it.
       - name: Load T3 Connect public config
         run: |
+          set -euo pipefail
           for key in T3CODE_CLERK_PUBLISHABLE_KEY T3CODE_CLERK_JWT_TEMPLATE T3CODE_RELAY_URL; do
             value="$(sed -n "s/^${key}=//p" .env.example | tail -n 1)"
             [ -n "$value" ] || { echo "$key is missing from .env.example" >&2; exit 1; }

@@ -136,9 +136,17 @@ export const installRelayTelemetryEnabled = Effect.fn("desktop.ipc.window.instal
         result: Schema.NullOr(Schema.Boolean),
         handler: () =>
           shellEnvironment.discoveryFinished.pipe(
-            Effect.map((known) =>
-              !policyAllows || !isRelayTracingEnabled(env) ? false : known ? true : null,
-            ),
+            Effect.map((known) => {
+              if (!policyAllows) return false;
+              if (known) return isRelayTracingEnabled(env);
+              // Before login-shell discovery finishes, fail closed immediately on explicit
+              // opt-outs, and return null while unset so a shell-profile opt-in can take effect.
+              const explicitlyOptedOut = !isRelayTracingEnabled({
+                ...env,
+                T3CODE_TELEMETRY_ENABLED: env.T3CODE_TELEMETRY_ENABLED ?? "true",
+              });
+              return explicitlyOptedOut ? false : null;
+            }),
           ),
       }),
     );
@@ -166,15 +174,14 @@ export function resolveMacFirstDayOfWeek(
 export const getFirstDayOfWeek = DesktopIpc.makeSyncIpcMethod({
   channel: IpcChannels.GET_FIRST_DAY_OF_WEEK_CHANNEL,
   result: Schema.NullOr(Schema.Number),
-  handler: Effect.fn("desktop.ipc.window.getFirstDayOfWeek")(() =>
-    Effect.sync(() => {
-      const preference =
-        process.platform === "darwin"
-          ? Electron.systemPreferences.getUserDefault("AppleFirstWeekday", "dictionary")
-          : null;
-      return resolveMacFirstDayOfWeek(preference, process.platform);
-    }),
-  ),
+  handler: Effect.fn("desktop.ipc.window.getFirstDayOfWeek")(function* () {
+    const platform = yield* HostProcess.Platform;
+    const preference =
+      platform === "darwin"
+        ? Electron.systemPreferences.getUserDefault("AppleFirstWeekday", "dictionary")
+        : null;
+    return resolveMacFirstDayOfWeek(preference, platform);
+  }),
 });
 
 export const getPrimaryPasteEnabled = DesktopIpc.makeSyncIpcMethod({
@@ -702,6 +709,18 @@ export const pickThemeFiles = DesktopIpc.makeIpcMethod({
   }),
 });
 
+class ExportThreadPdfError extends Schema.TaggedError<ExportThreadPdfError>()(
+  "ExportThreadPdfError",
+  {
+    detail: Schema.String,
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {
+  override get message(): string {
+    return this.detail;
+  }
+}
+
 /**
  * Prints the renderer's standalone HTML to a PDF. The save dialog comes first
  * so cancelling costs nothing; the document then loads from a temp file into a
@@ -752,10 +771,22 @@ export const exportThreadPdf = DesktopIpc.makeIpcMethod({
               if (!window.isDestroyed()) window.destroy();
             }),
         );
-        yield* Effect.promise(() => printWindow.loadFile(htmlPath));
-        const pdf = yield* Effect.promise(() =>
-          printWindow.webContents.printToPDF({ printBackground: true }),
-        );
+        yield* Effect.tryPromise({
+          try: () => printWindow.loadFile(htmlPath),
+          catch: (cause) =>
+            new ExportThreadPdfError({
+              detail: `Failed to load exported thread HTML for PDF printing: ${cause instanceof Error ? cause.message : String(cause)}`,
+              cause,
+            }),
+        }).pipe(Effect.timeout("30 seconds"));
+        const pdf = yield* Effect.tryPromise({
+          try: () => printWindow.webContents.printToPDF({ printBackground: true }),
+          catch: (cause) =>
+            new ExportThreadPdfError({
+              detail: `Failed to render exported thread PDF: ${cause instanceof Error ? cause.message : String(cause)}`,
+              cause,
+            }),
+        }).pipe(Effect.timeout("30 seconds"));
         yield* fileSystem.writeFile(chosen.value, pdf);
         return { status: "saved" as const, path: chosen.value };
       }),

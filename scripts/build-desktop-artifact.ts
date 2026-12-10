@@ -37,11 +37,6 @@ import {
 } from "./lib/brand-assets.ts";
 import { getDefaultBuildArch } from "./lib/build-target-arch.ts";
 import {
-  selectStageArtifacts,
-  copyStageArtifactTree,
-  type StageArtifactEntry,
-} from "./lib/build-artifacts.ts";
-import {
   findInlinedExternalPackages,
   selectCliRuntimeExternalDependencies,
 } from "./lib/cli-external-packages.ts";
@@ -4411,40 +4406,11 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     yield* validateMacPackagedPayload({ stageDistDir, verbose: options.verbose });
   }
 
-  const stageEntries = yield* fs.readDirectory(stageDistDir);
-  yield* fs.makeDirectory(options.outputDir, { recursive: true });
-
-  // Fork: upstream's copyDesktopBuildArtifacts (#24434) now covers this too; the
-  // fork's selection is kept until it is retired deliberately.
-  // Distributable targets (dmg/zip/nsis/AppImage) land as files beside the
-  // unpacked app directory electron-builder built them from, so copying files
-  // only is what keeps release output from carrying a redundant half-gigabyte
-  // copy of the bundle. The `dir` target produces nothing but that directory,
-  // so it has to come along or the build leaves the caller empty-handed once
-  // the stage is cleaned up.
-  const stageArtifactEntries: StageArtifactEntry[] = [];
-  for (const entry of stageEntries) {
-    const stat = yield* fs
-      .stat(path.join(stageDistDir, entry))
-      .pipe(Effect.orElseSucceed(() => null));
-    if (stat) stageArtifactEntries.push({ name: entry, type: stat.type });
-  }
-
-  const copiedArtifacts: string[] = [];
-  for (const artifact of selectStageArtifacts({
-    entries: stageArtifactEntries,
-    target: options.target,
-  })) {
-    const from = path.join(stageDistDir, artifact.name);
-    const to = path.join(options.outputDir, artifact.name);
-    yield* artifact.type === "Directory"
-      ? Effect.tryPromise({
-          try: () => copyStageArtifactTree(from, to),
-          catch: (cause) => new DesktopBuildArtifactCopyError({ from, to, cause }),
-        })
-      : fs.copyFile(from, to);
-    copiedArtifacts.push(to);
-  }
+  const copiedArtifacts = yield* copyDesktopBuildArtifacts(
+    stageDistDir,
+    options.outputDir,
+    options.target === "dir",
+  );
 
   if (copiedArtifacts.length === 0) {
     return yield* new DesktopBuildNoArtifactsProducedError({

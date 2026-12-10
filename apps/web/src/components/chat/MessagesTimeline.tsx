@@ -132,6 +132,7 @@ import {
   type TimelineRowSharedState,
   type TimelineRowActivityState,
   TimelineRowCtx,
+  TimelineHighlightedMessageCtx,
   TimelineRowActivityCtx,
   type WorkGroupViewState,
   type TimelineRow,
@@ -540,6 +541,13 @@ const ConversationTimeline = memo(function ConversationTimeline({
     () => new Map(),
   );
   const [fullscreenAppRowId, setFullscreenAppRowId] = useState<string | null>(null);
+  // A bookmark points at a text range inside a message, not at the message top.
+  // Scrolling its row into view leaves a quote near the end of a long response
+  // offscreen, so reuse the citation reveal, which measures the resolved range.
+  const [bookmarkReveal, setBookmarkReveal] = useState<{
+    readonly request: AssistantCitationRequest;
+    readonly urlCitationKey: string | null;
+  } | null>(null);
   let paintedExpandedRunIds = expandedRunIds;
   let paintedExpandedWorkGroupIds = expandedWorkGroupIds;
   let paintedExpandedAttemptIds = expandedAttemptIds;
@@ -560,6 +568,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     // A viewer pinned in another thread must not keep live follow off here,
     // nor when that thread comes back.
     setFullscreenAppRowId(null);
+    setBookmarkReveal(null);
     paintedExpandedRunIds = rememberedPosition?.disclosures?.runs ?? new Set();
     paintedExpandedWorkGroupIds = rememberedPosition?.disclosures?.workGroups ?? new Set();
     paintedExpandedAttemptIds = rememberedPosition?.disclosures?.attempts ?? new Set();
@@ -685,13 +694,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
       );
     }
   }
-  // A bookmark points at a text range inside a message, not at the message top.
-  // Scrolling its row into view leaves a quote near the end of a long response
-  // offscreen, so reuse the citation reveal, which measures the resolved range.
-  const [bookmarkReveal, setBookmarkReveal] = useState<{
-    readonly request: AssistantCitationRequest;
-    readonly urlCitationKey: string | null;
-  } | null>(null);
   const bookmarkRevealCountRef = useRef(0);
   const urlCitationKey = citationRequest?.key ?? null;
   // A link-driven citation that arrived after the reveal outranks it.
@@ -905,12 +907,13 @@ const ConversationTimeline = memo(function ConversationTimeline({
       listIdentityKey,
       listOpenedOn,
       rememberedPosition,
-      citationPending: citationRequest !== null,
+      citationPending: activeCitationRequest !== null || anchorMessageId !== null,
       releaseForFind: findOpenAtOpening,
       onPositioned: setPositionedThreadKey,
     });
   }, [
-    citationRequest,
+    activeCitationRequest,
+    anchorMessageId,
     findOpenAtOpening,
     listIdentityKey,
     listOpenedOn,
@@ -1033,13 +1036,24 @@ const ConversationTimeline = memo(function ConversationTimeline({
         : state.scroll;
     const visibleRange = resolveTimelineMinimapVisibleRange({ ...state, scroll });
     // Long threads share a strip between items; it is in view if any of them is.
+    // Prompt turns span until the next prompt row (not stopping early at a bookmark inside the same turn).
     const stripsInView = new Map<HTMLSpanElement, boolean>();
     for (const [index, item] of minimapItems.entries()) {
       const strip = minimapStripMap.get(item.id);
       if (!strip) continue;
+      let nextRowIndex = minimapItems[index + 1]?.rowIndex;
+      if (item.kind === "prompt") {
+        nextRowIndex = undefined;
+        for (let next = index + 1; next < minimapItems.length; next += 1) {
+          if (minimapItems[next]?.kind === "prompt") {
+            nextRowIndex = minimapItems[next]?.rowIndex;
+            break;
+          }
+        }
+      }
       const inView = isTimelineMinimapTurnVisible(
         item.rowIndex,
-        minimapItems[index + 1]?.rowIndex,
+        nextRowIndex,
         visibleRange.start,
         visibleRange.end,
       );
@@ -1460,7 +1474,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
     providerStartingLabel,
     providerStarting,
     latestRunId: latestRun?.runId ?? null,
-    highlightedMessageId,
     liveAnswerPreview:
       isWorking && toolCallVisibility === "zen" ? liveAnswerPreview(timelineEntries) : null,
   };
@@ -1777,115 +1790,120 @@ const ConversationTimeline = memo(function ConversationTimeline({
       {activityAnnouncer}
       <MarkdownFindContext value={findActive}>
         <TimelineRowActivityCtx value={activityState}>
-          <TooltipScrollDismissArea
-            ref={attachTimelineViewportElement}
-            className="relative h-full min-h-0"
-            data-assistant-citation-viewport="true"
-            // Scopes the find ::highlight rules in index.css to a timeline that is searching.
-            data-thread-find-highlights={findActive ? "" : undefined}
-          >
-            {(onCiteAssistantText || onAskAssistantTextInSideChat || readFromHere) &&
-            citationThreadRef ? (
-              <AssistantSelectionToolbar
-                viewport={timelineViewportElement}
-                threadRef={citationThreadRef}
-                {...(threadBookmarks ? { bookmarks: threadBookmarks } : {})}
-                {...(onCiteAssistantText ? { onCite: onCiteAssistantText } : {})}
-                {...(onToggleThreadBookmark ? { onToggleBookmark: onToggleThreadBookmark } : {})}
-                {...(onAskAssistantTextInSideChat
-                  ? { onAskInSideChat: onAskAssistantTextInSideChat }
-                  : {})}
-                {...(readFromHere ? { readFromHere } : {})}
-              />
-            ) : null}
-            <LegendList<MessagesTimelineRow>
-              ref={setTimelineList}
-              data={rows}
-              extraData={listExtraData}
-              keyExtractor={keyExtractor}
-              getItemType={getItemType}
-              renderItem={renderItem}
-              estimatedItemSize={90}
-              initialScrollAtEnd={
-                !findActive && citationRequest === null && rememberedPosition?.atEnd !== false
-              }
-              // Legend needs a data refresh to mount new pins without a scroll event.
-              dataVersion={`${readyCitationRequest?.key ?? listIdentityKey}:${alwaysRenderKeys.join(",")}`}
-              {...(alwaysRender ? { alwaysRender } : {})}
-              onLoad={handleListLoad}
-              {...(anchoredEndSpace ? { anchoredEndSpace } : {})}
-              contentInsetEndAdjustment={anchoredEndSpace ? contentInsetEndAdjustment : 0}
-              maintainScrollAtEnd={
-                citationPositioning ||
-                (restoringThreadPosition && rememberedPosition?.atEnd === false) ||
-                anchoredEndSpace ||
-                !liveFollowEnabled ||
-                fullscreenAppRowId !== null
-                  ? false
-                  : isWorking && !syncing && !prefersReducedMotion && settlingListIdentity === null
-                    ? TIMELINE_MAINTAIN_SCROLL_AT_END_SMOOTH
-                    : TIMELINE_MAINTAIN_SCROLL_AT_END
-              }
-              // A restore owns the scroll position until it lands. Anchoring would
-              // move it for the previous thread's header as the list swaps threads.
-              maintainVisibleContentPosition={
-                findActive || citationPositioning || restoringThreadPosition
-                  ? false
-                  : maintainVisibleContentPosition
-              }
-              maintainScrollAtEndThreshold={TIMELINE_MAINTAIN_SCROLL_AT_END_THRESHOLD}
-              onScroll={handleScroll}
-              onItemSizeChanged={scheduleMinimapRefresh}
-              onMetricsChange={handleListMetricsChange}
-              // Keyboard scrolling only moves the focused element; F6 and clicks land here.
-              tabIndex={-1}
-              data-workspace-focus-default
-              // LegendList defaults this to true and writes inline overflowX: "auto", overriding overflow-x-hidden.
-              showsHorizontalScrollIndicator={false}
-              className={cn(
-                "messages-timeline-scroll scrollbar-gutter-both h-full min-h-0 overflow-x-hidden overscroll-y-contain [overflow-anchor:none]",
-                topFadeEnabled && "topbar-scroll-fade",
-              )}
-              ListHeaderComponent={listHeader}
-              ListFooterComponent={timelineListFooter}
-            />
-            <TimelineMinimap
-              items={minimapItems}
-              hasPersistentGutter={minimapHasPersistentGutter}
-              hitStrip={minimapHitStrip}
-              currentIndex={minimapCurrentIndex}
-              atEnd={minimapAtEnd}
-              stripMap={minimapStripMap}
-              {...(onToggleThreadBookmark
-                ? {
-                    onRemoveBookmark: (bookmark: AssistantThreadBookmark) =>
-                      onToggleThreadBookmark(bookmark.citation, bookmark.id),
-                  }
-                : {})}
-              onWheel={forwardMinimapWheel}
-              onSelect={(item) => {
-                navigateTimeline();
-                if (item.kind === "bookmark") {
-                  // Re-clicking the same bookmark must re-activate, so the key
-                  // carries a counter rather than only the bookmark id.
-                  bookmarkRevealCountRef.current += 1;
-                  setBookmarkReveal({
-                    request: {
-                      citation: item.bookmark.citation,
-                      key: `bookmark:${item.bookmark.id}:${bookmarkRevealCountRef.current}`,
-                    },
-                    urlCitationKey,
-                  });
-                  return;
+          <TimelineHighlightedMessageCtx value={highlightedMessageId}>
+            <TooltipScrollDismissArea
+              ref={attachTimelineViewportElement}
+              className="relative h-full min-h-0"
+              data-assistant-citation-viewport="true"
+              // Scopes the find ::highlight rules in index.css to a timeline that is searching.
+              data-thread-find-highlights={findActive ? "" : undefined}
+            >
+              {(onCiteAssistantText ||
+                onToggleThreadBookmark ||
+                onAskAssistantTextInSideChat ||
+                readFromHere) &&
+              citationThreadRef ? (
+                <AssistantSelectionToolbar
+                  viewport={timelineViewportElement}
+                  threadRef={citationThreadRef}
+                  {...(threadBookmarks ? { bookmarks: threadBookmarks } : {})}
+                  {...(onCiteAssistantText ? { onCite: onCiteAssistantText } : {})}
+                  {...(onToggleThreadBookmark ? { onToggleBookmark: onToggleThreadBookmark } : {})}
+                  {...(onAskAssistantTextInSideChat
+                    ? { onAskInSideChat: onAskAssistantTextInSideChat }
+                    : {})}
+                  {...(readFromHere ? { readFromHere } : {})}
+                />
+              ) : null}
+              <LegendList<MessagesTimelineRow>
+                ref={setTimelineList}
+                data={rows}
+                extraData={listExtraData}
+                keyExtractor={keyExtractor}
+                getItemType={getItemType}
+                renderItem={renderItem}
+                estimatedItemSize={90}
+                initialScrollAtEnd={
+                  !findActive &&
+                  activeCitationRequest === null &&
+                  anchorMessageId === null &&
+                  rememberedPosition?.atEnd !== false
                 }
-                void listRef.current?.scrollToIndex({
-                  index: item.rowIndex,
-                  animated: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-                  viewOffset: TIMELINE_MINIMAP_TARGET_OFFSET,
-                });
-              }}
-            />
-          </TooltipScrollDismissArea>
+                // Legend needs a data refresh to mount new pins without a scroll event.
+                dataVersion={`${readyCitationRequest?.key ?? listIdentityKey}:${alwaysRenderKeys.join(",")}`}
+                {...(alwaysRender ? { alwaysRender } : {})}
+                onLoad={handleListLoad}
+                {...(anchoredEndSpace ? { anchoredEndSpace } : {})}
+                contentInsetEndAdjustment={anchoredEndSpace ? contentInsetEndAdjustment : 0}
+                maintainScrollAtEnd={
+                  citationPositioning ||
+                  (restoringThreadPosition && rememberedPosition?.atEnd === false) ||
+                  anchoredEndSpace ||
+                  !liveFollowEnabled ||
+                  fullscreenAppRowId !== null
+                    ? false
+                    : isWorking &&
+                        !syncing &&
+                        !prefersReducedMotion &&
+                        settlingListIdentity === null
+                      ? TIMELINE_MAINTAIN_SCROLL_AT_END_SMOOTH
+                      : TIMELINE_MAINTAIN_SCROLL_AT_END
+                }
+                // A restore owns the scroll position until it lands. Anchoring would
+                // move it for the previous thread's header as the list swaps threads.
+                maintainVisibleContentPosition={
+                  findActive || citationPositioning || restoringThreadPosition
+                    ? false
+                    : maintainVisibleContentPosition
+                }
+                maintainScrollAtEndThreshold={TIMELINE_MAINTAIN_SCROLL_AT_END_THRESHOLD}
+                onScroll={handleScroll}
+                onItemSizeChanged={scheduleMinimapRefresh}
+                onMetricsChange={handleListMetricsChange}
+                // Keyboard scrolling only moves the focused element; F6 and clicks land here.
+                tabIndex={-1}
+                data-workspace-focus-default
+                // LegendList defaults this to true and writes inline overflowX: "auto", overriding overflow-x-hidden.
+                showsHorizontalScrollIndicator={false}
+                className={cn(
+                  "messages-timeline-scroll scrollbar-gutter-both h-full min-h-0 overflow-x-hidden overscroll-y-contain [overflow-anchor:none]",
+                  topFadeEnabled && "topbar-scroll-fade",
+                )}
+                ListHeaderComponent={listHeader}
+                ListFooterComponent={timelineListFooter}
+              />
+              <TimelineMinimap
+                items={minimapItems}
+                hasPersistentGutter={minimapHasPersistentGutter}
+                hitStrip={minimapHitStrip}
+                currentIndex={minimapCurrentIndex}
+                atEnd={minimapAtEnd}
+                stripMap={minimapStripMap}
+                onWheel={forwardMinimapWheel}
+                onSelect={(item) => {
+                  navigateTimeline();
+                  if (item.kind === "bookmark") {
+                    // Re-clicking the same bookmark must re-activate, so the key
+                    // carries a counter rather than only the bookmark id.
+                    bookmarkRevealCountRef.current += 1;
+                    setBookmarkReveal({
+                      request: {
+                        citation: item.bookmark.citation,
+                        key: `bookmark:${item.bookmark.id}:${bookmarkRevealCountRef.current}`,
+                      },
+                      urlCitationKey,
+                    });
+                    return;
+                  }
+                  void listRef.current?.scrollToIndex({
+                    index: item.rowIndex,
+                    animated: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+                    viewOffset: TIMELINE_MINIMAP_TARGET_OFFSET,
+                  });
+                }}
+              />
+            </TooltipScrollDismissArea>
+          </TimelineHighlightedMessageCtx>
         </TimelineRowActivityCtx>
       </MarkdownFindContext>
     </TooltipProvider>
@@ -2038,7 +2056,7 @@ function getItemType(item: MessagesTimelineRow) {
 }
 
 const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: TimelineRow }) {
-  const { highlightedMessageId } = use(TimelineRowActivityCtx);
+  const highlightedMessageId = use(TimelineHighlightedMessageCtx);
   const isHighlighted = row.kind === "message" && row.message.id === highlightedMessageId;
   const isExpandedToolGroup = row.kind === "work" && row.isExpandedToolGroup;
   const isSubagentGroup = row.kind === "event" && row.projectedItem.item.type === "subagent";

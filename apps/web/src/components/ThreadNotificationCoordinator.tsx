@@ -1,4 +1,4 @@
-import { msg } from "gt-react";
+import { msg, T } from "gt-react";
 import { m } from "../i18n/messages";
 import {
   type EnvironmentThreadShell,
@@ -172,14 +172,15 @@ export function startThreadNotifications(
       for (const toastId of toastIds) toastManager.close(toastId);
     }
     openToasts.clear();
+    const time = until.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     const confirmationId = toastManager.add({
       type: "info",
-      title: `Notifications snoozed until ${until.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`,
+      title: m(msg`Notifications snoozed until ${{ time }}`),
       data: {
         leadingIcon: <BellOffIcon aria-hidden className="size-4 text-muted-foreground" />,
       },
       actionProps: {
-        children: "Undo",
+        children: m(msg("Undo")),
         onClick: () => {
           toastManager.close(confirmationId);
           void updateClientSettings({ inAppNotificationsSnoozedUntil: previous });
@@ -242,7 +243,7 @@ export function startThreadNotifications(
             <div className="flex items-center gap-1.5">
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <BellOffIcon aria-hidden className="size-3.5" />
-                Snooze
+                <T>Snooze</T>
               </span>
               {IN_APP_SNOOZE_CHOICES.map((choice) => (
                 <Button

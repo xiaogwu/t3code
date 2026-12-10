@@ -369,12 +369,16 @@ describe("installRelayTelemetryEnabled", () => {
         beforeDiscovery: false,
         afterDiscovery: false,
       });
-      // Fork policy: relay telemetry is opt-in, so an unset environment stays off even before
-      // the login shell is read.
+      // Fork policy: relay telemetry is opt-in; before login-shell discovery completes, an unset
+      // environment is undecided (null) so a shell-profile opt-in can land on first launch.
       assert.deepEqual(yield* relayTelemetryEnabled({}), {
-        beforeDiscovery: false,
+        beforeDiscovery: null,
         afterDiscovery: false,
       });
+      assert.deepEqual(
+        yield* relayTelemetryEnabled({}, undefined, { T3CODE_TELEMETRY_ENABLED: "true" }),
+        { beforeDiscovery: null, afterDiscovery: true },
+      );
       // Opted in: undecided until the login shell is read, so the renderer asks again.
       assert.deepEqual(yield* relayTelemetryEnabled({ T3CODE_TELEMETRY_ENABLED: "true" }), {
         beforeDiscovery: null,

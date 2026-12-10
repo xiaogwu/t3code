@@ -11,13 +11,6 @@ import { useThreadHtmlPreviewTheme } from "../../hooks/useHtmlRenderTheme";
 import { getDocumentActivity, subscribeDocumentActivity } from "../../lib/documentActivity";
 import { useUiStateStore } from "../../uiStateStore";
 import { environmentThreadShells, threadEnvironment } from "../../state/threads";
-import { observeThreadCompletionReadability } from "../ChatView.logic";
-
-// A selected route is not necessarily being read: a hidden or unfocused page
-// leaves the thread's completion unread until the user comes back to it.
-function isDocumentReadable(): boolean {
-  return document.visibilityState === "visible" && document.hasFocus();
-}
 
 const isDocumentViewed = () => {
   const activity = getDocumentActivity();
@@ -56,21 +49,6 @@ const threadVisitTracker = createThreadVisitTracker({
   visit: threadEnvironment.visit,
   markLocalVisit: (ref, visitedAt) =>
     useUiStateStore.getState().markThreadVisited(scopedThreadKey(ref), visitedAt),
-  isReadable: isDocumentReadable,
-  // Re-checks a completion that landed while the page was hidden or unfocused.
-  observeReadable: (onReadable) =>
-    observeThreadCompletionReadability(
-      onReadable,
-      isDocumentReadable,
-      (listener) => {
-        window.addEventListener("focus", listener);
-        return () => window.removeEventListener("focus", listener);
-      },
-      (listener) => {
-        document.addEventListener("visibilitychange", listener);
-        return () => document.removeEventListener("visibilitychange", listener);
-      },
-    ),
   viewingAtom: documentViewedAtom,
 });
 

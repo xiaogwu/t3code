@@ -1,6 +1,9 @@
+import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
+import { msg } from "gt-react";
 import { SearchIcon, XIcon } from "lucide-react";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 
+import { m } from "../../i18n/messages";
 import { type PromptHistoryEntry } from "../../promptHistoryStore";
 import { formatRelativeTimeLabel } from "../../timestampFormat";
 import { Button } from "../ui/button";
@@ -13,7 +16,7 @@ import { searchPromptHistoryEntries } from "./promptHistorySearch";
 const SNIPPET_MAX_CHARS = 180;
 
 function historyEntrySnippet(text: string): string {
-  const compact = text.trim().replace(/\s+/g, " ");
+  const compact = assistantCitationsToPlainText(text).trim().replace(/\s+/g, " ");
   return compact.length > SNIPPET_MAX_CHARS ? `${compact.slice(0, SNIPPET_MAX_CHARS)}…` : compact;
 }
 
@@ -24,38 +27,35 @@ export function scrollPromptHistoryEntryIntoView(entry: HTMLElement | null | und
 export const ComposerPromptHistorySearch = memo(function ComposerPromptHistorySearch(props: {
   entries: ReadonlyArray<PromptHistoryEntry>;
   onSelect: (entry: PromptHistoryEntry) => void;
-  onClose: () => void;
+  onClose: (restoreFocus?: boolean) => void;
 }) {
   const { entries, onClose, onSelect } = props;
   const drawerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const itemRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [query, setQuery] = useState("");
-  const matches = useMemo(() => searchPromptHistoryEntries(entries, query), [entries, query]);
+  const matches = searchPromptHistoryEntries(entries, query);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
-  const highlightedEntry = matches[highlightedIndex] ?? matches[0];
+  const clampedHighlightedIndex =
+    matches.length === 0 ? 0 : Math.min(highlightedIndex, matches.length - 1);
+  const highlightedEntry = matches[clampedHighlightedIndex];
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- focuses the search input when the prompt history drawer opens
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the keyboard-highlighted entry scrolled into view
   useEffect(() => {
-    setHighlightedIndex(0);
-  }, [query]);
+    scrollPromptHistoryEntryIntoView(itemRefs.current[clampedHighlightedIndex]);
+  }, [clampedHighlightedIndex]);
 
-  useEffect(() => {
-    if (highlightedIndex >= matches.length) setHighlightedIndex(Math.max(0, matches.length - 1));
-  }, [highlightedIndex, matches.length]);
-
-  useEffect(() => {
-    scrollPromptHistoryEntryIntoView(itemRefs.current[highlightedIndex]);
-  }, [highlightedIndex]);
-
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- closes the drawer on pointerdown outside without stealing focus back
   useEffect(() => {
     const closeOnOutsidePointer = (event: PointerEvent) => {
       const drawer = drawerRef.current;
       if (drawer && event.composedPath().includes(drawer)) return;
-      onClose();
+      onClose(false);
     };
     document.addEventListener("pointerdown", closeOnOutsidePointer, true);
     return () => document.removeEventListener("pointerdown", closeOnOutsidePointer, true);
@@ -63,7 +63,10 @@ export const ComposerPromptHistorySearch = memo(function ComposerPromptHistorySe
 
   const moveHighlight = (offset: -1 | 1) => {
     if (matches.length === 0) return;
-    setHighlightedIndex((current) => Math.max(0, Math.min(matches.length - 1, current + offset)));
+    setHighlightedIndex((current) => {
+      const base = Math.min(current, matches.length - 1);
+      return Math.max(0, Math.min(matches.length - 1, base + offset));
+    });
   };
 
   return (
@@ -84,13 +87,18 @@ export const ComposerPromptHistorySearch = memo(function ComposerPromptHistorySe
             size="compact"
             className="flex-1 border-0 bg-transparent shadow-none ring-0 before:hidden"
             value={query}
-            placeholder="Search prompt history"
-            aria-label="Search prompt history"
-            onChange={(event) => setQuery(event.currentTarget.value)}
+            placeholder={m(msg("Search prompt history"))}
+            aria-label={m(msg("Search prompt history"))}
+            onChange={(event) => {
+              setQuery(event.currentTarget.value);
+              setHighlightedIndex(0);
+            }}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
               if (event.key === "Escape") {
                 event.preventDefault();
-                onClose();
+                event.stopPropagation();
+                onClose(true);
                 return;
               }
               if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -98,7 +106,13 @@ export const ComposerPromptHistorySearch = memo(function ComposerPromptHistorySe
                 moveHighlight(event.key === "ArrowDown" ? 1 : -1);
                 return;
               }
-              if (event.key.toLowerCase() === "r" && event.ctrlKey && !event.metaKey) {
+              if (
+                event.key.toLowerCase() === "r" &&
+                event.ctrlKey &&
+                !event.metaKey &&
+                !event.altKey &&
+                !event.shiftKey
+              ) {
                 event.preventDefault();
                 moveHighlight(1);
                 return;
@@ -113,8 +127,8 @@ export const ComposerPromptHistorySearch = memo(function ComposerPromptHistorySe
           <Button
             variant="ghost-muted"
             size="icon-micro"
-            aria-label="Close prompt history search"
-            onClick={onClose}
+            aria-label={m(msg("Close prompt history search"))}
+            onClick={() => onClose(true)}
           >
             <XIcon className="size-3" />
           </Button>
@@ -124,8 +138,8 @@ export const ComposerPromptHistorySearch = memo(function ComposerPromptHistorySe
             {matches.length === 0 ? (
               <p className="px-3 py-3 text-secondary-label text-xs">
                 {entries.length === 0
-                  ? "No prompts have been recorded yet."
-                  : "No prompts match your search."}
+                  ? m(msg("No prompts have been recorded yet."))
+                  : m(msg("No prompts match your search."))}
               </p>
             ) : (
               matches.map((entry, index) => (
@@ -137,7 +151,7 @@ export const ComposerPromptHistorySearch = memo(function ComposerPromptHistorySe
                   value={`${entry.createdAt}:${entry.text}`}
                   className={cn(
                     "cursor-pointer select-none gap-3 rounded-lg px-3 py-2! hover:bg-transparent hover:text-inherit data-highlighted:bg-transparent data-highlighted:text-inherit",
-                    index === highlightedIndex && "bg-accent! text-accent-foreground!",
+                    index === clampedHighlightedIndex && "bg-accent! text-accent-foreground!",
                   )}
                   onMouseMove={() => setHighlightedIndex(index)}
                   onMouseDown={(event) => event.preventDefault()}

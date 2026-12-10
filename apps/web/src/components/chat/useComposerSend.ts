@@ -1467,6 +1467,7 @@ export function useComposerSend(input: ComposerSendInput) {
       draftTarget: composerDraftTarget,
     });
     if (multipleModelSelections !== null) {
+      pushPromptHistoryEntry(trimmed);
       await sendToMultipleModels({
         threadId: threadIdForSend,
         project: activeProject,

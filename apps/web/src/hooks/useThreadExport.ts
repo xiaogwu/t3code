@@ -3,8 +3,10 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { ScopedThreadRef } from "@t3tools/contracts";
+import { msg } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
+import { m } from "../i18n/messages";
 import { downloadTextFile } from "../proposedPlan";
 import { orchestrationEnvironment } from "../state/orchestration";
 import { useAtomCommand } from "../state/use-atom-command";
@@ -17,7 +19,7 @@ function failureToast(title: string, error: unknown) {
     stackedThreadToast({
       type: "error",
       title,
-      description: error instanceof Error ? error.message : "An error occurred.",
+      description: error instanceof Error ? error.message : m(msg("An error occurred.")),
     }),
   );
 }
@@ -40,7 +42,7 @@ export function useThreadExport() {
     });
     if (result._tag === "Failure") {
       if (!isAtomCommandInterrupted(result)) {
-        failureToast("Could not export thread", squashAtomCommandFailure(result));
+        failureToast(m(msg("Could not export thread")), squashAtomCommandFailure(result));
       }
       return;
     }
@@ -58,19 +60,19 @@ export function useThreadExport() {
         // a click on the toast button is a fresh gesture.
         const id = toastManager.add({
           type: "info",
-          title: "Thread ready to share",
+          title: m(msg("Thread ready to share")),
           actionProps: {
-            children: "Share",
+            children: m(msg("Share")),
             onClick: () => {
               toastManager.close(id);
               void shareThreadFile(payload).catch((error) =>
-                failureToast("Could not share thread", error),
+                failureToast(m(msg("Could not share thread")), error),
               );
             },
           },
         });
       } catch (error) {
-        failureToast("Could not share thread", error);
+        failureToast(m(msg("Could not share thread")), error);
       }
       return;
     }
@@ -90,10 +92,14 @@ export function useThreadExport() {
         defaultFileName: fileName.replace(/\.md$/, ".pdf"),
       });
       if (saved.status === "saved") {
-        toastManager.add({ type: "success", title: "Saved PDF", description: saved.path });
+        toastManager.add({
+          type: "success",
+          title: m(msg("Saved PDF")),
+          description: saved.path,
+        });
       }
     } catch (error) {
-      failureToast("Could not save PDF", error);
+      failureToast(m(msg("Could not save PDF")), error);
     }
   };
 }

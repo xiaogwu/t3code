@@ -354,15 +354,11 @@ function observeAssistantCitationSource({
 }
 
 const BOOKMARK_HIGHLIGHT_NAME = "t3-thread-bookmark";
+const BOOKMARK_HIGHLIGHT_MARKER = "data-thread-bookmark-highlights";
 
-/**
- * Holds a highlight over every bookmarked range for as long as this message
- * is mounted (the timeline is virtualized, so that is the whole lifetime).
- * Copies observeAssistantCitationCommentSource's pattern: re-anchor via
- * resolveAssistantCitationRange on any mutation, own only this component's
- * ranges in the shared registry entry so unrelated messages' bookmarks
- * (added under the same highlight name) are untouched.
- */
+// Holds CSS Highlights for bookmarked ranges while this message is mounted.
+// Re-anchors in one rAF only when mutations touch this message's DOM or detach a range,
+// and scopes the highlight marker attribute to `root` rather than `:root`.
 function observeThreadBookmarkHighlights({
   root,
   viewport,
@@ -374,6 +370,7 @@ function observeThreadBookmarkHighlights({
 }): () => void {
   const registry = typeof CSS !== "undefined" ? CSS.highlights : undefined;
   let ownedRanges: Range[] = [];
+  let frameId: number | null = null;
   let stopped = false;
 
   const releaseOwnedRanges = () => {
@@ -383,9 +380,11 @@ function observeThreadBookmarkHighlights({
       if (highlight.size === 0) registry?.delete(BOOKMARK_HIGHLIGHT_NAME);
     }
     ownedRanges = [];
+    root.removeAttribute(BOOKMARK_HIGHLIGHT_MARKER);
   };
 
   const rebuild = () => {
+    frameId = null;
     if (stopped) return;
     releaseOwnedRanges();
     if (
@@ -397,22 +396,50 @@ function observeThreadBookmarkHighlights({
     ) {
       return;
     }
-    const highlight = registry.get(BOOKMARK_HIGHLIGHT_NAME) ?? new Highlight();
-    if (!registry.get(BOOKMARK_HIGHLIGHT_NAME)) registry.set(BOOKMARK_HIGHLIGHT_NAME, highlight);
+    const resolved: Range[] = [];
     for (const bookmark of bookmarks) {
       const range = resolveAssistantCitationRange(root, bookmark.citation);
-      if (!range) continue;
+      if (range) resolved.push(range);
+    }
+    if (resolved.length === 0) return;
+    const highlight = registry.get(BOOKMARK_HIGHLIGHT_NAME) ?? new Highlight();
+    if (!registry.get(BOOKMARK_HIGHLIGHT_NAME)) registry.set(BOOKMARK_HIGHLIGHT_NAME, highlight);
+    for (const range of resolved) {
       highlight.add(range);
       ownedRanges.push(range);
     }
+    root.setAttribute(BOOKMARK_HIGHLIGHT_MARKER, "");
+  };
+
+  const scheduleRebuild = () => {
+    if (stopped || frameId !== null) return;
+    frameId = window.requestAnimationFrame(rebuild);
+  };
+
+  const needsRebuild = (records: ReadonlyArray<MutationRecord>): boolean => {
+    if (!root.isConnected || !viewport.contains(root)) return ownedRanges.length > 0;
+    if (records.some((record) => root.contains(record.target))) return true;
+    return ownedRanges.some(
+      (range) =>
+        range.collapsed ||
+        !root.contains(range.startContainer) ||
+        !root.contains(range.endContainer),
+    );
   };
 
   rebuild();
-  const observer = new MutationObserver(rebuild);
+  const observer = new MutationObserver((records) => {
+    if (stopped || !needsRebuild(records)) return;
+    scheduleRebuild();
+  });
   observer.observe(viewport, { childList: true, subtree: true, characterData: true });
   return () => {
     if (stopped) return;
     stopped = true;
+    if (frameId !== null) {
+      window.cancelAnimationFrame(frameId);
+      frameId = null;
+    }
     observer.disconnect();
     releaseOwnedRanges();
   };
@@ -444,6 +471,7 @@ export function AssistantCitationSource({
     return observeAssistantCitationSource({ root, itemKey, request, list });
   }, [itemKey, listRef, messageId, request]);
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers CSS Custom Highlight ranges for this message's bookmarks and re-anchors them on DOM changes
   useEffect(() => {
     const root = rootRef.current;
     const viewport = root?.closest<HTMLElement>("[data-assistant-citation-viewport]");

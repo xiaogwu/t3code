@@ -549,13 +549,11 @@ export const OpenCodeDriver: ProviderDriver<
           return workspace;
         }).pipe(Effect.scoped),
       );
-    const openCodePrelaunchCommand = effectiveConfig.prelaunchCommand.trim();
     const serverOwner = yield* OpenCodeServerOwner.make({
       binaryPath: effectiveConfig.binaryPath,
       directory: host.paths.cwd,
       ...(effectiveConfig.serverPassword ? { serverPassword: effectiveConfig.serverPassword } : {}),
       environment: processEnv,
-      ...(openCodePrelaunchCommand ? { prelaunch: { command: openCodePrelaunchCommand } } : {}),
     });
     const textGeneration = selectOpenCodeRuntimeTextGeneration(
       resolveRuntime,

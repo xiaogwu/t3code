@@ -1231,11 +1231,12 @@ function MarkdownBlockReplyAction({
   target: string;
   label: string;
 }) {
+  const gt = useGT();
   const { onReplyToBlock } = use(ChatMarkdownRendererContext);
   if (!onReplyToBlock) return null;
   return (
     <SharedTooltipTrigger
-      label="Reply"
+      label={gt`Reply`}
       render={
         <Button
           type="button"
@@ -2010,7 +2011,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
             <MarkdownBlockReplyAction
               container=".chat-markdown-table-container"
               target="table"
-              label="Reply to this table"
+              label={m(msg("Reply to this table"))}
             />
           ) : null
         }
@@ -2063,12 +2064,20 @@ const CHAT_MARKDOWN_COMPONENTS = {
         </Suspense>
       </RenderErrorBoundary>
     );
+    const codeBlockReplyAction = isReplyBlock(node) ? (
+      <MarkdownBlockReplyAction
+        container=".chat-markdown-codeblock"
+        target="pre"
+        label={gt`Reply to this code block`}
+      />
+    ) : null;
     if (language === "mermaid") {
       return (
         <MarkdownMermaidCodeBlock
           code={codeBlock.code}
           fenceTitle={fenceTitle}
           theme={resolvedTheme}
+          leadingActions={codeBlockReplyAction}
           isStreaming={isStreaming && !isClosedCodeFence(node, text, codeBlock.code)}
           onExpand={(src) =>
             expandMedia({
@@ -2087,6 +2096,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
           code={codeBlock.code}
           language={language}
           fenceTitle={fenceTitle}
+          leadingActions={codeBlockReplyAction}
           isStreaming={isStreaming}
         >
           {highlightedCode}
@@ -2099,15 +2109,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
         language={language}
         fenceTitle={fenceTitle}
         theme={resolvedTheme}
-        leadingActions={
-          isReplyBlock(node) ? (
-            <MarkdownBlockReplyAction
-              container=".chat-markdown-codeblock"
-              target="pre"
-              label="Reply to this code block"
-            />
-          ) : null
-        }
+        leadingActions={codeBlockReplyAction}
         onRunShellCommand={
           onRunShellCommand && !isStreaming && isClosedCodeFence(node, text, codeBlock.code)
             ? onRunShellCommand
@@ -2125,12 +2127,14 @@ function PreviewableMarkdownFence({
   code,
   language,
   fenceTitle,
+  leadingActions,
   isStreaming,
   children,
 }: {
   code: string;
   language: string;
   fenceTitle: string | null;
+  leadingActions?: ReactNode;
   isStreaming: boolean;
   children: ReactNode;
 }) {
@@ -2148,6 +2152,7 @@ function PreviewableMarkdownFence({
       language={language}
       fenceTitle={fenceTitle}
       theme={resolvedTheme}
+      leadingActions={leadingActions}
       isStreaming={isStreaming}
       canWrap={!rendered}
       viewToggle={

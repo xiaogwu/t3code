@@ -305,7 +305,10 @@ export function syncBrowserChromeTheme() {
   }
 }
 
-function applyTheme(theme: Theme, { suppressTransitions = false, preservePreview = true } = {}) {
+function applyTheme(
+  theme: Theme,
+  { suppressTransitions = false, preservePreview = true, deferDockIcon = false } = {},
+) {
   if (typeof document === "undefined" || typeof window === "undefined") return;
   if (preservePreview && document.documentElement.dataset?.themeId === THEME_PREVIEW_ID) {
     return;
@@ -345,7 +348,7 @@ function applyTheme(theme: Theme, { suppressTransitions = false, preservePreview
   lastAppliedTheme = { theme, systemDark, followSystem, appearanceMode, themeHalves };
   syncBrowserChromeTheme();
   syncDesktopTheme(theme, followSystem, appearanceMode);
-  syncDesktopDockIcon(resolvedTheme, resolvedAppearance);
+  syncDesktopDockIcon(resolvedTheme, resolvedAppearance, { defer: deferDockIcon });
   if (suppressTransitions) {
     // Force a reflow so the no-transitions class takes effect before removal
     void document.documentElement.offsetHeight;
@@ -355,33 +358,54 @@ function applyTheme(theme: Theme, { suppressTransitions = false, preservePreview
   }
 }
 
-function syncDesktopDockIcon(theme: Theme, appearance: ThemeAppearance): void {
+function syncDesktopDockIcon(
+  theme: Theme,
+  appearance: ThemeAppearance,
+  options?: { readonly defer?: boolean },
+): void {
   if (typeof window === "undefined") return;
   const bridge = window.desktopBridge;
+  if (!bridge || typeof bridge.setDockIcon !== "function") return;
+  const platform =
+    typeof bridge.getClientPlatform === "function" ? bridge.getClientPlatform() : "darwin";
+  if (platform !== "darwin") return;
+
   const palette = resolveThemeDockIconPalette(theme, appearance);
   // Keyed on the palette actually drawn, so a theme with only one half does
   // not redraw an identical tile every time the appearance flips.
   const signature = palette
     ? `${theme}|${palette.appearance}|${JSON.stringify(palette.colors)}`
-    : null;
-  if (
-    !bridge ||
-    typeof bridge.setDockIcon !== "function" ||
-    signature === null ||
-    lastDesktopDockIconTheme === signature
-  ) {
+    : "default";
+  if (lastDesktopDockIconTheme === signature) return;
+  // On initial load with a standard theme, the app bundle already carries the default Dock icon.
+  if (palette === null && lastDesktopDockIconTheme === null) {
+    lastDesktopDockIconTheme = "default";
     return;
   }
 
   lastDesktopDockIconTheme = signature;
-  void syncDesktopDockIconPreference(bridge, theme, appearance).catch((cause: unknown) => {
-    console.error("Failed to sync the selected theme to the desktop Dock icon.", {
-      theme,
-      appearance,
-      ...safeErrorLogAttributes(cause),
-    });
-    if (lastDesktopDockIconTheme === signature) lastDesktopDockIconTheme = null;
-  });
+  const run = () => {
+    if (lastDesktopDockIconTheme !== signature) return;
+    void syncDesktopDockIconPreference(bridge, theme, appearance, palette).catch(
+      (cause: unknown) => {
+        console.error("Failed to sync the selected theme to the desktop Dock icon.", {
+          theme,
+          appearance,
+          ...safeErrorLogAttributes(cause),
+        });
+        if (lastDesktopDockIconTheme === signature) lastDesktopDockIconTheme = null;
+      },
+    );
+  };
+  if (options?.defer) {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(run);
+    } else {
+      window.setTimeout(run, 0);
+    }
+    return;
+  }
+  run();
 }
 
 async function syncDesktopThemePreference(
@@ -429,7 +453,7 @@ function syncDesktopTheme(
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
-  applyTheme(getStored());
+  applyTheme(getStored(), { deferDockIcon: true });
 }
 
 function getSnapshot(): ThemeSnapshot {

@@ -353,7 +353,7 @@ export function AppearanceSettingsPanel() {
         <SidebarRowLayoutRow />
         <SettingsRow
           {...searchableSetting("thread-details-open-by-default")}
-          description="Show the thread details card when a thread opens. The header button toggles it per thread."
+          description={gt`Show the thread details card when a thread opens. The header button toggles it per thread.`}
           resetAction={
             settings.threadDetailsOpenByDefault !==
             DEFAULT_UNIFIED_SETTINGS.threadDetailsOpenByDefault ? (
@@ -373,7 +373,7 @@ export function AppearanceSettingsPanel() {
               onCheckedChange={(checked) =>
                 updateSettings({ threadDetailsOpenByDefault: Boolean(checked) })
               }
-              aria-label="Open thread details by default"
+              aria-label={gt`Open thread details by default`}
             />
           }
         />
@@ -567,21 +567,41 @@ export function AppearanceSettingsPanel() {
         </AdvancedSettings>
       </SettingsSection>
 
-      <SettingsSection id="appearance-sidebar" title="Sidebar">
+      <SettingsSection id="appearance-sidebar" title={gt`Sidebar`}>
         <SettingsRow
           {...searchableSetting("sidebar-auto-hide")}
-          description="Hide the main sidebar until you point at the window's edge."
+          description={gt`Hide the main sidebar until you point at the window's edge.`}
+          resetAction={
+            settings.sidebarAutoHide !== DEFAULT_UNIFIED_SETTINGS.sidebarAutoHide ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset auto-hide sidebar to default`}
+                onClick={() =>
+                  updateSettings({ sidebarAutoHide: DEFAULT_UNIFIED_SETTINGS.sidebarAutoHide })
+                }
+              />
+            ) : null
+          }
           control={
             <Switch
               checked={settings.sidebarAutoHide}
               onCheckedChange={(checked) => updateSettings({ sidebarAutoHide: Boolean(checked) })}
-              aria-label="Auto-hide sidebar"
+              aria-label={gt`Auto-hide sidebar`}
             />
           }
         />
         <SettingsRow
           {...searchableSetting("sidebar-auto-reveal")}
-          description="When you switch threads, scroll the sidebar to the open one, and optionally expand the folder or shelf holding it. Reveal Thread in Sidebar always does both."
+          description={gt`When you switch threads, scroll the sidebar to the open one, and optionally expand the folder or shelf holding it. Reveal Thread in Sidebar always does both.`}
+          resetAction={
+            settings.sidebarAutoReveal !== DEFAULT_UNIFIED_SETTINGS.sidebarAutoReveal ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset reveal open thread in sidebar to default`}
+                onClick={() =>
+                  updateSettings({ sidebarAutoReveal: DEFAULT_UNIFIED_SETTINGS.sidebarAutoReveal })
+                }
+              />
+            ) : null
+          }
           control={
             <div className="w-full sm:w-40">
               <Select
@@ -594,16 +614,16 @@ export function AppearanceSettingsPanel() {
                 <SelectTrigger
                   size="sm"
                   className="w-full min-w-0"
-                  aria-label="Reveal open thread in sidebar"
+                  aria-label={gt`Reveal open thread in sidebar`}
                 >
                   <SelectValue>
                     {SIDEBAR_AUTO_REVEAL_LABELS[settings.sidebarAutoReveal]}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="reveal">Expand and scroll</SelectItem>
-                  <SelectItem value="scrollOnly">Scroll only (default)</SelectItem>
-                  <SelectItem value="off">Off</SelectItem>
+                  <SelectItem value="reveal">{gt`Expand and scroll`}</SelectItem>
+                  <SelectItem value="scrollOnly">{gt`Scroll only (default)`}</SelectItem>
+                  <SelectItem value="off">{gt`Off`}</SelectItem>
                 </SelectPopup>
               </Select>
             </div>

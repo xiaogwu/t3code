@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { REPLY_BLOCK_PROPERTY, addReplyBlocks, rehypeMarkReplyBlocks } from "./markdownReplyBlocks";
+import { REPLY_BLOCK_PROPERTY, addReplyBlocks } from "./markdownReplyBlocks";
 
 type Node = {
   type: string;
@@ -20,11 +20,12 @@ const el = (tagName: string, ...children: Node[]): Node => ({
 
 function replyBlocks(...children: Node[]): string[] {
   const tree: Node = { type: "root", children };
-  rehypeMarkReplyBlocks()(tree);
+  addReplyBlocks(tree as never);
   const marked: string[] = [];
   const visit = (node: Node) => {
     if (node.properties?.[REPLY_BLOCK_PROPERTY] !== undefined) {
-      const plain = (n: Node): string => n.value ?? (n.children ?? []).map(plain).join("");
+      const plain = (n: Node): string =>
+        n.tagName === "button" ? "" : (n.value ?? (n.children ?? []).map(plain).join(""));
       marked.push(`${node.tagName}:${plain(node)}`);
     }
     node.children?.forEach(visit);
@@ -33,7 +34,7 @@ function replyBlocks(...children: Node[]): string[] {
   return marked;
 }
 
-describe("rehypeMarkReplyBlocks", () => {
+describe("addReplyBlocks marking", () => {
   it("offers top-level paragraphs, headings, code, and tables, but not image-only paragraphs", () => {
     expect(
       replyBlocks(

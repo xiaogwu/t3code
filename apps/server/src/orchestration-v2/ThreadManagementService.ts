@@ -2,12 +2,13 @@ import type {
   OrchestrationV2SearchThreadInput,
   OrchestrationV2SearchThreadResult,
 } from "@t3tools/contracts";
-import type {
-  ActiveThreadListEntry,
-  ProjectionRecordField,
-  ProjectionRecordFilter,
-  ProjectionRecords,
-  ShellSnapshotOptions,
+import {
+  ProjectionStoreThreadNotFoundError,
+  type ActiveThreadListEntry,
+  type ProjectionRecordField,
+  type ProjectionRecordFilter,
+  type ProjectionRecords,
+  type ShellSnapshotOptions,
 } from "./ProjectionStore.ts";
 import {
   type ChatAttachment,
@@ -902,12 +903,20 @@ const make = Effect.gen(function* () {
   )(function* (threadId) {
     yield* ensureProjectionTranscript(threadId);
     const { thread } = yield* orchestrator.getThreadRecords(threadId, []);
+    if (thread.deletedAt != null) {
+      return yield* new Orchestrator.OrchestratorProjectionError({
+        threadId,
+        cause: new ProjectionStoreThreadNotFoundError({ threadId }),
+      });
+    }
     const rows: Array<OrchestrationV2ProjectedTurnItem> = [];
+    // Forked threads rebuild the full timeline index per page in ProjectionStore, so read them in one pass.
+    const pageLimit = thread.forkedFrom != null ? Number.MAX_SAFE_INTEGER : THREAD_EXPORT_PAGE_SIZE;
     let afterPosition = -1;
     while (true) {
       const page = yield* orchestrator.getTimelinePage(threadId, {
         afterPosition,
-        limit: THREAD_EXPORT_PAGE_SIZE,
+        limit: pageLimit,
         view: "messages",
       });
       rows.push(...page.items);
@@ -925,7 +934,7 @@ const make = Effect.gen(function* () {
         rows,
       }),
     };
-  });
+  }, transcriptExportPermits.withPermits(1));
 
   const listProjectThreads: ThreadManagementServiceShape["listProjectThreads"] = (input) =>
     orchestrator.listActiveThreads(input.projectId).pipe(

@@ -202,6 +202,7 @@ export function fromRunner(
         linkedContext: input.linkedContext,
         attachments: input.attachments,
         instructions: input.instructions,
+        hasPolicyPrefix: input.hasPolicyPrefix,
       }),
     });
     return {

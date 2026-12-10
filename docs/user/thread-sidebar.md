@@ -82,7 +82,6 @@ Enable **Settings → Labs → Boring sidebar (group by project)** on web, deskt
 - **Per-thread override**: Open a thread's menu → **Auto-settle behavior → Never** to exempt a single thread.
 - **Drag-to-settle** (web/desktop): Press and drag down/up from a thread's **Settle**, **Un-settle**, or **Wake** button to act on a contiguous range (`Esc` cancels).
 - **Offline settle/snooze**: Queues locally (**Pending** / **Waiting to sync**) and syncs on reconnect; remote changes take precedence if the thread changed in the meantime.
-- **Agent settlement**: **Settings → General → Let agents settle their thread** lets an agent mark its own thread finished when it believes the work is done. The thread settles once the current turn finishes; until then a composer notice shows the agent's reason with a **Keep open** button that cancels it. An agent cannot settle a thread whose turn ended with an error or that is waiting on you; the timeline says why instead.
 - **Worktree cleanup on settle**: Enable **Run in the thread's worktree when the thread settles** on a project action (or `"runOnSettle": true` in `t3.json`), e.g. `cargo clean`, to reclaim disk space automatically in worktree threads.
 
 ![Dragging down from one thread's Settle button selects the threads below it; releasing settles all of them and the Settled count goes up](./images/drag-to-settle.webp)

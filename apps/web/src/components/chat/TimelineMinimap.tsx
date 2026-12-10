@@ -1,8 +1,7 @@
 import { resolveTimelineMinimapPreview, type TimelineMinimapItem } from "./timelineMinimapItems";
 import { useRef, useState, type MouseEvent } from "react";
 import { T, useGT } from "gt-react";
-import { BookmarkIcon, ChevronDownIcon, ChevronUpIcon, XIcon } from "lucide-react";
-import type { AssistantThreadBookmark } from "@t3tools/contracts";
+import { BookmarkIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import {
   resolveTimelineMinimapHeightStyle,
@@ -43,7 +42,6 @@ export function TimelineMinimap({
   stripMap,
   onWheel,
   onSelect,
-  onRemoveBookmark,
 }: {
   hasPersistentGutter: boolean;
   hitStrip: { left: number; width: number };
@@ -53,7 +51,6 @@ export function TimelineMinimap({
   stripMap: Map<string, HTMLSpanElement>;
   onWheel: (event: WheelEvent) => void;
   onSelect: (item: TimelineMinimapItem) => void;
-  onRemoveBookmark?: (bookmark: AssistantThreadBookmark) => void;
 }) {
   const gt = useGT();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -315,25 +312,11 @@ export function TimelineMinimap({
                         >
                           {activeItem.bookmark.citation.text}
                         </span>
-                        {onRemoveBookmark ? (
-                          <button
-                            aria-label={gt`Remove bookmark`}
-                            className="-mt-1 -mr-1 shrink-0 cursor-pointer rounded-md p-1 text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              onRemoveBookmark(activeItem.bookmark);
-                            }}
-                            onMouseDown={(event) => event.stopPropagation()}
-                            type="button"
-                          >
-                            <XIcon aria-hidden="true" className="size-3.5" />
-                          </button>
-                        ) : null}
                       </span>
                       {activeItem.userText ? (
                         <span className="mt-2.5 flex border-border/50 border-t pt-2 text-xs leading-4">
                           <span className="shrink-0 text-muted-foreground">
-                            <T context="the prompt a bookmark came from">from</T>&nbsp;
+                            <T context="the prompt a bookmark came from">from</T>{" "}
                           </span>
                           <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-foreground/80">
                             {activeItem.userText}

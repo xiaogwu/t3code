@@ -22,6 +22,7 @@ export class OpenCodeServerOwner extends Context.Service<
   {
     readonly withServer: <A, E, R>(
       use: (server: OpenCodeRuntime.OpenCodeServerProcess) => Effect.Effect<A, E, R>,
+      options?: { readonly prelaunch?: OpenCodeRuntime.OpenCodePrelaunch },
     ) => Effect.Effect<A, E | OpenCodeRuntime.OpenCodeRuntimeError, R>;
   }
 >()("@t3tools/provider-opencode/server/OpenCodeServerOwner") {}
@@ -32,17 +33,13 @@ export const make = Effect.fn("OpenCodeServerOwner.make")(function* (input: {
   readonly serverPassword?: string;
   readonly environment?: NodeJS.ProcessEnv;
   readonly verify?: (url: string) => Effect.Effect<string, OpenCodeRuntime.OpenCodeRuntimeError>;
-  // The owner spawns the server that text generation borrows, so it needs the
-  // prelaunch command too. The agent path runs it in OpenCodeAdapterV2; without
-  // it here, commit-message and PR-content generation silently run against a
-  // server that never got the user's prelaunch environment.
-  readonly prelaunch?: OpenCodeRuntime.OpenCodePrelaunch | null;
 }) {
   const runtime = yield* OpenCodeRuntime.OpenCodeRuntime;
   const ownerScope = yield* Effect.acquireRelease(Scope.make(), (scope) =>
     Scope.close(scope, Exit.void),
   );
   const mutex = yield* Semaphore.make(1);
+  const prelaunchLock = yield* Semaphore.make(1);
   const state: OpenCodeServerOwnerState = {
     server: null,
     serverScope: null,
@@ -112,7 +109,6 @@ export const make = Effect.fn("OpenCodeServerOwner.make")(function* (input: {
                     : {}),
                   ...(input.environment ? { environment: input.environment } : {}),
                   ...(input.verify ? { verify: input.verify } : {}),
-                  ...(input.prelaunch ? { prelaunch: input.prelaunch } : {}),
                 })
                 .pipe(Effect.provideService(Scope.Scope, serverScope)),
             ),
@@ -171,12 +167,23 @@ export const make = Effect.fn("OpenCodeServerOwner.make")(function* (input: {
     ),
   );
 
+  const runPrelaunch = (prelaunch: OpenCodeRuntime.OpenCodePrelaunch | undefined) =>
+    prelaunch === undefined ||
+    prelaunch.command.trim().length === 0 ||
+    runtime.runOpenCodePrelaunchCommand === undefined
+      ? Effect.void
+      : prelaunchLock.withPermit(runtime.runOpenCodePrelaunchCommand(prelaunch, input.environment));
+
   return OpenCodeServerOwner.of({
-    withServer: Effect.fn("OpenCodeServerOwner.withServer")(function (use) {
-      return Effect.uninterruptibleMask((restore) =>
-        restore(acquireServer).pipe(
-          Effect.flatMap((server) =>
-            restore(use(server)).pipe(Effect.ensuring(releaseServer(server))),
+    withServer: Effect.fn("OpenCodeServerOwner.withServer")(function (use, options) {
+      return runPrelaunch(options?.prelaunch).pipe(
+        Effect.andThen(
+          Effect.uninterruptibleMask((restore) =>
+            restore(acquireServer).pipe(
+              Effect.flatMap((server) =>
+                restore(use(server)).pipe(Effect.ensuring(releaseServer(server))),
+              ),
+            ),
           ),
         ),
       );

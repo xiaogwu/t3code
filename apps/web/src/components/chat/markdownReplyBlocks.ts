@@ -1,3 +1,6 @@
+import { msg } from "gt-react";
+import { m } from "../../i18n/messages";
+
 type HastNode = {
   type?: string;
   tagName?: string;
@@ -43,15 +46,6 @@ function markReplyBlocks(children: ReadonlyArray<HastNode>): void {
   }
 }
 
-/**
- * Marks the blocks of an assistant response that each get an inline reply
- * button: top-level paragraphs, headings, code blocks and tables, plus list
- * items and quoted paragraphs. Runs after sanitizing, which would strip the mark.
- */
-export function rehypeMarkReplyBlocks() {
-  return (tree: HastNode) => markReplyBlocks(tree.children ?? []);
-}
-
 const INLINE_REPLY_TAGS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "li"]);
 
 const REPLY_BUTTON_CLASS_NAME =
@@ -70,7 +64,7 @@ function replyButton(): HastNode {
     tagName: "button",
     properties: {
       type: "button",
-      ariaLabel: "Reply to this block",
+      ariaLabel: m(msg("Reply to this block")),
       dataReplyBlockButton: "",
       className: REPLY_BUTTON_CLASS_NAME.split(" "),
     },

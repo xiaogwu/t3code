@@ -1,4 +1,5 @@
 import type { ResolvedKeybindingsConfig, ScopedThreadRef } from "@t3tools/contracts";
+import { useGT } from "gt-react";
 import { FileDownIcon } from "lucide-react";
 import { useRef } from "react";
 
@@ -18,6 +19,7 @@ export function ThreadExportControl(props: {
   threadRef: ScopedThreadRef;
   keybindings: ResolvedKeybindingsConfig;
 }) {
+  const gt = useGT();
   const exportThread = useThreadExport();
   const anchorRef = useRef<HTMLButtonElement | null>(null);
 
@@ -30,34 +32,34 @@ export function ThreadExportControl(props: {
             size="sm"
             variant="ghost"
             part="select"
-            aria-label="Export thread"
+            aria-label={gt`Export thread`}
           />
         }
       >
         <FileDownIcon className={THREAD_DETAILS_PANEL_ICON_CLASS} />
         <span className={cn("min-w-0 flex-1 truncate", THREAD_DETAILS_PANEL_LABEL_CLASS)}>
-          Export
+          {gt`Export`}
         </span>
       </MenuTrigger>
       <MenuPopup align="end" anchor={anchorRef} className="w-(--anchor-width)">
         <MenuItem onClick={() => void exportThread(props.threadRef, "markdown")}>
-          <MenuItemLabel>Markdown</MenuItemLabel>
+          <MenuItemLabel>{gt`Markdown`}</MenuItemLabel>
           <MenuShortcut>
             {shortcutLabelForCommand(props.keybindings, "thread.exportMarkdown")}
           </MenuShortcut>
         </MenuItem>
         <MenuItem onClick={() => void exportThread(props.threadRef, "html")}>
-          <MenuItemLabel>HTML</MenuItemLabel>
+          <MenuItemLabel>{gt`HTML`}</MenuItemLabel>
         </MenuItem>
         <MenuItem onClick={() => void exportThread(props.threadRef, "pdf")}>
-          <MenuItemLabel>PDF</MenuItemLabel>
+          <MenuItemLabel>{gt`PDF`}</MenuItemLabel>
           <MenuShortcut>
             {shortcutLabelForCommand(props.keybindings, "thread.exportPdf")}
           </MenuShortcut>
         </MenuItem>
         {canShareThreadFile() ? (
           <MenuItem onClick={() => void exportThread(props.threadRef, "share")}>
-            <MenuItemLabel>Share…</MenuItemLabel>
+            <MenuItemLabel>{gt`Share…`}</MenuItemLabel>
           </MenuItem>
         ) : null}
       </MenuPopup>

@@ -8,6 +8,7 @@ import * as Base64Url from "effect/encoding/Base64Url";
 import * as P from "effect/Predicate";
 import * as PubSub from "effect/PubSub";
 import * as Redacted from "effect/Redacted";
+import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as HttpClientError from "effect/http/HttpClientError";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
@@ -149,16 +150,19 @@ export const make = Effect.fn("OpenCode2Server.make")(function* (input: {
   const opencode = yield* OpenCode2Client.OpenCode2Client;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const prelaunchCommand = input.prelaunchCommand?.trim() ?? "";
+  const prelaunchLock = yield* Semaphore.make(1);
   const runPrelaunch = (prelaunch: { readonly model?: string } | undefined) =>
     prelaunch === undefined || prelaunchCommand.length === 0
       ? Effect.void
-      : OpenCodeRuntime.runOpenCodePrelaunchCommand(
-          {
-            command: prelaunchCommand,
-            ...(prelaunch.model ? { model: prelaunch.model } : {}),
-          },
-          input.environment,
-        ).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner));
+      : prelaunchLock.withPermit(
+          OpenCodeRuntime.runOpenCodePrelaunchCommand(
+            {
+              command: prelaunchCommand,
+              ...(prelaunch.model ? { model: prelaunch.model } : {}),
+            },
+            input.environment,
+          ).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner)),
+        );
   const connectTo = Effect.fn("OpenCode2Server.connectTo")(function* (
     url: string,
     password: Redacted.Redacted,

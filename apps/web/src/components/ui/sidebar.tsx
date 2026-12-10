@@ -273,7 +273,7 @@ function SidebarProvider({
     }
     previousAutoHideRef.current = autoHide;
   }, [autoHide, open, store]);
-  const peekEnabled = autoHide && !open && !(isMobile && openMobile);
+  const peekEnabled = autoHide && (isMobile ? !openMobile : !open);
   const peekController = useSidebarPeekController(peekEnabled);
   const peeked = peekEnabled && peekController.peeked;
 
@@ -383,8 +383,8 @@ function Sidebar({
   );
   const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const panelAnimationsActive = panelAnimationDurationMs > 0 && !prefersReducedMotion;
-  const containerRef = React.useRef<HTMLDivElement>(null);
-  useSidebarPeekFocusHold(containerRef);
+  const [containerElement, setContainerElement] = React.useState<HTMLDivElement | null>(null);
+  useSidebarPeekFocusHold(containerElement);
   // A peeked auto-hide panel still reports `collapsed`, but it is on screen and
   // must stay interactive, so only a truly hidden offcanvas sidebar goes inert.
   // That includes the parked panel beside a narrow window's closed drawer.
@@ -477,7 +477,7 @@ function Sidebar({
           onPointerLeave?.(event);
           peekPanelHandlers.onPointerLeave(event);
         }}
-        ref={containerRef}
+        ref={setContainerElement}
         {...props}
       >
         <div
@@ -740,9 +740,9 @@ function SidebarRail({
     if (canCollapse) wrapper.dataset.sidebarDragState = "expanded";
     let width = clampSidebarWidth(sidebarContainer.getBoundingClientRect().width, options);
     // Write width only to gap/container during drag; inherited --sidebar-width restyles the whole app, so
-    // update it at commit.
+    // update it at commit. A peeked panel floats over the content, so leave sidebar-gap at w-0.
     const widthTargets = [
-      sidebarRoot.querySelector<HTMLElement>("[data-slot='sidebar-gap']"),
+      ...(open ? [sidebarRoot.querySelector<HTMLElement>("[data-slot='sidebar-gap']")] : []),
       sidebarContainer,
     ].filter((element): element is HTMLElement => element !== null);
     const setTargetWidth = (value: number) => {

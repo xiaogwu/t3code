@@ -14,6 +14,7 @@ export function MarkdownMermaidCodeBlock({
   fenceTitle,
   theme,
   isStreaming,
+  leadingActions,
   onExpand,
   children,
 }: {
@@ -21,6 +22,7 @@ export function MarkdownMermaidCodeBlock({
   fenceTitle: string | null;
   theme: "light" | "dark";
   isStreaming: boolean;
+  leadingActions?: ReactNode;
   onExpand: (imageUrl: string) => void;
   children: ReactNode;
 }) {
@@ -37,6 +39,7 @@ export function MarkdownMermaidCodeBlock({
       language="mermaid"
       fenceTitle={fenceTitle}
       theme={theme}
+      leadingActions={leadingActions}
       isStreaming={isStreaming}
       canWrap={!showDiagram}
       diagram={showDiagram}

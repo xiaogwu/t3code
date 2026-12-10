@@ -91,7 +91,7 @@ export type DesktopUpdateStatus =
 export type DesktopRuntimeArch = "arm64" | "x64" | "other";
 export type DesktopTheme = "light" | "dark" | "system";
 export type DesktopDockIcon = Readonly<{
-  dataUrl: string;
+  dataUrl: string | null;
 }>;
 export type DesktopUpdateChannel = "latest" | "nightly";
 export type DesktopAppStageLabel = "Alpha" | "Beta" | "Dev" | "Nightly";
@@ -109,8 +109,10 @@ export const DesktopUpdateStatusSchema = Schema.Literals([
 export const DesktopRuntimeArchSchema = Schema.Literals(["arm64", "x64", "other"]);
 export const DesktopThemeSchema = Schema.Literals(["light", "dark", "system"]);
 export const DesktopDockIconSchema = Schema.Struct({
-  dataUrl: Schema.String.check(Schema.isPattern(/^data:image\/png;base64,/)).check(
-    Schema.isMaxLength(2_000_000),
+  dataUrl: Schema.NullOr(
+    Schema.String.check(Schema.isPattern(/^data:image\/png;base64,/)).check(
+      Schema.isMaxLength(2_000_000),
+    ),
   ),
 });
 export const DesktopUpdateChannelSchema = Schema.Literals(["latest", "nightly"]);
@@ -1145,6 +1147,7 @@ export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
 export interface DesktopBridge {
+  readonly debugFocusInput?: boolean;
   isCustomFrontend?: () => boolean;
   restoreBundledFrontend?: () => Promise<void>;
   readonly connectConfig?: {

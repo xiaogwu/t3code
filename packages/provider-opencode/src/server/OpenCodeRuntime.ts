@@ -376,6 +376,10 @@ export class OpenCodeRuntime extends Context.Service<
       readonly timeoutMs?: number;
       readonly prelaunch?: OpenCodePrelaunch | null;
     }) => Effect.Effect<OpenCodeServerConnection, OpenCodeRuntimeError, Scope.Scope>;
+    readonly runOpenCodePrelaunchCommand?: (
+      prelaunch: OpenCodePrelaunch,
+      environment?: NodeJS.ProcessEnv,
+    ) => Effect.Effect<void, OpenCodeRuntimeError>;
     readonly runOpenCodeCommand: (input: {
       readonly binaryPath: string;
       readonly args: ReadonlyArray<string>;
@@ -576,10 +580,11 @@ export const runOpenCodePrelaunchCommand = Effect.fn("runOpenCodePrelaunchComman
   // The command needs to know which model the session picked, so a setup that
   // only some models need can skip the work. Left unset when the model is not
   // known, which the command should read as "do the setup".
+  // Run non-detached so closing this scope does not SIGTERM background daemons started by `cmd &`.
   const prelaunchEnv = prelaunch.model ? { [PRELAUNCH_MODEL_ENV]: prelaunch.model } : undefined;
   const spawnOptions = environment
-    ? { env: { ...environment, ...prelaunchEnv } }
-    : { ...(prelaunchEnv ? { env: prelaunchEnv } : {}), extendEnv: true };
+    ? { env: { ...environment, ...prelaunchEnv }, detached: false }
+    : { ...(prelaunchEnv ? { env: prelaunchEnv } : {}), extendEnv: true, detached: false };
 
   const child = yield* spawner
     .spawn(ChildProcess.make(interpreter, interpreterArgs, spawnOptions))
@@ -594,11 +599,20 @@ export const runOpenCodePrelaunchCommand = Effect.fn("runOpenCodePrelaunchComman
       ),
     );
 
-  const outputRef = yield* Ref.make("");
+  const outputChunks: Array<string> = [];
+  let outputChars = 0;
   const drain = (stream: typeof child.stdout) =>
     stream.pipe(
       Stream.decodeText(),
-      Stream.runForEach((chunk) => Ref.update(outputRef, (output) => `${output}${chunk}`)),
+      Stream.runForEach((chunk) =>
+        Effect.sync(() => {
+          if (outputChars >= OPENCODE_SERVER_STARTUP_MAX_OUTPUT_CHARS) return;
+          const remaining = OPENCODE_SERVER_STARTUP_MAX_OUTPUT_CHARS - outputChars;
+          const slice = chunk.length > remaining ? chunk.slice(0, remaining) : chunk;
+          outputChunks.push(slice);
+          outputChars += slice.length;
+        }),
+      ),
       Effect.ignore,
       Effect.forkIn(prelaunchScope),
     );
@@ -629,7 +643,7 @@ export const runOpenCodePrelaunchCommand = Effect.fn("runOpenCodePrelaunchComman
     concurrency: "unbounded",
   });
 
-  const output = (yield* Ref.get(outputRef)).trim();
+  const output = outputChunks.join("").trim();
   const withOutput = (detail: string) => (output ? `${detail}\n\noutput:\n${output}` : detail);
 
   if (Option.isNone(exit)) {
@@ -1059,6 +1073,11 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
   return {
     startOpenCodeServerProcess,
     connectToOpenCodeServer,
+    runOpenCodePrelaunchCommand: (prelaunch, environment) =>
+      runOpenCodePrelaunchCommand(prelaunch, environment).pipe(
+        Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+        Effect.provideService(HostProcess.Platform, hostPlatform),
+      ),
     runOpenCodeCommand,
     createOpenCodeSdkClient,
     loadOpenCodeInventory,

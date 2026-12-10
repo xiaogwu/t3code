@@ -7,6 +7,8 @@ import * as Scope from "effect/Scope";
 
 import * as Electron from "electron";
 
+let defaultDockIconPath: string | null = null;
+
 export interface ElectronAppMetadata {
   readonly appVersion: string;
   readonly appPath: string;
@@ -68,7 +70,7 @@ export class ElectronApp extends Context.Service<
       args?: readonly string[],
     ) => Effect.Effect<boolean>;
     readonly setDesktopName: (desktopName: string) => Effect.Effect<void>;
-    readonly setDockIcon: (iconPath: string) => Effect.Effect<void>;
+    readonly setDockIcon: (iconPath: string | null) => Effect.Effect<void>;
     readonly appendCommandLineSwitch: (switchName: string, value?: string) => Effect.Effect<void>;
     readonly onBeforeQuitForUpdate: (
       listener: () => void,
@@ -219,10 +221,19 @@ export const make = ElectronApp.of({
   }),
   setDockIcon: Effect.fn("ElectronApp.setDockIcon")(function (iconPath) {
     return Effect.sync(() => {
-      const icon = iconPath.startsWith("data:image/")
-        ? Electron.nativeImage.createFromDataURL(iconPath)
-        : iconPath;
-      Electron.app.dock?.setIcon(icon);
+      if (!Electron.app.dock) return;
+      if (iconPath === null) {
+        Electron.app.dock.setIcon(defaultDockIconPath ?? Electron.nativeImage.createEmpty());
+        return;
+      }
+      if (iconPath.startsWith("data:image/")) {
+        const icon = Electron.nativeImage.createFromDataURL(iconPath);
+        if (typeof icon.isEmpty === "function" && icon.isEmpty()) return;
+        Electron.app.dock.setIcon(icon);
+        return;
+      }
+      defaultDockIconPath ??= iconPath;
+      Electron.app.dock.setIcon(iconPath);
     });
   }),
   appendCommandLineSwitch: Effect.fn("ElectronApp.appendCommandLineSwitch")(

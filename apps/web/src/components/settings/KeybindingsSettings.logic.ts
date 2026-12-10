@@ -268,6 +268,7 @@ const KEYBINDING_GROUPS = [
     prefixes: [
       "navigation",
       "sidebar",
+      "sidebarAutoHide",
       "rightPanel",
       "commandPalette",
       "filePicker",

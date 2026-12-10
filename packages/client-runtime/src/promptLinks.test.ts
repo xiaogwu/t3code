@@ -142,26 +142,30 @@ describe("parseNewThreadLink", () => {
     ]) {
       expect(parse({ prompt: "x", repo }).ok, repo).toBe(false);
     }
-    for (const pr of ["a/b", "https://example.test/a/b/pull/1", "https://github.com/a/b/pull/0"]) {
+    for (const pr of [
+      "a/b",
+      "https://example.test/a/b/issues/1",
+      "https://github.com/a/b/pull/0",
+    ]) {
       expect(parse({ pr }).ok).toBe(false);
     }
   });
 
   it("reads pull requests, but not clone links, on an unlabelled GitHub Enterprise host", () => {
     const repository = {
-      host: "prodgit.apple.com",
+      host: "ghe.example.com",
       path: "acme/web",
-      url: "https://prodgit.apple.com/acme/web",
+      url: "https://ghe.example.com/acme/web",
     };
-    expect(parse({ pr: "https://prodgit.apple.com/acme/web/pull/7/files" })).toEqual({
+    expect(parse({ pr: "https://ghe.example.com/acme/web/pull/7/files" })).toEqual({
       ok: true,
       value: {
         kind: "pull-request",
-        pullRequest: { repository, number: 7, url: "https://prodgit.apple.com/acme/web/pull/7" },
+        pullRequest: { repository, number: 7, url: "https://ghe.example.com/acme/web/pull/7" },
         prompt: null,
       },
     });
-    expect(parse({ prompt: "x", repo: "https://prodgit.apple.com/acme/web" }).ok).toBe(false);
+    expect(parse({ prompt: "x", repo: "https://ghe.example.com/acme/web" }).ok).toBe(false);
   });
 });
 

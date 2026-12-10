@@ -84,16 +84,33 @@ const buildTimeRelayClientTracing = {
 } as const;
 
 // Fork policy: relay tracing (Axiom) is opt-in under the same switch as PostHog analytics, so
-// this matches Config.Boolean's truthy strings exactly.
+// this matches Config.Boolean's truthy strings case-insensitively.
 const TELEMETRY_TRUTHY = new Set(["true", "yes", "on", "1", "y"]);
+
+export function isTelemetryOptedIn(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return TELEMETRY_TRUTHY.has((env.T3CODE_TELEMETRY_ENABLED ?? "").trim().toLowerCase());
+}
 
 export function resolveRelayClientTracingConfig(
   env: Readonly<Record<string, string | undefined>> = process.env,
   fallback = buildTimeRelayClientTracing,
+  options?: { readonly allowPendingShellDiscovery?: boolean },
 ) {
   // Fork: opt-in only. Upstream's check still applies on top, so an explicit
   // OTEL SDK disable switch also turns relay tracing off.
-  if (!TELEMETRY_TRUTHY.has(env.T3CODE_TELEMETRY_ENABLED ?? "") || !isRelayTracingEnabled(env)) {
+  const pendingShellDiscovery =
+    options?.allowPendingShellDiscovery === true &&
+    env.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1";
+  const effectiveEnv =
+    pendingShellDiscovery && env.T3CODE_TELEMETRY_ENABLED === undefined
+      ? { ...env, T3CODE_TELEMETRY_ENABLED: "true" }
+      : env;
+  if (
+    (!isTelemetryOptedIn(effectiveEnv) && !pendingShellDiscovery) ||
+    !isRelayTracingEnabled(effectiveEnv)
+  ) {
     return null;
   }
 

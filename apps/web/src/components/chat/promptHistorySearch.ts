@@ -1,5 +1,7 @@
+import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
+
 function normalizePromptHistorySearchText(value: string): string {
-  return value.trim().replace(/\s+/g, " ").toLowerCase();
+  return assistantCitationsToPlainText(value).trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 export function searchPromptHistoryEntries<T extends { text: string }>(

@@ -2,10 +2,9 @@ import { startPaletteThreadDrag } from "./CommandPalette.drag";
 import { useLegendListRef } from "~/hooks/useLegendListRef";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { type ResolvedKeybindingsConfig } from "@t3tools/contracts";
-import { observeResize } from "~/lib/observeResize";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
 import { ChevronRightIcon } from "lucide-react";
-import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { T } from "gt-react";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
@@ -36,13 +35,13 @@ import {
 import { PickerRowContent } from "./ui/picker-row-content";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
 
-export function isCommandPaletteTextOverflowing(
+function isCommandPaletteTextOverflowing(
   element: Pick<HTMLElement, "clientWidth" | "scrollWidth">,
 ): boolean {
   return element.scrollWidth > element.clientWidth;
 }
 
-export function commandPaletteOverflowTooltip(
+function commandPaletteOverflowTooltip(
   tooltip: string | undefined,
   isOverflowing: boolean,
 ): string | undefined {
@@ -56,25 +55,31 @@ function OverflowTooltipText(props: {
   dir?: "ltr" | "rtl" | "auto" | undefined;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const [isOverflowing, setIsOverflowing] = useState(false);
+  const [overflowTooltip, setOverflowTooltip] = useState<string | undefined>(undefined);
 
-  useLayoutEffect(() => {
+  const checkOverflow = () => {
     const element = ref.current;
-    if (!element || !props.tooltip) return;
-    const update = () => setIsOverflowing(isCommandPaletteTextOverflowing(element));
-    update();
-    return observeResize(element, update);
-  }, [props.tooltip]);
+    const next =
+      element && props.tooltip
+        ? commandPaletteOverflowTooltip(props.tooltip, isCommandPaletteTextOverflowing(element))
+        : undefined;
+    if (next !== overflowTooltip) setOverflowTooltip(next);
+  };
 
-  const overflowTooltip = commandPaletteOverflowTooltip(props.tooltip, isOverflowing);
   // No native title attribute: the styled Tooltip below is the only tooltip
   // (lint rule t3code/no-native-title-tooltip).
   const content = (
-    <span ref={ref} className={props.className} dir={props.dir}>
+    <span
+      ref={ref}
+      className={props.className}
+      dir={props.dir}
+      onPointerEnter={checkOverflow}
+      onFocus={checkOverflow}
+    >
       {props.children}
     </span>
   );
-  if (!overflowTooltip) return content;
+  if (!overflowTooltip || overflowTooltip !== props.tooltip) return content;
   return (
     <Tooltip>
       <TooltipTrigger render={content} />

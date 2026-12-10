@@ -105,15 +105,27 @@ vi.mock("@t3tools/client-runtime/state/project-grouping", () => ({
 vi.mock("../sidebarProjectGrouping", () => ({
   buildPhysicalToLogicalProjectKeyMap: () => new Map(),
 }));
-vi.mock("../uiStateStore", () => ({
-  useUiStateStore: (select: (store: unknown) => unknown) =>
-    select({
-      markThreadUnread: () => recordEffect("mark-unread"),
+vi.mock("../uiStateStore", () => {
+  const uiState = {
+    threadManuallyUnreadById: {},
+    threadLastVisitedAtById: {},
+    markThreadUnread: () => recordEffect("mark-unread"),
+  };
+  return {
+    useUiStateStore: Object.assign((select: (store: unknown) => unknown) => select(uiState), {
+      getState: () => uiState,
     }),
-}));
+  };
+});
 vi.mock("../components/ui/toast", () => ({
   stackedThreadToast: (toast: unknown) => toast,
   toastManager: { add: () => state.completed.resolve() },
+}));
+vi.mock("../components/Sidebar.logic", () => ({
+  resolveThreadLastVisitedAt: (
+    serverVisitedAt: string | null | undefined,
+    localVisitedAt: string | null | undefined,
+  ) => localVisitedAt ?? serverVisitedAt ?? undefined,
 }));
 vi.mock("../components/Sidebar.snooze", () => ({
   resolveSnoozePresets: () => [
@@ -141,6 +153,10 @@ vi.mock("./useThreadExport", () => ({
 }));
 vi.mock("./useThreadActions", () => ({
   canTurnThreadIntoProject: () => false,
+  useThreadReadStateActions: () => ({
+    markThreadManuallyUnread: () => recordEffect("mark-unread"),
+    markThreadRead: () => recordEffect("mark-read"),
+  }),
   useThreadActions: () =>
     Object.fromEntries(
       [

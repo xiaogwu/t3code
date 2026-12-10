@@ -28,6 +28,12 @@ vi.mock("electron", async (importOriginal) => ({
       },
     ]),
   },
+  webContents: {
+    getFocusedWebContents: vi.fn(() => null),
+  },
+  BrowserWindow: {
+    fromWebContents: vi.fn(() => null),
+  },
 }));
 
 import * as DesktopAssets from "../app/DesktopAssets.ts";

@@ -32,6 +32,8 @@ export interface ThreadMark {
   readonly prompt: string | null;
 }
 
+const EMPTY_THREAD_MARKS: ReadonlyArray<ThreadMark> = [];
+
 /**
  * Bookmarks in timeline order, each with the user prompt that led to it. Bookmarks on messages
  * that are not loaded (earlier history) come first, oldest first, with no prompt.
@@ -40,7 +42,16 @@ export function orderThreadMarks(
   bookmarks: ReadonlyArray<AssistantThreadBookmark>,
   messages: ReadonlyArray<ThreadMarkMessage>,
 ): ReadonlyArray<ThreadMark> {
-  const indexById = new Map(messages.map((message, index) => [message.id, index]));
+  if (bookmarks.length === 0) return EMPTY_THREAD_MARKS;
+  const indexById = new Map<string, number>();
+  const promptBeforeByIndex: Array<string | null> = new Array(messages.length);
+  let lastUserPrompt: string | null = null;
+  for (let i = 0; i < messages.length; i += 1) {
+    const message = messages[i]!;
+    indexById.set(message.id, i);
+    promptBeforeByIndex[i] = lastUserPrompt;
+    if (message.role === "user") lastUserPrompt = message.text;
+  }
   const loaded: Array<{ bookmark: AssistantThreadBookmark; index: number }> = [];
   const unloaded: AssistantThreadBookmark[] = [];
   for (const bookmark of bookmarks) {
@@ -51,15 +62,11 @@ export function orderThreadMarks(
   unloaded.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   loaded.sort((a, b) => a.index - b.index || a.bookmark.citation.start - b.bookmark.citation.start);
 
-  const promptBefore = (index: number) => {
-    for (let i = index - 1; i >= 0; i -= 1) {
-      const message = messages[i];
-      if (message?.role === "user") return message.text;
-    }
-    return null;
-  };
   return [
     ...unloaded.map((bookmark) => ({ bookmark, prompt: null })),
-    ...loaded.map(({ bookmark, index }) => ({ bookmark, prompt: promptBefore(index) })),
+    ...loaded.map(({ bookmark, index }) => ({
+      bookmark,
+      prompt: promptBeforeByIndex[index] ?? null,
+    })),
   ];
 }

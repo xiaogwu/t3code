@@ -244,10 +244,11 @@ export function rememberTimelinePosition(
   position: RememberedTimelinePosition,
   liveFollowEnabled: boolean,
 ) {
+  const atEnd = liveFollowEnabled || position.atEnd;
   rememberedTimelinePositions.delete(threadKey);
   rememberedTimelinePositions.set(threadKey, {
     ...position,
-    atEnd: liveFollowEnabled || position.atEnd,
+    atEnd,
   });
   if (rememberedTimelinePositions.size > 100) {
     const oldest = rememberedTimelinePositions.keys().next().value;
@@ -256,7 +257,7 @@ export function rememberTimelinePosition(
   // Mirror the durable subset so a reload resumes where reading stopped. The
   // live edge is stored as absence, not as `atEnd: true`, so a cold start at
   // the bottom cannot restore a stale mid-thread anchor.
-  if (position.atEnd) {
+  if (atEnd) {
     clearThreadTimelinePosition(threadKey);
     return;
   }
@@ -264,7 +265,7 @@ export function rememberTimelinePosition(
     rowId: position.rowId,
     offsetWithinRow: position.offsetWithinRow,
     scrollOffset: position.scrollOffset,
-    atEnd: position.atEnd,
+    atEnd: false,
     ...(position.rowCreatedAt !== undefined ? { rowCreatedAt: position.rowCreatedAt } : {}),
   });
 }

@@ -16,8 +16,6 @@ interface ThreadSelectionStore extends ThreadSelectionState {
   ) => void;
   clearSelection: () => void;
   removeFromSelection: (threadKeys: readonly string[]) => void;
-  /** Replace the selection with exactly one thread (e.g. the row a pinned move just relocated). */
-  selectOnly: (threadKey: string) => void;
   hasSelection: () => boolean;
 }
 
@@ -87,18 +85,6 @@ export const useThreadSelectionStore = create<ThreadSelectionStore>((set, get) =
     const state = get();
     if (state.selectedThreadKeys.size === 0 && state.anchorThreadKey === null) return;
     set({ selectedThreadKeys: EMPTY_SET, anchorThreadKey: null });
-  },
-
-  selectOnly: (threadKey) => {
-    const state = get();
-    if (
-      state.selectedThreadKeys.size === 1 &&
-      state.selectedThreadKeys.has(threadKey) &&
-      state.anchorThreadKey === threadKey
-    ) {
-      return;
-    }
-    set({ selectedThreadKeys: new Set([threadKey]), anchorThreadKey: threadKey });
   },
 
   removeFromSelection: (threadKeys) => {

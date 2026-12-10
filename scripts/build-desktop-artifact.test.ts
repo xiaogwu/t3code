@@ -19,6 +19,7 @@ import {
   buildDesktopBundles,
   BundleNotSelfContainedError,
   BuildCommandFailedError,
+  copyDesktopBuildArtifacts,
   readWorkspaceConfig,
   createBuildConfig,
   DESKTOP_FILE_EXCLUSIONS,
@@ -1238,6 +1239,76 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       const info = yield* fs.stat(helperFor("x64"));
       assert.equal((Number(info.mode) & 0o777).toString(8), "755");
       assert.equal(yield* fs.exists(helperFor("arm64")), false);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("leaves the unpacked bundle behind when a distributable target produced it", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.makeTempDirectoryScoped();
+      const stage = path.join(root, "stage");
+      const out = path.join(root, "out");
+      yield* fs.makeDirectory(path.join(stage, "mac-arm64"), { recursive: true });
+      yield* fs.writeFileString(path.join(stage, "T3-Code-0.0.41-arm64.dmg"), "dmg");
+      yield* fs.writeFileString(path.join(stage, "builder-debug.yml"), "debug");
+
+      const copied = yield* copyDesktopBuildArtifacts(stage, out, false);
+      assert.deepStrictEqual(copied.map((file) => path.basename(file)).toSorted(), [
+        "T3-Code-0.0.41-arm64.dmg",
+        "builder-debug.yml",
+      ]);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect(
+    "carries the unpacked bundle out of a dir build and replaces stale output cleanly",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const root = yield* fs.makeTempDirectoryScoped();
+        const stage = path.join(root, "stage");
+        const out = path.join(root, "out");
+        yield* fs.makeDirectory(path.join(stage, "mac-arm64"), { recursive: true });
+        yield* fs.writeFileString(path.join(stage, "mac-arm64", "new.txt"), "fresh");
+        yield* fs.writeFileString(path.join(stage, "builder-debug.yml"), "debug");
+        yield* fs.makeDirectory(path.join(out, "mac-arm64"), { recursive: true });
+        yield* fs.writeFileString(path.join(out, "mac-arm64", "stale.txt"), "stale");
+
+        const copied = yield* copyDesktopBuildArtifacts(stage, out, true);
+        assert.deepStrictEqual(copied.map((file) => path.basename(file)).toSorted(), [
+          "builder-debug.yml",
+          "mac-arm64",
+        ]);
+        const remaining = yield* fs.readDirectory(path.join(out, "mac-arm64"));
+        assert.deepStrictEqual(remaining, ["new.txt"]);
+      }).pipe(Effect.scoped),
+  );
+
+  it.effect("copies a bundle out of the stage with its framework symlinks still relative", () =>
+    Effect.gen(function* () {
+      if (!symlinksSupported) {
+        return;
+      }
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.makeTempDirectoryScoped();
+      const stage = path.join(root, "stage");
+      const framework = path.join(stage, "mac-arm64/App.app/Contents/Frameworks/E.framework");
+      yield* fs.makeDirectory(path.join(framework, "Versions/A"), { recursive: true });
+      yield* fs.writeFileString(path.join(framework, "Versions/A/E"), "binary");
+      yield* fs.symlink("A", path.join(framework, "Versions/Current"));
+      yield* fs.symlink("Versions/Current/E", path.join(framework, "E"));
+
+      const out = path.join(root, "out");
+      yield* copyDesktopBuildArtifacts(stage, out, true);
+      const copied = path.join(out, "mac-arm64/App.app/Contents/Frameworks/E.framework");
+
+      assert.strictEqual(yield* fs.readLink(path.join(copied, "E")), "Versions/Current/E");
+      assert.strictEqual(yield* fs.readLink(path.join(copied, "Versions/Current")), "A");
+      yield* fs.remove(stage, { recursive: true, force: true });
+      assert.strictEqual(yield* fs.readFileString(path.join(copied, "E")), "binary");
     }).pipe(Effect.scoped),
   );
 });

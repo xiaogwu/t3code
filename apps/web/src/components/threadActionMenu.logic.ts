@@ -13,8 +13,6 @@ export type ThreadActionMenuId =
   | "project-settings"
   | "pin"
   | "unpin"
-  | "move-pin-up"
-  | "move-pin-down"
   | "settle"
   | "unsettle"
   | "auto-settle"
@@ -138,10 +136,6 @@ export interface ThreadActionMenuState {
       the entry offers Mark read instead. Callers without read-state context
       omit it and get Mark unread. */
   readonly isUnread?: boolean;
-  /** Pinned-block position, for Move up / Move down. Callers without the
-      pinned order (the chat header menu) omit both and get no move items. */
-  readonly canMovePinUp?: boolean;
-  readonly canMovePinDown?: boolean;
   /** Archive rejects attached providers, so disable it while running. */
   readonly isRunning: boolean;
   /** The server marks unread against the latest run's completion, so in-flight runs cannot be. */
@@ -151,9 +145,6 @@ export interface ThreadActionMenuState {
     readonly autoSettleOptOut: boolean;
     readonly snooze: boolean;
     readonly pinning: boolean;
-    /** Server accepts thread.pin.reorder AND more than one pin is arrangeable
-        — a lone pin has nowhere to move. */
-    readonly pinReorder?: boolean;
     readonly titleRegeneration: boolean;
   };
   readonly snoozePresets: ReadonlyArray<SnoozePreset>;
@@ -287,23 +278,6 @@ export function buildThreadActionMenuItems(
           state.isPinned
             ? { id: "unpin" as const, label: resolve(msg("Unpin thread")), icon: "pin-off" }
             : { id: "pin" as const, label: resolve(msg("Pin thread")), icon: "pin" },
-        ]
-      : []),
-    // Menu equivalent of dragging a pinned card, same as mobile: one step per
-    // click, disabled at the ends so the item's position still reads as
-    // "where am I in the block".
-    ...(state.isPinned && state.supports.pinReorder === true
-      ? [
-          {
-            id: "move-pin-up" as const,
-            label: resolve(msg({ context: "pinned thread order" })`Move up`),
-            disabled: !state.canMovePinUp,
-          },
-          {
-            id: "move-pin-down" as const,
-            label: resolve(msg({ context: "pinned thread order" })`Move down`),
-            disabled: !state.canMovePinDown,
-          },
         ]
       : []),
     // Both lifecycle actions stay available on pinned threads: settling

@@ -6078,9 +6078,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               }
             : thread;
         case "thread.title.policy.apply":
-          return thread.title === command.expectedTitle &&
+          return thread.archivedAt === null &&
+            thread.title === command.expectedTitle &&
             thread.titleRegeneration == null &&
-            !(command.preserveManualTitle && thread.titleProvenance === "manual")
+            !(
+              command.preserveManualTitle &&
+              (thread.titleProvenance === "manual" || thread.titleRenamed === true)
+            )
             ? {
                 ...thread,
                 title: command.title,
@@ -6102,6 +6106,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           };
       }
     })();
+    if (command.type === "thread.title.policy.apply" && updatedThread === thread) {
+      return;
+    }
     if (command.type === "thread.pull-request-watch.checks-reopen") {
       if (updatedThread === thread) return;
       yield* emit(
@@ -6259,7 +6266,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     // Queued even while no session is live: it runs after any in-flight turn start publishes one.
     if (
       (command.type === "thread.metadata.update" ||
-        command.type === "thread.title.regeneration.complete") &&
+        command.type === "thread.title.regeneration.complete" ||
+        command.type === "thread.title.policy.apply") &&
       updatedThread.title !== thread.title
     ) {
       yield* Ref.update(effects, (existing) => [
@@ -18048,6 +18056,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           command.type === "thread.background-work.settle" ||
           // A stale visit changes no read state.
           command.type === "thread.visit" ||
+          // A stale or skipped policy title changes nothing.
+          command.type === "thread.title.policy.apply" ||
           // A read can answer a watch again before a push's reopen lands; nothing is left to clear.
           command.type === "thread.pull-request-watch.checks-reopen" ||
           command.type === "thread.interrupt.unresponsive" ||

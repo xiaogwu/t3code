@@ -52,6 +52,7 @@ import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspace
 import { WorkspaceListEmptyDetail } from "../layout/workspace/WorkspaceListEmptyDetail";
 import { WorkspaceListHeader } from "../layout/workspace/WorkspaceListHeader";
 import { buildHomeListFilterMenuItems, homeListFilterEnvironments } from "./home-list-filter-menu";
+import { useThreadListV2ShelfPreferences } from "../threads/use-thread-list-v2-shelf-preferences";
 
 export function HomeRouteScreen() {
   const gt = useGT();
@@ -143,6 +144,8 @@ export function HomeRouteScreen() {
     setSelectedProjectKey,
     setV2ThreadSortOrder,
   } = useHomeListOptions(availableEnvironmentIds);
+  const { workingShelfEnabled, boringSidebarEnabled } = useThreadListV2ShelfPreferences();
+  const showThreadSortOrder = !workingShelfEnabled && !boringSidebarEnabled;
   const selectedEnvironmentId = listOptions.selectedEnvironmentId;
   const projectScopes = useMemo(
     () =>
@@ -220,6 +223,7 @@ export function HomeRouteScreen() {
               selectedEnvironmentId,
               selectedProjectKey,
               v2ThreadSortOrder: listOptions.v2ThreadSortOrder,
+              showThreadSortOrder,
               onEnvironmentChange: setSelectedEnvironmentId,
               onProjectChange: setSelectedProjectKey,
               onV2ThreadSortOrderChange: setV2ThreadSortOrder,
