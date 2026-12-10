@@ -32,19 +32,37 @@ const emit = (event: string, attributes: Record<string, unknown>) => {
 export function tracePageInput(): () => void {
   const reachedBubble = new WeakSet<Event>();
 
+  // Page state is read at dispatch, before click handlers mutate it; propagation is read after.
+  const snapshot = (event: MouseEvent) => ({
+    target: describe(event.target),
+    atPoint: describe(document.elementFromPoint(event.clientX, event.clientY)),
+    x: Math.round(event.clientX),
+    y: Math.round(event.clientY),
+    buttons: event.buttons,
+    hasFocusAtDispatch: document.hasFocus(),
+    activeAtDispatch: describe(document.activeElement),
+    inert: document.querySelectorAll("[inert]").length,
+    bodyPointerEvents: getComputedStyle(document.body).pointerEvents,
+    pointerLock: describe(document.pointerLockElement),
+  });
   const onPointerDownCapture = (event: PointerEvent) => {
+    const atDispatch = { ...snapshot(event), pointerType: event.pointerType };
     setTimeout(() => {
       emit("pointerdown", {
-        target: describe(event.target),
-        atPoint: describe(document.elementFromPoint(event.clientX, event.clientY)),
-        buttons: event.buttons,
+        ...atDispatch,
         defaultPrevented: event.defaultPrevented,
         reachedWindowBubble: reachedBubble.has(event),
-        inert: document.querySelectorAll("[inert]").length,
-        bodyPointerEvents: getComputedStyle(document.body).pointerEvents,
-        pointerLock: describe(document.pointerLockElement),
       });
     }, 0);
+  };
+  const onMouseDownCapture = (event: MouseEvent) => emit("mousedown", snapshot(event));
+  // Only the key class is logged, never what was typed.
+  const onKeyDownCapture = (event: KeyboardEvent) => {
+    if (event.repeat) return;
+    emit("keydown", {
+      key: event.key.length === 1 ? "char" : event.key,
+      target: describe(event.target),
+    });
   };
   const onPointerDownBubble = (event: PointerEvent) => reachedBubble.add(event);
   const onCapture = (event: PointerEvent) =>
@@ -54,6 +72,8 @@ export function tracePageInput(): () => void {
   const listeners: Array<[string, (event: never) => void, boolean]> = [
     ["pointerdown", onPointerDownCapture, true],
     ["pointerdown", onPointerDownBubble, false],
+    ["mousedown", onMouseDownCapture, true],
+    ["keydown", onKeyDownCapture, true],
     ["gotpointercapture", onCapture, true],
     ["lostpointercapture", onCapture, true],
     ["pointercancel", onCapture, true],

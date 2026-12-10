@@ -989,6 +989,10 @@ export const make = Effect.gen(function* () {
         traceFocusInput("input", {
           type: input.type,
           button: "button" in input ? input.button : undefined,
+          x: "x" in input ? input.x : undefined,
+          y: "y" in input ? input.y : undefined,
+          clickCount: "clickCount" in input ? input.clickCount : undefined,
+          windowVisible: window.isVisible(),
         });
       } else if (input.type === "keyDown" && !("isAutoRepeat" in input && input.isAutoRepeat)) {
         traceFocusInput("input", { type: input.type });
@@ -1014,12 +1018,68 @@ export const make = Effect.gen(function* () {
     });
     // macOS can return key focus to the window without restoring it to the page
     // after a link opens in another app, leaving the page deaf to clicks and keys.
+    // Skip refocusing when a guest <webview> or docked DevTools already holds focus in this window.
+    const focusHeldElsewhere = () => {
+      const focused =
+        typeof Electron.webContents?.getFocusedWebContents === "function"
+          ? Electron.webContents.getFocusedWebContents()
+          : null;
+      return (
+        focused !== null &&
+        focused !== window.webContents &&
+        (focused.hostWebContents === window.webContents ||
+          (typeof Electron.BrowserWindow?.fromWebContents === "function" &&
+            Electron.BrowserWindow.fromWebContents(focused) === window))
+      );
+    };
+    const pageHasFocus = Effect.tryPromise({
+      try: () =>
+        window.webContents.executeJavaScript("document.hasFocus()", false) as Promise<unknown>,
+      catch: () => "error" as const,
+    }).pipe(
+      Effect.timeoutOrElse({ duration: "1 second", orElse: () => Effect.succeed("timeout") }),
+      Effect.orElseSucceed(() => "error"),
+    );
+    const resyncReady = () =>
+      !window.isDestroyed() &&
+      window.isFocused() &&
+      window.isVisible() &&
+      !window.webContents.isDevToolsFocused() &&
+      !focusHeldElsewhere();
+    // The browser side can report the page focused while Blink never got focus and
+    // drops every click (seen after openExternal). Resync once the window is shown.
+    const focusResync = Effect.fn("desktop.window.focusResync")(function* (trigger: string) {
+      yield* Effect.sleep("150 millis");
+      if (!resyncReady()) return;
+      const before = yield* pageHasFocus;
+      if (before !== false || !resyncReady()) return;
+      // A blurred page must always be refocused, even if a newer focus event lands.
+      yield* Effect.uninterruptible(
+        Effect.gen(function* () {
+          window.blurWebView();
+          yield* Effect.yieldNow;
+          if (!window.isDestroyed()) window.focusOnWebView();
+        }),
+      );
+      if (window.isDestroyed()) return;
+      yield* Effect.sleep("150 millis");
+      if (window.isDestroyed()) return;
+      const after = yield* pageHasFocus;
+      traceFocusInput("focus-resync", { trigger, after: String(after) });
+    });
+    let resyncFiber: Fiber.Fiber<void, never> | undefined;
+    const scheduleFocusResync = (trigger: string) => {
+      if (resyncFiber !== undefined) runFork(Fiber.interrupt(resyncFiber));
+      resyncFiber = runFork(focusResync(trigger));
+    };
     window.on("focus", () => {
       if (window.isDestroyed()) return;
-      const refocused = !window.webContents.isFocused();
+      const refocused = !focusHeldElsewhere() && !window.webContents.isFocused();
       if (refocused) window.webContents.focus();
       traceFocusInput("window-focus", { refocused });
+      scheduleFocusResync("focus");
     });
+    window.on("show", () => scheduleFocusResync("show"));
     window.on("blur", () => traceFocusInput("window-blur"));
     window.on("show", () => traceFocusInput("window-show"));
     window.on("hide", () => traceFocusInput("window-hide"));
