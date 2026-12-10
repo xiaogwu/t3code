@@ -7,6 +7,7 @@ import { m, type MessageResolver } from "../i18n/messages";
 export type ThreadActionMenuId =
   | "find"
   | "reveal-in-sidebar"
+  | "popout"
   | "new-thread-on-branch"
   | "filter-by-project"
   | "turn-into-project"
@@ -118,6 +119,9 @@ export interface ThreadActionMenuState {
   readonly canRevealInSidebar?: boolean;
   /** The browser can hand a file to the system share sheet; adds Export → Share…. */
   readonly canShare: boolean;
+  /** Labs pop-out windows are on and this surface can open one. */
+  readonly canPopout?: boolean;
+  readonly isPoppedOut?: boolean;
   /** False where no inline title editor is rendered, such as sidebar search results. */
   readonly canRename?: boolean;
   readonly grouped?: boolean;
@@ -171,6 +175,7 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
   return ![
     "find",
     "reveal-in-sidebar",
+    "popout",
     "new-thread-on-branch",
     "project-settings",
     "mark-read",
@@ -271,6 +276,21 @@ export function buildThreadActionMenuItems(
             label: resolve(msg("Reveal in sidebar")),
             icon: "folder-tree",
           },
+        ]
+      : []),
+    ...(state.canPopout
+      ? [
+          state.isPoppedOut
+            ? {
+                id: "popout" as const,
+                label: resolve(msg("Return to main window")),
+                icon: "square-arrow-down-left",
+              }
+            : {
+                id: "popout" as const,
+                label: resolve(msg("Pop out into window")),
+                icon: "square-arrow-out-up-right",
+              },
         ]
       : []),
     ...(state.branch

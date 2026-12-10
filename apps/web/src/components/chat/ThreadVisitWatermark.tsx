@@ -9,25 +9,21 @@ import { Atom } from "effect/reactivity";
 import { environmentCatalog } from "../../connection/catalog";
 import { useThreadHtmlPreviewTheme } from "../../hooks/useHtmlRenderTheme";
 import { getDocumentActivity, subscribeDocumentActivity } from "../../lib/documentActivity";
+import { useOwnerWindow } from "../../lib/ownerWindow";
 import { useUiStateStore } from "../../uiStateStore";
 import { environmentThreadShells, threadEnvironment } from "../../state/threads";
 import { observeThreadCompletionReadability } from "../ChatView.logic";
 
-// A selected route is not necessarily being read: a hidden or unfocused page
+// A selected route is not necessarily being read: a hidden or unfocused window
 // leaves the thread's completion unread until the user comes back to it.
-function isDocumentReadable(): boolean {
-  return document.visibilityState === "visible" && document.hasFocus();
+// Reads the document directly rather than the shared activity snapshot, which a
+// focus listener registered before the snapshot's own may still see stale.
+function isDocumentReadable(view: Window): boolean {
+  return view.document.visibilityState === "visible" && view.document.hasFocus();
 }
 
-const isDocumentViewed = () => {
-  const activity = getDocumentActivity();
-  return activity.visible && activity.focused;
-};
-
-const documentViewedAtom = Atom.make((get) => {
-  get.addFinalizer(subscribeDocumentActivity(() => get.setSelf(isDocumentViewed())));
-  return isDocumentViewed();
-}).pipe(Atom.withLabel("document-viewed"));
+// A thread pop-out is viewed through its own window, so each window has its own tracker.
+const threadVisitTrackers = new WeakMap<Window, ReturnType<typeof createThreadVisitTracker>>();
 
 // A scheduled wake can take effect without a newer server update, so the
 // tracker is told when one does and can clear Woke at once.
@@ -50,35 +46,49 @@ const wakeAwareVisitShell = Atom.family((key: string) => {
   }).pipe(Atom.withLabel(`web-thread-visit-shell:${key}`));
 });
 
-const threadVisitTracker = createThreadVisitTracker({
-  threadShellAtom: (ref) => wakeAwareVisitShell(threadKey(ref)),
-  sessionGenerationAtom: environmentCatalog.sessionGenerationAtom,
-  visit: threadEnvironment.visit,
-  markLocalVisit: (ref, visitedAt) =>
-    useUiStateStore.getState().markThreadVisited(scopedThreadKey(ref), visitedAt),
-  isReadable: isDocumentReadable,
-  // Re-checks a completion that landed while the page was hidden or unfocused.
-  observeReadable: (onReadable) =>
-    observeThreadCompletionReadability(
-      onReadable,
-      isDocumentReadable,
-      (listener) => {
-        window.addEventListener("focus", listener);
-        return () => window.removeEventListener("focus", listener);
-      },
-      (listener) => {
-        document.addEventListener("visibilitychange", listener);
-        return () => document.removeEventListener("visibilitychange", listener);
-      },
-    ),
-  viewingAtom: documentViewedAtom,
-});
+function threadVisitTrackerFor(view: Window) {
+  const existing = threadVisitTrackers.get(view);
+  if (existing) return existing;
+  const isViewed = () => {
+    const activity = getDocumentActivity(view);
+    return activity.visible && activity.focused;
+  };
+  const isReadable = () => isDocumentReadable(view);
+  const tracker = createThreadVisitTracker({
+    threadShellAtom: (ref) => wakeAwareVisitShell(threadKey(ref)),
+    sessionGenerationAtom: environmentCatalog.sessionGenerationAtom,
+    visit: threadEnvironment.visit,
+    markLocalVisit: (ref, visitedAt) =>
+      useUiStateStore.getState().markThreadVisited(scopedThreadKey(ref), visitedAt),
+    isReadable,
+    // Re-checks a completion that landed while the window was hidden or unfocused.
+    observeReadable: (onReadable) =>
+      observeThreadCompletionReadability(
+        onReadable,
+        isReadable,
+        (listener) => {
+          view.addEventListener("focus", listener);
+          return () => view.removeEventListener("focus", listener);
+        },
+        (listener) => {
+          view.document.addEventListener("visibilitychange", listener);
+          return () => view.document.removeEventListener("visibilitychange", listener);
+        },
+      ),
+    viewingAtom: Atom.make((get) => {
+      get.addFinalizer(subscribeDocumentActivity(() => get.setSelf(isViewed()), view));
+      return isViewed();
+    }).pipe(Atom.withLabel("document-viewed")),
+  });
+  threadVisitTrackers.set(view, tracker);
+  return tracker;
+}
 
 // The visit watermark is the one part of the chat view that follows the
 // shell's updatedAt, which ticks while a run streams. The tracker subscribes to
 // it outside React, so ChatView keeps reading the quiet shell.
 export function ThreadVisitWatermark(props: { readonly threadRef: ScopedThreadRef }) {
-  useAtomMount(threadVisitTracker(props.threadRef));
+  useAtomMount(threadVisitTrackerFor(useOwnerWindow())(props.threadRef));
   useThreadHtmlPreviewTheme(props.threadRef);
   return null;
 }
