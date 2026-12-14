@@ -56,11 +56,11 @@ function isRepositoryRoot(kind: string, host: string, path: string, webUrl: stri
   return parsed !== null && parsed.link.repository === canonicalRepositoryPath(path);
 }
 
-// Valid dotted hostname for self-hosted GitHub Enterprise / GitLab instances whose
-// name carries no provider label. Only pull request links accept unrecognized hosts;
-// clone links still require a recognized host.
+// Self-hosted GitHub Enterprise / GitLab hosts whose name carries no provider label
+// definitions recognize, but one label still names a git host (`ghe…` or `…git…`).
+// Only pull request links accept them; clone links still require a recognized host.
 const ENTERPRISE_PULL_REQUEST_HOST =
-  /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/u;
+  /^(?:[a-z0-9-]+\.)*(?:ghe[a-z0-9-]*|[a-z0-9-]*git[a-z0-9-]*)(?:\.[a-z0-9-]+)+$/u;
 
 function readRepository(value: string, pullRequestKind?: string): PromptLinkRepository | null {
   // An issue's page reduces to its repository on some hosts; a link naming one is a mistake.

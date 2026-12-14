@@ -144,6 +144,8 @@ describe("parseNewThreadLink", () => {
     }
     for (const pr of [
       "a/b",
+      "https://example.test/a/b/pull/1",
+      "https://10.0.0.5/a/b/pull/1",
       "https://example.test/a/b/issues/1",
       "https://github.com/a/b/pull/0",
     ]) {
