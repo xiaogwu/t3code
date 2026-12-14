@@ -1175,7 +1175,8 @@ const terminalLaunchForCommand = (
       terminal,
       command,
       args: powershellTerminalArgs(cwd),
-      options: { ...DETACHED_IGNORE_STDIO_OPTIONS, detached: WINDOWS_POWERSHELL_DETACHED },
+      // Detached so PowerShell opens its own visible console; `detached: false` implies windowsHide.
+      options: DETACHED_IGNORE_STDIO_OPTIONS,
     };
   }
   const args =
