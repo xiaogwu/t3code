@@ -21,8 +21,10 @@ function loopingValues<Value>(values: readonly Value[]): readonly Value[] {
   );
 }
 
+// offsetHeight ignores the popover's opening scale transform; getBoundingClientRect does not.
 function measureRowHeight(viewport: HTMLElement | null): number {
-  const height = viewport?.firstElementChild?.getBoundingClientRect().height ?? 0;
+  const row = viewport?.firstElementChild;
+  const height = row instanceof HTMLElement ? row.offsetHeight : 0;
   return height > 0 ? height : FALLBACK_ROW_HEIGHT;
 }
 
