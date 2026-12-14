@@ -2077,7 +2077,6 @@ const CHAT_MARKDOWN_COMPONENTS = {
           code={codeBlock.code}
           fenceTitle={fenceTitle}
           theme={resolvedTheme}
-          leadingActions={codeBlockReplyAction}
           isStreaming={isStreaming && !isClosedCodeFence(node, text, codeBlock.code)}
           onExpand={(src) =>
             expandMedia({
@@ -2096,7 +2095,6 @@ const CHAT_MARKDOWN_COMPONENTS = {
           code={codeBlock.code}
           language={language}
           fenceTitle={fenceTitle}
-          leadingActions={codeBlockReplyAction}
           isStreaming={isStreaming}
         >
           {highlightedCode}
@@ -2127,14 +2125,12 @@ function PreviewableMarkdownFence({
   code,
   language,
   fenceTitle,
-  leadingActions,
   isStreaming,
   children,
 }: {
   code: string;
   language: string;
   fenceTitle: string | null;
-  leadingActions?: ReactNode;
   isStreaming: boolean;
   children: ReactNode;
 }) {
@@ -2152,7 +2148,6 @@ function PreviewableMarkdownFence({
       language={language}
       fenceTitle={fenceTitle}
       theme={resolvedTheme}
-      leadingActions={leadingActions}
       isStreaming={isStreaming}
       canWrap={!rendered}
       viewToggle={
