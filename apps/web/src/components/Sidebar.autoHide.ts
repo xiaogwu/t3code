@@ -182,13 +182,22 @@ export interface SidebarPeekEdgeHandlers {
   onPointerMove: (event: { clientX: number; clientY: number }) => void;
   onPointerLeave: (event: { clientX: number; clientY: number }) => void;
   onDragEnter: (event: { clientX: number; clientY: number }) => void;
-  onDragLeave: (event: { currentTarget: EventTarget; relatedTarget: EventTarget | null }) => void;
+  onDragLeave: (event: { relatedTarget: EventTarget | null }) => void;
 }
 
 export interface SidebarPeekPanelHandlers {
   onPointerEnter: (event: { clientX: number; clientY: number }) => void;
   onPointerLeave: (event: { clientX: number; clientY: number }) => void;
+  onDragEnter: () => void;
+  onDragLeave: (event: { relatedTarget: EventTarget | null }) => void;
 }
+
+// Pointer events stop during HTML5 drag-and-drop, so drags track the zone with
+// drag events; moving between the edge strip and the panel keeps the peek.
+const dragStaysInPeek = (relatedTarget: EventTarget | null) =>
+  relatedTarget instanceof Element &&
+  relatedTarget.closest('[data-slot="sidebar-container"], [data-slot="sidebar-edge-trigger"]') !==
+    null;
 
 export interface SidebarPeekController {
   peeked: boolean;
@@ -294,14 +303,7 @@ export function useSidebarPeekController(enabled: boolean): SidebarPeekControlle
       onPointerLeave: () => setZone("outside"),
       onDragEnter: () => setZone("edge"),
       onDragLeave: (event) => {
-        if (
-          event.currentTarget instanceof Node &&
-          event.relatedTarget instanceof Node &&
-          event.currentTarget.contains(event.relatedTarget)
-        ) {
-          return;
-        }
-        setZone("outside");
+        if (!dragStaysInPeek(event.relatedTarget)) setZone("outside");
       },
     }),
     [setZone],
@@ -310,6 +312,10 @@ export function useSidebarPeekController(enabled: boolean): SidebarPeekControlle
     () => ({
       onPointerEnter: () => setZone("panel"),
       onPointerLeave: () => setZone("outside"),
+      onDragEnter: () => setZone("panel"),
+      onDragLeave: (event) => {
+        if (!dragStaysInPeek(event.relatedTarget)) setZone("outside");
+      },
     }),
     [setZone],
   );

@@ -359,6 +359,8 @@ function Sidebar({
   children,
   onPointerEnter,
   onPointerLeave,
+  onDragEnter,
+  onDragLeave,
   ...props
 }: React.ComponentProps<"div"> & {
   side?: "left" | "right";
@@ -409,6 +411,8 @@ function Sidebar({
             className,
           )}
           data-slot="sidebar"
+          onDragEnter={onDragEnter}
+          onDragLeave={onDragLeave}
           {...props}
         >
           {children}
@@ -476,6 +480,14 @@ function Sidebar({
         onPointerLeave={(event) => {
           onPointerLeave?.(event);
           peekPanelHandlers.onPointerLeave(event);
+        }}
+        onDragEnter={(event) => {
+          onDragEnter?.(event);
+          peekPanelHandlers.onDragEnter();
+        }}
+        onDragLeave={(event) => {
+          onDragLeave?.(event);
+          peekPanelHandlers.onDragLeave(event);
         }}
         ref={setContainerElement}
         {...props}
