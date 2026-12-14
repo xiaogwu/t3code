@@ -11397,7 +11397,7 @@
   "a5c1aee697204304": "Created at",
   "c690eb4cecfe1ee0": "Threads aus allen Umgebungen anzeigen",
   "95777969dc4e701b": "Threads aus allen Projekten anzeigen",
-  "4cd343414fdf5bba": "Sort threads",
+  "4cd343414fdf5bba": "Threads sortieren",
   "c9490daa2b447b64": "Entwurf verwerfen?",
   "002002033d8524aa": ["„", ["title"], "“ wird entfernt."],
   "1abf6226cbbaa6cb": "Verwerfen",
@@ -14143,6 +14143,23 @@
     " % sollten jetzt verbraucht sein"
   ],
   "7a101aceb8045610": [
-    ["count", "plural", { "one": [["count"], " läuft"], "other": [["count"], " laufen"] }]
-  ]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " läuft"],
+        "other": [["count"], " laufen"]
+      }
+    ]
+  ],
+  "738d58543bd97d2f": "Bis",
+  "38da54309d1848d5": "Schlummern für",
+  "7a09acaf5bede924": "Dieser Thread ist nicht mehr verfügbar. Kehre zur Thread-Liste zurück und versuche es erneut.",
+  "b321197eda9875fd": "Schlummerdialog schließen",
+  "83cf0f0ce54bb010": "Diesen Thread wecken",
+  "e15cd77df81cc4eb": "Der Thread bleibt bis zu diesem Zeitpunkt außerhalb des Posteingangs, sofern er dich nicht früher braucht.",
+  "6e25f37758806e80": "Schlummerdauer",
+  "1dd0a568f4475ee9": "Wird pausiert…",
+  "f923e3ed6cf7fd31": "Thread schlummern",
+  "5b7ba45ff323f908": "Thread konnte nicht exportiert werden"
 }

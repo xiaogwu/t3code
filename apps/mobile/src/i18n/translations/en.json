@@ -13886,6 +13886,23 @@
     "% used by now"
   ],
   "7a101aceb8045610": [
-    ["count", "plural", { "one": [["count"], " running"], "other": [["count"], " running"] }]
-  ]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " running"],
+        "other": [["count"], " running"]
+      }
+    ]
+  ],
+  "738d58543bd97d2f": "Until",
+  "38da54309d1848d5": "Snooze for",
+  "7a09acaf5bede924": "This thread is no longer available. Return to the thread list and try again.",
+  "b321197eda9875fd": "Close snooze dialog",
+  "83cf0f0ce54bb010": "Wake this thread",
+  "e15cd77df81cc4eb": "The thread stays out of the inbox until this time, unless it needs you sooner.",
+  "6e25f37758806e80": "How long to snooze for",
+  "1dd0a568f4475ee9": "Snoozing...",
+  "f923e3ed6cf7fd31": "Snooze thread",
+  "5b7ba45ff323f908": "Could not export thread"
 }

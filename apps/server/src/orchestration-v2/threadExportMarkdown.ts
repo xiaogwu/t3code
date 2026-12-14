@@ -1,4 +1,5 @@
 import type { OrchestrationV2ProjectedTurnItem, ThreadId } from "@t3tools/contracts";
+import { renderAssistantCitationsAsText } from "@t3tools/shared/assistantCitations";
 import * as DateTime from "effect/DateTime";
 
 const FILE_NAME_MAX_LENGTH = 80;
@@ -40,8 +41,10 @@ interface Section {
 }
 
 function messageBody(text: string, attachments: ReadonlyArray<string>): string | null {
-  if (text.trim().length === 0 && attachments.length === 0) return null;
-  const lines = [withoutContextLinks(text.trim())];
+  const cleaned = withoutContextLinks(renderAssistantCitationsAsText(text).trim()).trim();
+  if (cleaned.length === 0 && attachments.length === 0) return null;
+  const lines: Array<string> = [];
+  if (cleaned.length > 0) lines.push(cleaned);
   if (attachments.length > 0) lines.push(`Attachments: ${attachments.join(", ")}`);
   return lines.join("\n\n");
 }

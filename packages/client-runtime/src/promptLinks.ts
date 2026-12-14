@@ -72,11 +72,13 @@ function isRepositoryRoot(kind: string, host: string, path: string, webUrl: stri
   );
 }
 
-// GitHub Enterprise hosts whose name carries no `github` label, so no definition recognizes them.
-// Only pull request links may name them; a clone link still needs a recognized host.
-const PULL_REQUEST_ONLY_GITHUB_HOSTS = new Set(["prodgit.apple.com"]);
+// Self-hosted GitHub Enterprise / GitLab hosts whose name carries no provider label
+// definitions recognize, but one label still names a git host (`ghe…` or `…git…`).
+// Only pull request links accept them; clone links still require a recognized host.
+const ENTERPRISE_PULL_REQUEST_HOST =
+  /^(?:[a-z0-9-]+\.)*(?:ghe[a-z0-9-]*|[a-z0-9-]*git[a-z0-9-]*)(?:\.[a-z0-9-]+)+$/u;
 
-function readRepository(value: string, pullRequest = false): PromptLinkRepository | null {
+function readRepository(value: string, pullRequestKind?: string): PromptLinkRepository | null {
   // An issue's page reduces to its repository on some hosts; a link naming one is a mistake.
   if (sourceControlClients.parseIssueUrl(value) !== null) return null;
   let url: URL;
@@ -91,9 +93,9 @@ function readRepository(value: string, pullRequest = false): PromptLinkRepositor
   const recognized = sourceControlClients.recognizeRemote(url.href)?.kind ?? "unknown";
   const kind =
     recognized === "unknown" &&
-    pullRequest &&
-    PULL_REQUEST_ONLY_GITHUB_HOSTS.has(url.hostname.toLowerCase())
-      ? "github"
+    pullRequestKind !== undefined &&
+    ENTERPRISE_PULL_REQUEST_HOST.test(url.hostname.toLowerCase())
+      ? pullRequestKind
       : recognized;
   if (kind === "unknown") return null;
   const written = url.pathname.replace(/\/+$/u, "").replace(/^\/+/u, "");
@@ -112,12 +114,12 @@ function readRepository(value: string, pullRequest = false): PromptLinkRepositor
 
 /** Reads a link's repository and pull request URLs with every built-in source control host. */
 export const promptLinkSourceControl: PromptLinkSourceControl = {
-  repository: readRepository,
+  repository: (value) => readRepository(value),
   pullRequest: (value) => {
     const parsed = sourceControlClients.parseChangeRequestUrl(value);
     if (parsed === null) return null;
     const { definition, link } = parsed;
-    const repository = readRepository(value, true);
+    const repository = readRepository(value, definition.kind);
     if (repository === null) return null;
     const url = definition.changeRequestUrl({
       host: link.host,
@@ -210,10 +212,26 @@ export function pickPromptLinkPullRequestThread(
 }
 
 /** The best search match that holds the URL as a whole word, so `/pull/12` skips `/pull/123`. */
-export function pickPromptLinkSearchMatch<T extends { readonly quality?: number }>(
-  matches: ReadonlyArray<T>,
-): T | undefined {
-  return matches.find((match) => (match.quality ?? 0) >= 1);
+export function pickPromptLinkSearchMatch<
+  T extends { readonly quality?: number; readonly messageCreatedAt?: string | null },
+>(matches: ReadonlyArray<T>): T | undefined {
+  let best: T | undefined;
+  for (const match of matches) {
+    const quality = match.quality ?? 0;
+    if (quality < 1) continue;
+    if (best === undefined) {
+      best = match;
+      continue;
+    }
+    const bestQuality = best.quality ?? 0;
+    if (
+      quality > bestQuality ||
+      (quality === bestQuality && (match.messageCreatedAt ?? "") > (best.messageCreatedAt ?? ""))
+    ) {
+      best = match;
+    }
+  }
+  return best;
 }
 
 /**

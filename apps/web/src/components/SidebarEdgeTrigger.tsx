@@ -11,8 +11,8 @@ import { useSidebar } from "./ui/sidebar";
  * sidebar itself.
  */
 export function SidebarEdgeTrigger() {
-  const { autoHide, open, peekEdgeHandlers } = useSidebar();
-  if (!autoHide || open) return null;
+  const { autoHide, isMobile, open, peekEdgeHandlers } = useSidebar();
+  if (!autoHide || (!isMobile && open)) return null;
 
   return (
     <div
@@ -20,6 +20,7 @@ export function SidebarEdgeTrigger() {
       className="fixed inset-y-0 left-0 z-20 hidden w-2 [@media(hover:hover)_and_(pointer:fine)]:block"
       data-slot="sidebar-edge-trigger"
       onDragEnter={peekEdgeHandlers.onDragEnter}
+      onDragLeave={peekEdgeHandlers.onDragLeave}
       onPointerEnter={peekEdgeHandlers.onPointerEnter}
       onPointerLeave={peekEdgeHandlers.onPointerLeave}
       onPointerMove={peekEdgeHandlers.onPointerMove}

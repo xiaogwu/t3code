@@ -750,7 +750,7 @@ describe("compactingComposerBannerItem", () => {
       variant: "info",
       group: "attention",
       icon: "icon",
-      title: "Compacting context — messages you send now will be sent when it finishes.",
+      title: "Compacting context: messages you send now will be sent when it finishes.",
     });
   });
 });

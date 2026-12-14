@@ -76,14 +76,16 @@ function element(tagName: string, className: string[], children: ElementContent[
 function shapeThreadDocument(root: Root): Root {
   const children: RootContent[] = [];
   let section: Element | null = null;
+  let seenTitle = false;
   let afterTitle = false;
   for (const node of root.children) {
-    if (node.type === "element" && node.tagName === "h1") {
+    if (section === null && !seenTitle && node.type === "element" && node.tagName === "h1") {
+      seenTitle = true;
       afterTitle = true;
       children.push(node);
       continue;
     }
-    if (afterTitle && node.type === "element") {
+    if (section === null && afterTitle && node.type === "element") {
       afterTitle = false;
       if (node.tagName === "ul") {
         for (const item of node.children) {

@@ -11354,7 +11354,7 @@
   "a5c1aee697204304": "Created at",
   "c690eb4cecfe1ee0": "Mostrar threads de todos os ambientes",
   "95777969dc4e701b": "Mostrar threads de todos os projetos",
-  "4cd343414fdf5bba": "Sort threads",
+  "4cd343414fdf5bba": "Ordenar conversas",
   "c9490daa2b447b64": "Descartar rascunho?",
   "002002033d8524aa": ["“", ["title"], "” será removido."],
   "1abf6226cbbaa6cb": "Descartar",
@@ -14092,7 +14092,20 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " em execução"], "other": [["count"], " em execução"] }
+      {
+        "one": [["count"], " em execução"],
+        "other": [["count"], " em execução"]
+      }
     ]
-  ]
+  ],
+  "738d58543bd97d2f": "Até",
+  "38da54309d1848d5": "Adiar por",
+  "7a09acaf5bede924": "Esta conversa não está mais disponível. Volte para a lista de conversas e tente novamente.",
+  "b321197eda9875fd": "Fechar caixa de adiamento",
+  "83cf0f0ce54bb010": "Reativar esta conversa",
+  "e15cd77df81cc4eb": "A conversa fica fora da caixa de entrada até este horário, a menos que precise de você antes.",
+  "6e25f37758806e80": "Por quanto tempo adiar",
+  "1dd0a568f4475ee9": "Adiando…",
+  "f923e3ed6cf7fd31": "Adiar conversa",
+  "5b7ba45ff323f908": "Não foi possível exportar a conversa"
 }

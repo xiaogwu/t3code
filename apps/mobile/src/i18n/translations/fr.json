@@ -11421,7 +11421,7 @@
   "a5c1aee697204304": "Created at",
   "c690eb4cecfe1ee0": "Afficher les fils de tous les environnements",
   "95777969dc4e701b": "Afficher les fils de tous les projets",
-  "4cd343414fdf5bba": "Sort threads",
+  "4cd343414fdf5bba": "Trier les fils",
   "c9490daa2b447b64": "Supprimer le brouillon ?",
   "002002033d8524aa": ["« ", ["title"], " » sera supprimé."],
   "1abf6226cbbaa6cb": "Abandonner",
@@ -14150,6 +14150,23 @@
     " % utilisé à ce stade"
   ],
   "7a101aceb8045610": [
-    ["count", "plural", { "one": [["count"], " en cours"], "other": [["count"], " en cours"] }]
-  ]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " en cours"],
+        "other": [["count"], " en cours"]
+      }
+    ]
+  ],
+  "738d58543bd97d2f": "Jusqu'à",
+  "38da54309d1848d5": "Mettre en veille pendant",
+  "7a09acaf5bede924": "Ce fil n'est plus disponible. Revenez à la liste des fils et réessayez.",
+  "b321197eda9875fd": "Fermer la fenêtre de mise en veille",
+  "83cf0f0ce54bb010": "Réveiller ce fil",
+  "e15cd77df81cc4eb": "Le fil reste hors de la boîte de réception jusqu'à cette heure, sauf s'il a besoin de vous plus tôt.",
+  "6e25f37758806e80": "Durée de mise en veille",
+  "1dd0a568f4475ee9": "Mise en veille…",
+  "f923e3ed6cf7fd31": "Mettre le fil en veille",
+  "5b7ba45ff323f908": "Impossible d'exporter le fil"
 }

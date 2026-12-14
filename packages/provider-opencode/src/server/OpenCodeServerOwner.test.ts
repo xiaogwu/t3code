@@ -265,27 +265,15 @@ const makeSpawnInputCapturingRuntime = Effect.gen(function* () {
   return { runtime, spawnInputs };
 });
 
-it.effect("forwards the prelaunch command to the spawned server", () =>
+it.effect("runs prelaunch only when a borrow requests it", () =>
   Effect.gen(function* () {
     const testRuntime = yield* makeSpawnInputCapturingRuntime;
-    yield* Effect.scoped(
-      Effect.gen(function* () {
-        const owner = yield* OpenCodeServerOwner.make({
-          binaryPath: "opencode",
-          directory: "/project",
-          prelaunch: { command: "mise activate" },
-        });
-        yield* owner.withServer((server) => Effect.succeed(server.url));
-      }),
-    ).pipe(Effect.provideService(OpenCodeRuntime.OpenCodeRuntime, testRuntime.runtime));
-    const [spawn] = yield* Ref.get(testRuntime.spawnInputs);
-    expect(spawn?.prelaunch).toEqual({ command: "mise activate" });
-  }),
-);
-
-it.effect("omits prelaunch when no command is configured", () =>
-  Effect.gen(function* () {
-    const testRuntime = yield* makeSpawnInputCapturingRuntime;
+    const prelaunches = yield* Ref.make<Array<OpenCodeRuntime.OpenCodePrelaunch>>([]);
+    const runtimeWithPrelaunch: OpenCodeRuntime.OpenCodeRuntime["Service"] = {
+      ...testRuntime.runtime,
+      runOpenCodePrelaunchCommand: (prelaunch) =>
+        Ref.update(prelaunches, (items) => [...items, prelaunch]),
+    };
     yield* Effect.scoped(
       Effect.gen(function* () {
         const owner = yield* OpenCodeServerOwner.make({
@@ -293,9 +281,15 @@ it.effect("omits prelaunch when no command is configured", () =>
           directory: "/project",
         });
         yield* owner.withServer((server) => Effect.succeed(server.url));
+        yield* owner.withServer((server) => Effect.succeed(server.url), {
+          prelaunch: { command: "mise activate", model: "openai/gpt-5" },
+        });
       }),
-    ).pipe(Effect.provideService(OpenCodeRuntime.OpenCodeRuntime, testRuntime.runtime));
+    ).pipe(Effect.provideService(OpenCodeRuntime.OpenCodeRuntime, runtimeWithPrelaunch));
     const [spawn] = yield* Ref.get(testRuntime.spawnInputs);
     expect(spawn).not.toHaveProperty("prelaunch");
+    expect(yield* Ref.get(prelaunches)).toEqual([
+      { command: "mise activate", model: "openai/gpt-5" },
+    ]);
   }),
 );

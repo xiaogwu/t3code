@@ -424,7 +424,7 @@ export function toggleThreadStateFilterQuery(query: string, filter: ThreadStateF
   const hasFilter = tokens.some((candidate) => candidate.toLowerCase() === token);
   const nextTokens = hasFilter
     ? tokens.filter((candidate) => candidate.toLowerCase() !== token)
-    : [...tokens, token];
+    : [...tokens.filter((candidate) => candidate.toLowerCase() !== ARCHIVED_FILTER_TOKEN), token];
   return nextTokens.join(" ");
 }
 
@@ -448,9 +448,9 @@ export function parseArchivedScopeQuery(query: string): {
 
 export function toggleArchivedScopeQuery(query: string): string {
   const parsed = parseArchivedScopeQuery(query);
-  return parsed.archivedOnly
-    ? parsed.searchQuery
-    : [parsed.searchQuery, ARCHIVED_FILTER_TOKEN].filter(Boolean).join(" ");
+  if (parsed.archivedOnly) return parsed.searchQuery;
+  const withoutStateFilters = parseThreadStateFilterQuery(parsed.searchQuery).searchQuery;
+  return [withoutStateFilters, ARCHIVED_FILTER_TOKEN].filter(Boolean).join(" ");
 }
 
 // A project as the palette shows it. `displayName` is the grouped label (for
@@ -613,6 +613,8 @@ export function buildThreadActionItems<TThread extends BuildThreadActionItemsThr
     const trailingContent = input.renderTrailingContent?.(thread);
     const contentMatch = input.getContentMatch?.(thread);
     const threadState = input.getThreadState?.(thread);
+    const environmentLabel = input.environmentLabelOf?.(thread) ?? null;
+    const descriptionTooltip = [environmentLabel, ...descriptionParts].filter(Boolean).join(` · `);
     const description = input.renderDescription
       ? input.renderDescription(thread, { projectTitle })
       : descriptionParts.join(` · `);
@@ -643,12 +645,12 @@ export function buildThreadActionItems<TThread extends BuildThreadActionItemsThr
             opens: thread.opens ?? null,
           },
           searchableProjectTitle,
-          input.environmentLabelOf?.(thread),
+          environmentLabel,
         ),
         title: thread.title,
         description,
         titleTooltip: thread.title,
-        descriptionTooltip: description,
+        ...(descriptionTooltip.length > 0 ? { descriptionTooltip } : {}),
         timestamp: formatRelativeTimeLabel(
           input.archived
             ? (thread.archivedAt ?? thread.createdAt)
@@ -742,12 +744,15 @@ export function filterCommandPaletteGroups(
 ): CommandPaletteGroup[] {
   if (input.archivedOnly) {
     const foldedArchivedQuery = foldSearchQuery(input.query);
+    const queryTokens = foldedArchivedQuery.split(/\s+/).filter(Boolean);
     const items =
-      foldedArchivedQuery.length === 0
+      queryTokens.length === 0
         ? [...input.threadSearchItems]
-        : input.threadSearchItems.filter((item) =>
-            foldSearchQuery(item.searchTerms.join(" ")).includes(foldedArchivedQuery),
-          );
+        : input.threadSearchItems.filter((item) => {
+            if (item.threadContentMatch !== undefined) return true;
+            const haystack = foldSearchQuery(item.searchTerms.join(" "));
+            return queryTokens.every((token) => haystack.includes(token));
+          });
     return items.length === 0
       ? []
       : [{ value: "archived-threads", label: resolve(msg("Archived Threads")), items }];
@@ -788,7 +793,9 @@ export function filterCommandPaletteGroups(
   if (normalizedQuery.length === 0) {
     if (hasThreadStateFilters) {
       const items = input.threadSearchItems.filter(matchesThreadStateFilters);
-      return items.length > 0 ? [{ value: "threads-search", label: "Threads", items }] : [];
+      return items.length > 0
+        ? [{ value: "threads-search", label: resolve(msg("Threads")), items }]
+        : [];
     }
     if (isActionsFilter) {
       return input.activeGroups.filter((group) => group.value === "actions");
@@ -832,7 +839,11 @@ export function filterCommandPaletteGroups(
         items: input.projectSearchItems,
       });
     }
-    if (input.settingsSearchItems && input.settingsSearchItems.length > 0) {
+    if (
+      !hasThreadStateFilters &&
+      input.settingsSearchItems &&
+      input.settingsSearchItems.length > 0
+    ) {
       searchableGroups.push({
         value: "settings-search",
         label: resolve(msg("Settings")),

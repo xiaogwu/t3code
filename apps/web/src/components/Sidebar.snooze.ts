@@ -58,9 +58,10 @@ function matchesLocalParts(
 export function parseSnoozeForInput(
   input: string,
   options: { readonly now: Date },
+  resolve: MessageResolver = m,
 ): SnoozeForInputResult {
   const match = /^(\d{4,})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(input);
-  if (!match) return { ok: false, error: "Choose a valid date and time." };
+  if (!match) return { ok: false, error: resolve(msg("Choose a valid date and time.")) };
   const parts = match.slice(1).map(Number) as unknown as readonly [
     number,
     number,
@@ -70,7 +71,7 @@ export function parseSnoozeForInput(
   ];
   const initial = new Date(parts[0], parts[1] - 1, parts[2], parts[3], parts[4], 0, 0);
   if (!matchesLocalParts(initial, parts)) {
-    return { ok: false, error: "Choose a valid date and time." };
+    return { ok: false, error: resolve(msg("Choose a valid date and time.")) };
   }
 
   const initialOffset = initial.getTimezoneOffset();
@@ -83,13 +84,15 @@ export function parseSnoozeForInput(
     .map((offset) => new Date(initial.getTime() + (offset - initialOffset) * MINUTE_MS))
     .filter((candidate) => matchesLocalParts(candidate, parts))
     .toSorted((left, right) => left.getTime() - right.getTime());
-  const future = candidates.findLast(
-    (candidate) => snoozeForTimeError(candidate, options) === null,
+  const future = candidates.find(
+    (candidate) => snoozeForTimeError(candidate, options, resolve) === null,
   );
   if (future) return { ok: true, value: future };
   return {
     ok: false,
-    error: snoozeForTimeError(initial, options) ?? "Choose a valid date and time.",
+    error:
+      snoozeForTimeError(initial, options, resolve) ??
+      resolve(msg("Choose a valid date and time.")),
   };
 }
 
@@ -145,6 +148,9 @@ function snoozeOptions(timestampFormat: TimestampFormat, environmentId: Environm
  * Snoozing only reads `snoozedUntil`; the label and time column exist for
  * the menu rows a custom time never renders in.
  */
-export function customSnoozePreset(snoozedUntil: string): SnoozePreset {
-  return { id: "hour", label: "Until", whenLabel: "", snoozedUntil };
+export function customSnoozePreset(
+  snoozedUntil: string,
+  resolve: MessageResolver = m,
+): SnoozePreset {
+  return { id: "hour", label: resolve(msg("Until")), whenLabel: "", snoozedUntil };
 }

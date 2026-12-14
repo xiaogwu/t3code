@@ -17,6 +17,7 @@ import {
   type DesktopSnapShotEvent,
   DEFAULT_CLIENT_SETTINGS,
 } from "@t3tools/contracts";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 
 import * as DesktopAssets from "../app/DesktopAssets.ts";
 import * as DesktopClerk from "../app/DesktopClerk.ts";
@@ -966,9 +967,10 @@ export const make = Effect.gen(function* () {
         event.preventDefault();
       }
     });
-    // Diagnoses input loss after the app is deactivated by openExternal.
+    // Diagnoses input loss after the app is deactivated by openExternal (opt-in via T3CODE_DEBUG_FOCUS_INPUT=1).
+    const debugFocusInput = (yield* HostProcess.Environment).T3CODE_DEBUG_FOCUS_INPUT === "1";
     const traceFocusInput = (event: string, attributes: Record<string, unknown> = {}) => {
-      if (window.isDestroyed()) return;
+      if (!debugFocusInput || window.isDestroyed()) return;
       runFork(
         Effect.void.pipe(
           Effect.withSpan("desktop.window.focusInput", {
@@ -985,13 +987,15 @@ export const make = Effect.gen(function* () {
     window.webContents.on("input-event", (_event, input) => {
       if (window.isDestroyed()) return;
       if (input.type === "mouseDown" || input.type === "mouseWheel") altMenuTap?.disarm();
-      if (input.type === "mouseDown") {
-        traceFocusInput("input", {
-          type: input.type,
-          button: "button" in input ? input.button : undefined,
-        });
-      } else if (input.type === "keyDown" && !("isAutoRepeat" in input && input.isAutoRepeat)) {
-        traceFocusInput("input", { type: input.type });
+      if (debugFocusInput) {
+        if (input.type === "mouseDown") {
+          traceFocusInput("input", {
+            type: input.type,
+            button: "button" in input ? input.button : undefined,
+          });
+        } else if (input.type === "keyDown" && !("isAutoRepeat" in input && input.isAutoRepeat)) {
+          traceFocusInput("input", { type: input.type });
+        }
       }
       if (input.type === "gestureScrollBegin") {
         window.webContents.send(TRACKPAD_SCROLL_BEGIN_CHANNEL);
@@ -1014,17 +1018,30 @@ export const make = Effect.gen(function* () {
     });
     // macOS can return key focus to the window without restoring it to the page
     // after a link opens in another app, leaving the page deaf to clicks and keys.
+    // Skip refocusing when a guest <webview> or docked DevTools already holds focus in this window.
     window.on("focus", () => {
       if (window.isDestroyed()) return;
-      const refocused = !window.webContents.isFocused();
+      const focused =
+        typeof Electron.webContents?.getFocusedWebContents === "function"
+          ? Electron.webContents.getFocusedWebContents()
+          : null;
+      const ownedFocus =
+        focused !== null &&
+        (focused === window.webContents ||
+          focused.hostWebContents === window.webContents ||
+          (typeof Electron.BrowserWindow?.fromWebContents === "function" &&
+            Electron.BrowserWindow.fromWebContents(focused) === window));
+      const refocused = !ownedFocus && !window.webContents.isFocused();
       if (refocused) window.webContents.focus();
-      traceFocusInput("window-focus", { refocused });
+      if (debugFocusInput) traceFocusInput("window-focus", { refocused });
     });
-    window.on("blur", () => traceFocusInput("window-blur"));
-    window.on("show", () => traceFocusInput("window-show"));
-    window.on("hide", () => traceFocusInput("window-hide"));
-    window.webContents.on("focus", () => traceFocusInput("page-focus"));
-    window.webContents.on("blur", () => traceFocusInput("page-blur"));
+    if (debugFocusInput) {
+      window.on("blur", () => traceFocusInput("window-blur"));
+      window.on("show", () => traceFocusInput("window-show"));
+      window.on("hide", () => traceFocusInput("window-hide"));
+      window.webContents.on("focus", () => traceFocusInput("page-focus"));
+      window.webContents.on("blur", () => traceFocusInput("page-blur"));
+    }
     window.on("resize", scheduleBoundsPersist);
     window.on("move", scheduleBoundsPersist);
     window.on("maximize", scheduleBoundsPersist);

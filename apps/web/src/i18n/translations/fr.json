@@ -8657,8 +8657,6 @@
   "b0ee53f27b5d15c8": ["Nouveau fil sur ", ["branch"]],
   "b57c98da94af259e": "Désépingler le fil",
   "2d8ddf92810b7fc5": "Épingler le fil",
-  "b1eccd9d5e93f030": "Move up",
-  "91b6c64c1a445a90": "Move down",
   "f3d6329e49155a25": "Rouvrir le fil",
   "62430a10261a50af": "Clore le fil",
   "b4ed06cfd051c3f4": "Réveiller le fil",
@@ -21782,7 +21780,7 @@
     ]
   ],
   "5b43574dce682f85": "Une erreur s’est produite",
-  "f923e3ed6cf7fd31": "Reporter le fil",
+  "f923e3ed6cf7fd31": "Mettre le fil en veille",
   "9440a93941cd8f94": "Configuration",
   "9d97a7f9e1151ede": "Objectif",
   "a64bf8a49e0b84ca": "En cours",
@@ -23224,73 +23222,6 @@
   "6d7f7e9d1c304fbf": "Échec du guide de revue",
   "3c0251c48f1b09b1": "Ouvrir le guide",
   "f105ebba00bd4f07": "Impossible de démarrer un guide de revue",
-  "60b223a4ed49fb07": "La clé de cette machine a changé. Actualisez et comparez à nouveau le code.",
-  "93cd1976850fed52": ["Le relais a refusé la demande de la machine (", ["reason"], ")."],
-  "2bd26446508bc312": "Cette demande de machine n'existe plus.",
-  "c68e969fff89a16e": "Cette demande de machine a déjà été traitée.",
-  "6fc38d4f0413a5d5": "Trop de machines attendent pour cette adresse.",
-  "ee5ae0984a30bebf": "Le chargement des demandes de machines a expiré.",
-  "d9496b9763a7f3b3": "L'ajout de la machine a expiré.",
-  "54466884913fc9fd": "Le refus de la machine a expiré.",
-  "3fee85a44fb6e14e": "Impossible de charger les demandes de machines.",
-  "56aab9a5adf8bd92": "Impossible de charger les demandes de machines :",
-  "64d07c90396d11ae": "Impossible d'ajouter la machine.",
-  "d94081fe7365f85b": "Impossible d'ajouter la machine :",
-  "a91876ba6f77c9da": "Impossible de refuser la machine.",
-  "9d4f6d521e23b390": "Impossible de refuser la machine :",
-  "92ec6fee3f2afee1": "Connectez-vous à T3 Connect avant d'ajouter ou de refuser une machine.",
-  "f86e7e678621647e": "Impossible d'ajouter la machine",
-  "8b883c038d6b98a6": "Impossible de refuser la machine",
-  "d87189f4efe88d9a": "Réessayez dans un instant.",
-  "cd54512f1e4f9f95": "Machines en attente d'ajout",
-  "d0f0ffdbc8828415": [
-    "Indiqué : ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T3 Code ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
-  "e68641b96cc3941d": [
-    "Vu depuis ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "b8993e80e33c44b6": [
-    "Demandé ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "b8cdfff5c128f754": "Refuser",
-  "826346d0d6895dd7": "Ajouter la machine",
-  "60886391b6fa0380": "La clé de cette demande ne correspond pas. Refusez-la.",
-  "53d86c6c1d6bd54c": "Ajoutez-la uniquement si la machine affiche ce code.",
-  "ed5a32eddd489a9d": "En attente de la connexion de la machine",
-  "90dc1a10c5f91071": ["Impossible de lister les cibles épinglées : ", ["cause"]],
-  "a76c815f75905b7c": ["Impossible d’épingler ou de désépingler la connexion : ", ["cause"]],
-  "2738331b829934c0": "Impossible d’épingler l’environnement",
-  "97f8c83ea826b655": "Impossible de désépingler l’environnement",
-  "fd9d8d170c75cbb5": "Échec de l’épinglage de l’environnement.",
-  "4836930a469c8a9c": "Échec du désépinglage de l’environnement.",
-  "70cf445fcddd0a13": "Désépingler",
-  "a0264063c718257f": "Épingler",
-  "3f48a92617b7e6ce": "Épinglés",
-  "f505b62311ba6476": "Autres environnements",
-  "36fe056f9e13d36f": ["Désépingler ", ["label"]],
-  "b71568956ab7ff02": ["Épingler ", ["label"]],
   "4b3c32488aeb6888": ["La session de cet appareil sur ", ["host"], " a expiré"],
   "4f999b756625e3c9": ["L’accès de cet appareil à ", ["host"], " a été révoqué"],
   "2c0262f6931c8c4d": ["T3 Code sur ", ["host"], " n’a pas reçu la connexion de cet appareil"],
@@ -23362,180 +23293,6 @@
   "3db2fe8775c0c11c": "La session de l’environnement a été révoquée.",
   "dfed99393c514126": "Cette session d’environnement a expiré. Actualisez la page ou appairez cet appareil à nouveau.",
   "e86e515f1ecc08b7": "Cette session d’environnement a été révoquée. Appairez cet appareil à nouveau pour rétablir l’accès.",
-  "34bb5bc6948a02bf": [
-    "Impossible de charger l’activité de la ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "demande de modification",
-        "mr": "merge request",
-        "other": "pull request"
-      }
-    ]
-  ],
-  "6e3c8364346c2462": ["Espace disque presque plein · ", ["free"], " libres"],
-  "dc7dde9e5aa8c55e": "Les agents échouent une fois le disque plein. Libérez de l’espace ou supprimez les worktrees inutilisés.",
-  "58a95270c996a4c9": ["Espace disque faible · ", ["free"], " libres"],
-  "db135655b9ec1f23": [["percent"], " % utilisé · 1 disque · ", ["name"]],
-  "378baf0052fef265": [
-    ["free"],
-    " libres sur ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " disque"],
-        "other": [["count"], " disques"]
-      }
-    ]
-  ],
-  "0ac46648469c172c": [["used"], " / ", ["total"], " utilisés (", ["percent"], "%)"],
-  "dad537d19fd2b20d": [["free"], " libres sur ", ["total"]],
-  "5e392fe6184a9cfd": [["percent"], " % utilisé"],
-  "41301931ddd142c7": [["used"], " sur ", ["total"], " utilisés, ", ["free"], " libres"],
-  "8c4d63afc3ec27fc": "Espace disque faible",
-  "efe351f7ec99eea8": "Impossible de lire cette réponse.",
-  "15dd6ee655517763": "Impossible de reprendre la lecture.",
-  "f6b33f6c6ccc404d": "Actions sur la sélection",
-  "a64fc1719e73c34e": "Lire à partir d'ici",
-  "96596a9c1cf43dcc": "Impossible de lire à voix haute",
-  "a5f0bcfda41e0b8c": "Reprendre la lecture",
-  "945aec5c9eb93728": "Mettre la lecture en pause",
-  "da71f3e542e592d1": "Préparation de la lecture",
-  "1651b2b4470b3502": "Lecture à voix haute",
-  "ee5965c6551e270b": "Aller au passage en cours",
-  "3156457de567e2e3": "Vitesse de lecture à voix haute",
-  "88e63f144acff25e": "Arrêter la lecture",
-  "912fdb97fe4427d7": "Annuler la génération vocale",
-  "09b131a81b2a523b": "Impossible de lancer la connexion avec OpenRouter. Réessayez.",
-  "02157f2744ed96c4": "OpenRouter n’a pas accepté cette connexion. Reconnectez-vous.",
-  "293d38ac52586556": "Impossible de joindre OpenRouter. Réessayez.",
-  "e395a22746810e5d": "Cette connexion OpenRouter a expiré. Reconnectez-vous.",
-  "f4abbd30baa9742f": "OpenRouter n’a pas accepté ce code. Reconnectez-vous.",
-  "3b93e2367d454a12": "Code d’OpenRouter",
-  "efe494823426a7f9": "Se reconnecter",
-  "fa06965dfd9ea0d0": "Se connecter avec OpenRouter",
-  "afbadb4e8f9cf280": "Terminez la connexion sur OpenRouter, puis revenez ici.",
-  "394673f8222519ae": "ou collez une clé d’API",
-  "06b1ecea7b15828d": ["Lire les réponses à voix haute avec ", ["name"], " ?"],
-  "bee4ec4cd3cfddf7": "La mise à jour de la clé garde la lecture à voix haute activée.",
-  "d714166664a03cf0": [
-    "Toutes les personnes qui utilisent ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " pour la dictée ou la lecture à voix haute sur ",
-    {
-      "c": {
-        "i": 3,
-        "v": "v"
-      },
-      "i": 2,
-      "t": "strong"
-    },
-    " perdront l’accès."
-  ],
-  "6a2aa7285096e11d": [
-    "Les réponses que vous lisez sont envoyées à ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " via ",
-    {
-      "c": {
-        "i": 3,
-        "v": "v"
-      },
-      "i": 2,
-      "t": "strong"
-    },
-    ", qui facture sa clé d’API. La clé est partagée avec la dictée."
-  ],
-  "82c3fa468dc6423c": [
-    "Connectez-vous à ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " pour continuer."
-  ],
-  "b0900f4938210634": "Clé API",
-  "d36051f565e7adbe": "Impossible de télécharger le modèle. Vérifiez la connexion et l’espace disque de l’environnement.",
-  "0a75e07822f0a9dc": "Impossible de modifier le modèle. Réessayez.",
-  "71c234bec79ffadf": "Synchronisation des mots",
-  "3c7e71927fd34fac": "Suit exactement chaque mot prononcé et commence la lecture pile au mot choisi. Sans elle, la surbrillance est estimée. Le modèle est réservé à un usage non commercial.",
-  "6824eba4ad58e35a": "Annuler le téléchargement de la synchronisation des mots",
-  "6914a3bab90407f8": "Supprimer le modèle de synchronisation des mots",
-  "28b12cbfd2d8ff59": ["Télécharger ", ["size"]],
-  "5980af7915ca477f": "Aucun fichier de modèle vocal n’a été trouvé à cet emplacement.",
-  "7cf85962765685ae": "Téléchargé une fois dans l’environnement sélectionné, qui lit les réponses sans que le texte le quitte.",
-  "5022f68899d7f68b": "Rechercher des modèles vocaux",
-  "a895ce2cca36dcc5": "Modèles de lecture à voix haute",
-  "885e0aee8c35a656": "Impossible de charger les modèles vocaux. Vérifiez l’environnement sélectionné et la configuration du fournisseur.",
-  "261386581f512a13": "Fournisseur vocal",
-  "9ed2e7d282523c0e": [
-    ["environment"],
-    " n’a pas de clé d’API ",
-    ["company"],
-    ". Ajoutez-en une avec le bouton de clé."
-  ],
-  "effc8d20d853fff8": [
-    "Cet environnement n’a pas de clé d’API ",
-    ["company"],
-    ". Ajoutez-en une avec le bouton de clé."
-  ],
-  "281d3070965b1ad3": "Lisez les réponses terminées avec le bouton de lecture à côté de Copier. Les fournisseurs hébergés reçoivent le texte via l’environnement sélectionné ; un modèle local s’y exécute.",
-  "6245b7bc0bbe2c25": "Fournisseur de lecture à voix haute",
-  "16686b85fec51704": "Voix du système",
-  "dae732e30148d98c": "Désactivé",
-  "d5d3f2346f187a20": "Gérer la clé de lecture à voix haute",
-  "b4ce3aedbbaf7da7": "Modèle",
-  "22ad648f364e866c": ["Le modèle ", ["company"], " qui lit les réponses à voix haute."],
-  "46358e5ef2c56554": "Modèle de lecture à voix haute",
-  "19e2a9ff13a49122": "Voix",
-  "eebf4c72cea52c81": "Une valeur vide utilise la voix par défaut du fournisseur.",
-  "3a00471c7a24c9ca": "Par défaut",
-  "191adbb054026bc0": "Voix de lecture à voix haute",
-  "97f5396b2104de65": "Rechercher des voix",
-  "95392c8b9041ca83": "Voix par défaut",
-  "b971c34c2a6001c1": "Vitesse",
-  "b406fdff78ca6204": "Vitesse de lecture.",
-  "06159fe223ae0433": "Ignorer les blocs de code",
-  "8e581086faee8a75": "Lit le texte et les identifiants en ligne sans lire les blocs de code.",
-  "a7ed9f047a895afc": "Ignorer les blocs de code pendant la lecture",
-  "c4bc14284dfb850e": "Aperçu",
-  "327315889483ee44": "Lit un court extrait avec le fournisseur vocal sélectionné.",
-  "184c28e16922152d": "Voici T3 Code. La réponse de votre agent est prête à être lue à voix haute.",
-  "95be9183d2878d55": "Arrêter l’aperçu",
-  "92d17671e6a4dff8": "Lire l’aperçu",
-  "3b7e02db063aee0c": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "c": [
-        "via ",
-        {
-          "i": 3,
-          "v": "v"
-        }
-      ],
-      "i": 2,
-      "t": "span"
-    }
-  ],
-  "26aafec418058787": "Sur cet appareil",
-  "6793112a0a873441": "Gérer la clé",
-  "172bd168010e1783": "Aucun modèle vocal ne correspond.",
-  "15cf1e5f6faf65ee": "Aucune voix ne correspond.",
-  "466fedece1f482ae": "Modèle",
-  "b04d07a7e53f477b": "Le modèle OpenRouter qui transcrit votre dictée.",
-  "e7099a2abf7a2773": "tts synthèse vocale parler lecture à voix haute voix lecture Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["Suivi des demandes de fusion ", ["references"]],
   "8aa9ad39cfb09049": "Le relais limite les mises à jour d'activité de l'agent provenant de cet environnement.",
   "a00650204a67f954": "Seule une adresse trouvée par T3 Connect peut être associée directement.",
@@ -23604,5 +23361,122 @@
   "ca834f7ebabb9f37": [["label"], " : ", ["used"], " % utilisé sur ", ["accounts"], " comptes"],
   "39b83a62239554fc": "Réinitialiser le sens des barres de limite d’utilisation à la valeur par défaut",
   "1d28859f957f9a4b": "Utilisé",
-  "4817dcff4ca87b3a": [["elapsed"], " % utilisé à ce stade"]
+  "4817dcff4ca87b3a": [["elapsed"], " % utilisé à ce stade"],
+  "cebd2675cc29081b": "Répondre à ce tableau",
+  "9a726dafca1759f6": "Répondre",
+  "786041336969ed98": "Répondre à ce bloc de code",
+  "05bc00cf8aec2eb6": "Compactage du contexte : les messages envoyés maintenant partiront une fois terminé.",
+  "c727a08f2be376b8": "Fil désarchivé",
+  "858ec61a9b6d0eeb": "Il est de retour dans la barre latérale, mais n'a pas chargé à temps pour s'ouvrir.",
+  "de3170de00ec700b": "Afficher le fil dans la barre latérale",
+  "ea9324e0bcd6c551": "Aller en haut du fil",
+  "bb683313d6d800f6": "Aller à la fin du fil",
+  "49175bcc22423aa5": "Exporter le fil en Markdown",
+  "1bafbec76114b5da": "Exporter le fil en HTML",
+  "d3bb2a9097f3d635": "Exporter le fil en PDF",
+  "55874b710d3646e4": "Partager le fil…",
+  "938f89afeec5c613": "Désactiver le masquage automatique de la barre latérale",
+  "823eb64198e95c74": "Activer le masquage automatique de la barre latérale",
+  "c36993484713abd4": "Filtres d'état des fils",
+  "512c0fd8ae5f4b68": "Archivés",
+  "f11bfdc5dad9d6ca": ["Chemins (", ["count"], ")"],
+  "a065944701024fe2": ["Branches (", ["count"], ")"],
+  "4e2339e4723fce78": ["IDs de fil (", ["count"], ")"],
+  "738d58543bd97d2f": "Jusqu'à",
+  "46fcf33e706a17a5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " chemin copié"],
+        "other": [["count"], " chemins copiés"]
+      }
+    ]
+  ],
+  "5f1bca402e678013": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " branche copiée"],
+        "other": [["count"], " branches copiées"]
+      }
+    ]
+  ],
+  "17cb0873aff9a271": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ID de fil copié"],
+        "other": [["count"], " IDs de fil copiés"]
+      }
+    ]
+  ],
+  "18c649155b26b670": "Impossible de copier les chemins",
+  "928ca9a9a5ea7648": "Impossible de copier les branches",
+  "c12a676aa8f61c97": "Impossible de copier les IDs de fil",
+  "72d1c7bd9f9a10ec": "Mois précédent",
+  "8b20245acb50edfd": "Mois suivant",
+  "6fde14d72aded413": "Année",
+  "a8a31561d15077a0": "Minute",
+  "381805cd2c671623": "Période",
+  "3079611f0353811f": "minutes",
+  "54cfc941ce5eb384": "heures",
+  "aba3f673b73d9a9a": "jours",
+  "c8cbb2cf85775cb8": "Choisissez quand ce fil doit revenir dans votre boîte de réception.",
+  "f5feb794041f8b1a": "Choisissez quand ces fils doivent revenir dans votre boîte de réception.",
+  "77c421d90fa5745b": "Mode de mise en veille",
+  "08f84137ff220fcd": "Date et heure",
+  "8e052dbae6bb304d": "Durée",
+  "720d140facdddcfa": "Diminuer la durée",
+  "69477dd7cbc6c8ee": "Augmenter la durée",
+  "409315b93a11c682": "Unité de durée",
+  "c6b3c1914beb302e": ["Notifications mises en pause jusqu'à ", ["time"]],
+  "39b4070d872d2028": "Mettre en veille",
+  "5b7ba45ff323f908": "Impossible d'exporter le fil",
+  "20b161536dd5c2c4": "Fil prêt à partager",
+  "6a46665bf291e113": "Partager",
+  "1a496e9d16419e02": "Impossible de partager le fil",
+  "5f1d839ea2a4d3f7": "PDF enregistré",
+  "efe7eb902362d6cc": "Impossible d'enregistrer le PDF",
+  "d378987077bac1c3": "Rechercher dans l'historique des prompts",
+  "85971a8c8e556c05": "Fermer la recherche de l'historique des prompts",
+  "cf7aec1e38f499d2": "Aucun prompt n'a encore été enregistré.",
+  "e78fc0aed193b700": "Aucun prompt ne correspond à votre recherche.",
+  "3f9d11c226deb3e7": "Exporter",
+  "a5cf687c30d066b7": "Répondre à ce bloc",
+  "d7ff6bd146b70c47": "Afficher la carte des détails du fil à l'ouverture d'un fil. Le bouton d'en-tête permet de la basculer par fil.",
+  "0c888a0734110f12": "Masquer la barre latérale principale jusqu'au survol du bord de la fenêtre.",
+  "f102189836bbfb81": "Réinitialiser le masquage automatique de la barre latérale",
+  "0db7536a8579e081": "Masquer automatiquement la barre latérale",
+  "8d267fe5f889afce": "Lors du changement de fil, faire défiler la barre latérale jusqu'au fil ouvert et éventuellement déplier son dossier ou sa section. « Afficher le fil dans la barre latérale » effectue toujours les deux.",
+  "08e4828d47fabb4b": "Réinitialiser « Afficher le fil ouvert dans la barre latérale »",
+  "c7e99410cb2ad2bf": "Afficher le fil ouvert dans la barre latérale",
+  "4929612f75300777": "Déplier et faire défiler",
+  "0114258919532af0": "Faire défiler uniquement (par défaut)",
+  "4cd343414fdf5bba": "Trier les fils",
+  "ac4031a52bcaf29f": "Terminal externe",
+  "927a32f3f4cf8fc7": "Règles de titre de fil",
+  "c9b790c01ade5438": "Choisissez comment les fils sont ordonnés dans la barre latérale.",
+  "51936fa34faea7a2": "Choisissez le terminal natif lancé par « Ouvrir le worktree dans un terminal externe ». Automatique choisit une option adaptée au système.",
+  "6e2488191232906a": "Essayés dans l'ordre si le modèle de génération de texte échoue, par exemple lorsque son quota d'abonnement est atteint.",
+  "73c2939d594564fe": ["Supprimer le modèle de secours ", ["number"]],
+  "605cb0cd20a396f5": "Ajouter un secours",
+  "8298d01fee619513": "La politique n'est pas un JSON valide.",
+  "dea05e18ec22f18e": "Règles pour les titres automatiques : préfixes fixes comme PR#123:, modèles exacts avec {today:MM/DD/YYYY} et {now:HH:mm}, et nombre de tours entre deux actualisations. Les titres renommés par vous ou un agent restent inchangés.",
+  "8da2cb2319c96a81": "Annuler",
+  "3b27a6a490c52fa4": "Appliquer",
+  "98c1ddfb70de2cc7": "JSON des règles de titre de fil",
+  "66f574b002bbc8d3": "Mixte. Appliquez une politique pour l'utiliser sur toutes les cibles sélectionnées.",
+  "61462d5a6d4c6043": ["Échec de l'aperçu : ", ["error"]],
+  "bf2f9f53ca11b676": "Test des exemples…",
+  "64aed7fe2782226c": "Tester sur les exemples",
+  "ddfbd2c58b72fa97": ["attendu ", ["expected"]],
+  "f5a798f0e685ffac": "afficher masquer carte panneau en-tête bouton nouveau fil fermé déplié",
+  "16cca76608f3f4de": "révéler aperçu survol bord flottant épingler détacher dia",
+  "b1efa174cf486026": "défiler déplier dossier section changer fil suivre",
+  "cc8e58b4c0e28b04": "barre latérale ordre trier dernier message utilisateur date création",
+  "9963ab64f7db173a": "secours repli réessayer titres générés limite abonnement épuisé fournisseur",
+  "e1afd677fe4eef25": "titres automatiques règles préfixe PR numéro issue radar date actualiser renommer"
 }

@@ -769,7 +769,8 @@ html[data-typing] * {
      tint alone has to stay below the comment highlight above (so a pulse still
      reads on top of it), and at that strength it is too faint to find by eye
      when scanning a long thread. */
-  ::highlight(t3-thread-bookmark) {
+  [data-thread-bookmark-highlights]::highlight(t3-thread-bookmark),
+  [data-thread-bookmark-highlights] ::highlight(t3-thread-bookmark) {
     background-color: color-mix(in oklab, var(--primary) 28%, transparent);
     text-decoration-line: underline;
     text-decoration-color: var(--primary);

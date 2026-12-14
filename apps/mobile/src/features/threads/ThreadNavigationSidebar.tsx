@@ -747,6 +747,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             selectedEnvironmentId: options.selectedEnvironmentId,
             selectedProjectKey,
             v2ThreadSortOrder: options.v2ThreadSortOrder,
+            showThreadSortOrder: !workingShelfEnabled && !boringSidebarEnabled,
             onEnvironmentChange: setSelectedEnvironmentId,
             onProjectChange: setSelectedProjectKey,
             onV2ThreadSortOrderChange: setV2ThreadSortOrder,

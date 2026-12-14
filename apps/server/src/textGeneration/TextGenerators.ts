@@ -35,6 +35,12 @@ export class TextGenerators extends Context.Service<
     readonly runner: (
       id: ProviderInstanceId,
     ) => Effect.Effect<TextGenerationOperations.Runner | undefined>;
+    /** Resolves a text generator id along with its enabled state so fallbacks skip switched-off generators. */
+    readonly resolve?: (
+      id: ProviderInstanceId,
+    ) => Effect.Effect<
+      { readonly enabled: boolean; readonly runner: TextGenerationOperations.Runner } | undefined
+    >;
     readonly listModels: (
       input: ListTextGeneratorModelsInput,
     ) => Effect.Effect<ListTextGeneratorModelsResult, TextGeneratorError>;
@@ -106,20 +112,31 @@ export const make = Effect.gen(function* () {
       );
     };
 
-  const runner = Effect.fn("TextGenerators.runner")(function* (id: ProviderInstanceId) {
+  const resolve = Effect.fn("TextGenerators.resolve")(function* (id: ProviderInstanceId) {
     const config = yield* readConfig(id).pipe(Effect.orElseSucceed(() => undefined));
     if (config === undefined) return undefined;
     const label = generatorLabel(config);
     if (!config.enabled) {
-      return ((request) =>
-        Effect.fail(
-          new TextGenerationError({
-            operation: request.operation,
-            detail: `${label} is off. Turn it on in Settings → Providers.`,
-          }),
-        )) satisfies TextGenerationOperations.Runner;
+      return {
+        enabled: false,
+        runner: ((request) =>
+          Effect.fail(
+            new TextGenerationError({
+              operation: request.operation,
+              detail: `${label} is off. Turn it on in Settings → Providers.`,
+            }),
+          )) satisfies TextGenerationOperations.Runner,
+      };
     }
-    return TextGenerationOperations.withoutInvestigation(label, runnerFor(config));
+    return {
+      enabled: true,
+      runner: TextGenerationOperations.withoutInvestigation(label, runnerFor(config)),
+    };
+  });
+
+  const runner = Effect.fn("TextGenerators.runner")(function* (id: ProviderInstanceId) {
+    const resolved = yield* resolve(id);
+    return resolved?.runner;
   });
 
   const listModels = Effect.fn("TextGenerators.listModels")(
@@ -186,7 +203,7 @@ export const make = Effect.gen(function* () {
     Effect.mapError((error) => new TextGeneratorError({ detail: error.detail })),
   );
 
-  return TextGenerators.of({ runner, listModels });
+  return TextGenerators.of({ runner, resolve, listModels });
 });
 
 export const layer = Layer.effect(TextGenerators, make).pipe(

@@ -285,7 +285,7 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
   };
 
   const localPullRequestThread =
-    link.kind === "pull-request"
+    state.status === "opening" && !started && link.kind === "pull-request"
       ? findPromptLinkPullRequestThread(threads, link.pullRequest)
       : undefined;
   // Mounted only while deciding, so "Open it again" asks the server again.
@@ -297,21 +297,6 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
     localPullRequestThread === undefined
       ? findPromptLinkProjects(recentProjects(), link.pullRequest.repository)
       : [];
-  // The command palette's search, so a thread that only mentions the URL is found too.
-  const connectedEnvironmentIds = environments
-    .filter((environment) => environment.connection.phase === "connected")
-    .map((environment) => environment.environmentId);
-  const threadSearch = useThreadSearch(
-    connectedEnvironmentIds,
-    ready &&
-      state.status === "opening" &&
-      !started &&
-      link.kind === "pull-request" &&
-      localPullRequestThread === undefined
-      ? link.pullRequest.url
-      : "",
-  );
-  const bestSearchMatch = pickPromptLinkSearchMatch(threadSearch.matches);
   const serverPullRequestThread = useAtomValue(
     link.kind === "pull-request" && lookupProjects.length > 0
       ? pullRequestThreadLookupAtom(
@@ -323,6 +308,22 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
         )
       : NO_PULL_REQUEST_THREAD_LOOKUP,
   );
+  // The command palette's search, run only as fallback when the indexed PR lookup found no thread.
+  const connectedEnvironmentIds = environments
+    .filter((environment) => environment.connection.phase === "connected")
+    .map((environment) => environment.environmentId);
+  const threadSearch = useThreadSearch(
+    connectedEnvironmentIds,
+    ready &&
+      state.status === "opening" &&
+      !started &&
+      link.kind === "pull-request" &&
+      localPullRequestThread === undefined &&
+      serverPullRequestThread === null
+      ? link.pullRequest.url
+      : "",
+  );
+  const bestSearchMatch = pickPromptLinkSearchMatch(threadSearch.matches);
 
   const existingThread = resolvePromptLinkExistingThread({
     ready,

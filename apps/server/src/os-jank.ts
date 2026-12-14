@@ -1,3 +1,4 @@
+import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   buildEnvironmentCaptureCommand,
@@ -163,13 +164,10 @@ const loadSavedShellPath = Effect.fn("os-jank.loadSavedShellPath")(
 // Only PATH is saved: __MISE_DIFF describes one shell session and is stale afterwards.
 const saveShellPath = Effect.fn("os-jank.saveShellPath")(
   function* (stateDir: string, shellPath: string) {
-    const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const target = path.join(stateDir, SAVED_SHELL_PATH_FILE);
-    const temporary = `${target}.${process.pid}.tmp`;
-    yield* fs.makeDirectory(stateDir, { recursive: true });
-    yield* fs.writeFileString(temporary, yield* encodeSavedShellPath({ PATH: shellPath }));
-    yield* fs.rename(temporary, target);
+    const filePath = path.join(stateDir, SAVED_SHELL_PATH_FILE);
+    const contents = yield* encodeSavedShellPath({ PATH: shellPath });
+    yield* writeFileStringAtomically({ filePath, contents });
   },
   Effect.catchCause((cause) =>
     Effect.sync(() => logPathHydrationWarning("Failed to save the login shell PATH.", cause)),
@@ -244,10 +242,7 @@ export const fixPath = Effect.fn("fixPath")(function* (options?: {
     ),
   );
   if (options?.shellEnvironmentPrepared === true) {
-    // Desktop's PATH is a good shell PATH; keep it as the fallback for a later bad launch.
-    if (options.stateDir !== undefined && env.PATH) {
-      yield* saveShellPath(options.stateDir, env.PATH);
-    }
+    // Desktop owns its own shell environment cache; skip writing the unused CLI fallback file.
     return false;
   }
   // Desktop already spent its probe; a second blocking one would only stall startup.
@@ -285,7 +280,7 @@ export const retryLoginShellPath = Effect.fn("os-jank.retryLoginShellPath")(func
 
   const probe = Effect.gen(function* () {
     for (const shell of listLoginShellCandidates(platform, env.SHELL)) {
-      const shellEnvironment = yield* readShell(shell, ["PATH", "__MISE_DIFF"]).pipe(
+      const shellEnvironment = yield* readShell(shell, LOGIN_SHELL_ENV_NAMES).pipe(
         Effect.orElseSucceed(() => ({}) as Partial<Record<string, string>>),
       );
       if (shellEnvironment.PATH) return shellEnvironment;
@@ -297,9 +292,7 @@ export const retryLoginShellPath = Effect.fn("os-jank.retryLoginShellPath")(func
     yield* Effect.sleep(LOGIN_SHELL_RETRY_DELAYS[attempt] ?? LOGIN_SHELL_RETRY_INTERVAL);
     const shellEnvironment = yield* probe;
     if (shellEnvironment?.PATH === undefined) continue;
-    const merged = mergePathEntries(shellEnvironment.PATH, env.PATH, platform);
-    if (merged) env.PATH = merged;
-    if (shellEnvironment.__MISE_DIFF) env.__MISE_DIFF = shellEnvironment.__MISE_DIFF;
+    applyLoginShellEnvironment(env, platform, shellEnvironment);
     yield* saveShellPath(input.stateDir, shellEnvironment.PATH);
     yield* input.refreshProviders;
     return;

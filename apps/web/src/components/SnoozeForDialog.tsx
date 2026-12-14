@@ -3,8 +3,10 @@ import {
   resolveSnoozeForDefault,
   type SnoozeDurationUnit,
 } from "@t3tools/client-runtime/state/thread-settled";
+import { useGT } from "gt-react";
 import { type FormEvent, useState, useSyncExternalStore } from "react";
 
+import { m } from "../i18n/messages";
 import {
   closeSnoozeForDialog,
   readSnoozeForDialogState,
@@ -35,12 +37,6 @@ import { Toggle, ToggleGroup } from "./ui/toggle-group";
 
 const FORM_ID = "snooze-for-form";
 
-const DURATION_UNITS: ReadonlyArray<{ readonly id: SnoozeDurationUnit; readonly label: string }> = [
-  { id: "minutes", label: "minutes" },
-  { id: "hours", label: "hours" },
-  { id: "days", label: "days" },
-];
-
 /** "Until a moment" and "for a stretch of time" are the same choice phrased two
     ways, so they share one dialog rather than two menu entries. */
 type SnoozeMode = "until" | "for";
@@ -49,6 +45,7 @@ function SnoozeForForm(props: {
   readonly request: Extract<SnoozeForDialogState, { readonly status: "open" }>;
 }) {
   const { request } = props;
+  const gt = useGT();
   const [mode, setMode] = useState<SnoozeMode>("until");
   const [input, setInput] = useState(() =>
     formatSnoozeForInput(resolveSnoozeForDefault(new Date())),
@@ -57,6 +54,13 @@ function SnoozeForForm(props: {
   const [unit, setUnit] = useState<SnoozeDurationUnit>("hours");
   const [error, setError] = useState<string | null>(null);
 
+  const durationUnits: ReadonlyArray<{ readonly id: SnoozeDurationUnit; readonly label: string }> =
+    [
+      { id: "minutes", label: gt`minutes` },
+      { id: "hours", label: gt`hours` },
+      { id: "days", label: gt`days` },
+    ];
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     // Re-read the clock here: a valid value can expire while the dialog is open,
@@ -64,10 +68,10 @@ function SnoozeForForm(props: {
     const now = new Date();
     const result =
       mode === "until"
-        ? parseSnoozeForInput(input, { now })
+        ? parseSnoozeForInput(input, { now }, m)
         : // A cleared stepper reads as null, which the shared validator rejects as
           // an empty amount.
-          resolveSnoozeDuration({ amount: String(amount ?? ""), unit }, { now });
+          resolveSnoozeDuration({ amount: String(amount ?? ""), unit }, { now }, m);
     if (!result.ok) {
       setError(result.error);
       return;
@@ -79,16 +83,17 @@ function SnoozeForForm(props: {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Snooze</DialogTitle>
+        <DialogTitle>{gt`Snooze`}</DialogTitle>
         <DialogDescription>
-          Choose when {request.threadCount === 1 ? "this thread" : "these threads"} should return to
-          your inbox.
+          {request.threadCount === 1
+            ? gt`Choose when this thread should return to your inbox.`
+            : gt`Choose when these threads should return to your inbox.`}
         </DialogDescription>
       </DialogHeader>
       <DialogPanel>
         <form id={FORM_ID} className="space-y-2" noValidate onSubmit={submit}>
           <ToggleGroup
-            aria-label="Snooze mode"
+            aria-label={gt`Snooze mode`}
             variant="segmented"
             value={[mode]}
             onValueChange={(next) => {
@@ -98,17 +103,18 @@ function SnoozeForForm(props: {
               setError(null);
             }}
           >
-            <Toggle value="until">Until</Toggle>
-            <Toggle value="for">Duration</Toggle>
+            <Toggle value="until">{gt`Until`}</Toggle>
+            <Toggle value="for">{gt`Duration`}</Toggle>
           </ToggleGroup>
           {mode === "until" ? (
             <>
-              <Label htmlFor="snooze-for-time">Date and time</Label>
+              <Label htmlFor="snooze-for-time">{gt`Date and time`}</Label>
               <SnoozeDateTimePicker
                 id="snooze-for-time"
                 form={FORM_ID}
                 value={input}
                 invalid={error !== null}
+                error={error}
                 {...(error ? { describedBy: "snooze-for-error" } : {})}
                 onChange={(value) => {
                   setInput(value);
@@ -118,7 +124,7 @@ function SnoozeForForm(props: {
             </>
           ) : (
             <>
-              <Label htmlFor="snooze-for-amount">How long</Label>
+              <Label htmlFor="snooze-for-amount">{gt`How long`}</Label>
               <div className="flex items-center gap-2">
                 <NumberField
                   className="w-32"
@@ -131,27 +137,27 @@ function SnoozeForForm(props: {
                   }}
                 >
                   <NumberFieldGroup>
-                    <NumberFieldDecrement aria-label="Decrease duration" />
+                    <NumberFieldDecrement aria-label={gt`Decrease duration`} />
                     <NumberFieldInput
                       id="snooze-for-amount"
                       aria-invalid={error !== null}
                       {...(error ? { "aria-describedby": "snooze-for-error" } : {})}
                     />
-                    <NumberFieldIncrement aria-label="Increase duration" />
+                    <NumberFieldIncrement aria-label={gt`Increase duration`} />
                   </NumberFieldGroup>
                 </NumberField>
                 <ToggleGroup
-                  aria-label="Duration unit"
+                  aria-label={gt`Duration unit`}
                   variant="segmented"
                   value={[unit]}
                   onValueChange={(next) => {
-                    const selected = DURATION_UNITS.find((candidate) => candidate.id === next[0]);
+                    const selected = durationUnits.find((candidate) => candidate.id === next[0]);
                     if (!selected) return;
                     setUnit(selected.id);
                     if (error) setError(null);
                   }}
                 >
-                  {DURATION_UNITS.map((candidate) => (
+                  {durationUnits.map((candidate) => (
                     <Toggle key={candidate.id} value={candidate.id}>
                       {candidate.label}
                     </Toggle>
@@ -169,10 +175,10 @@ function SnoozeForForm(props: {
       </DialogPanel>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={closeSnoozeForDialog}>
-          Cancel
+          {gt`Cancel`}
         </Button>
         <Button form={FORM_ID} type="submit">
-          Snooze
+          {gt`Snooze`}
         </Button>
       </DialogFooter>
     </>

@@ -92,7 +92,7 @@ import { buildThreadTitleRegenerationMenuItems } from "./thread-title-regenerati
 import { useCanMoveThreadWorkspace } from "./useThreadWorkspace";
 import { canTurnThreadIntoProject, turnThreadIntoProject } from "./turnThreadIntoProject";
 import { threadCanArchive } from "../home/threadArchive";
-import { useShareThreadMarkdown } from "./useShareThreadMarkdown";
+import { shareThreadMarkdown } from "./useShareThreadMarkdown";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import {
   THREAD_LIST_V2_SETTLED_PAGE_COUNT,
@@ -1318,7 +1318,6 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
 
   const handleDelete = useCallback(() => onDeleteThread(thread), [onDeleteThread, thread]);
   const handleRename = useCallback(() => onRenameThread(thread), [onRenameThread, thread]);
-  const shareThreadMarkdown = useShareThreadMarkdown();
   const { canOperateThread, triageOnly, canShareWithGuest } = props;
   const canContinueElsewhere = props.canMoveThreads && threadCanStartHandoff(thread.handoff);
   const canMoveWorkspace =
@@ -1763,9 +1762,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
       handleUnsettle,
       handleUnsnooze,
       markThreadUnread,
-      navigation,
       onSnoozeFor,
-      shareThreadMarkdown,
       snoozePresets,
       props.snoozePresets,
     ],

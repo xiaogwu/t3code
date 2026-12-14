@@ -393,6 +393,7 @@ export interface ThreadTitlePromptInput {
   forkSource?: ThreadTitleForkSource | undefined;
   attachments?: ReadonlyArray<ChatAttachment> | undefined;
   instructions?: string | undefined;
+  hasPolicyPrefix?: boolean | undefined;
 }
 
 /** The thread a fork branched from, and its conversation up to the fork point. */
@@ -419,6 +420,7 @@ function lengthRule(hasInstructions: boolean): string {
 function initialThreadTitlePrompt(
   projectTitle: string | undefined,
   hasInstructions: boolean,
+  hasPolicyPrefix: boolean,
 ): string {
   return `Generate a title that will help the user recognize this T3 Code thread weeks later.
 Return JSON with keys title and needsRefinement.
@@ -442,7 +444,7 @@ ${lengthRule(hasInstructions)}
 - For research, name the question domain rather than the requested research process.
 - Do not claim the work is complete.
 - Do not copy and truncate the user's message.
-${avoidRule(projectTitle, "quotes, labels, filler, and trailing punctuation")} Omit PR numbers unless the request is work on a pull request and includes its URL; in that case, begin the otherwise normal generated title with PR#<number>: using the number from that URL.
+${avoidRule(projectTitle, "quotes, labels, filler, and trailing punctuation")}${hasPolicyPrefix ? "" : " Omit PR numbers unless the request is work on a pull request and includes its URL; in that case, begin the otherwise normal generated title with PR#<number>: using the number from that URL."}
 - Use attached images as primary context for UI issues.
 - When a URL or attachment is the only source of the subject, use available tools to inspect it directly.
 - Local git history is not evidence of what a linked PR or issue is about. Never title the thread after branch names, commit messages, or merged commits found in the checkout.
@@ -453,6 +455,7 @@ function regenerateThreadTitlePrompt(
   previousTitle: string,
   projectTitle: string | undefined,
   hasInstructions: boolean,
+  hasPolicyPrefix: boolean,
 ): string {
   return `Regenerate the title for an existing T3 Code thread so the user can recognize it weeks later.
 The previous title was ${JSON.stringify(previousTitle)}.
@@ -477,7 +480,7 @@ ${lengthRule(hasInstructions)}
 - For research, name the question domain rather than the research process.
 - Do not claim the work is complete.
 - Do not copy and truncate a thread message.
-${avoidRule(projectTitle, "quotes, labels, filler, and trailing punctuation")} Omit PR numbers unless the thread is doing work on a pull request and contains its URL; in that case, begin the otherwise normal generated title with PR#<number>: using the number from that URL.
+${avoidRule(projectTitle, "quotes, labels, filler, and trailing punctuation")}${hasPolicyPrefix ? "" : " Omit PR numbers unless the thread is doing work on a pull request and contains its URL; in that case, begin the otherwise normal generated title with PR#<number>: using the number from that URL."}
 - Use attached images as primary context for UI issues.
 - When a URL or attachment is the only source of the subject, use available tools to inspect it directly.
 - Local git history is not evidence of what a linked PR or issue is about. Never title the thread after branch names, commit messages, or merged commits found in the checkout.
@@ -533,16 +536,17 @@ function threadTitlePromptSuffix(input: ThreadTitlePromptInput): string {
 
 export function buildThreadTitlePrompt(input: ThreadTitlePromptInput) {
   const hasInstructions = Boolean(input.instructions?.trim());
+  const hasPolicyPrefix = input.hasPolicyPrefix === true;
   let prompt: string;
   if (input.previousTitle === undefined) {
     const message = limitTitleMessage(input.message, 8_000);
     const label = input.forkSource === undefined ? "User message" : "User message after the fork";
-    prompt = `${initialThreadTitlePrompt(input.projectTitle, hasInstructions)}${forkSourceSection(input.forkSource)}\n\n${label}:\n${message}${threadTitlePromptSuffix(input)}`;
+    prompt = `${initialThreadTitlePrompt(input.projectTitle, hasInstructions, hasPolicyPrefix)}${forkSourceSection(input.forkSource)}\n\n${label}:\n${message}${threadTitlePromptSuffix(input)}`;
   } else {
     const message = preserveMessageEnd(input.message);
     const label =
       input.forkSource === undefined ? "Thread contents" : "Thread contents after the fork";
-    prompt = `${regenerateThreadTitlePrompt(input.previousTitle, input.projectTitle, hasInstructions)}${forkSourceSection(input.forkSource)}\n\n${label}:\n${message}${threadTitlePromptSuffix(input)}`;
+    prompt = `${regenerateThreadTitlePrompt(input.previousTitle, input.projectTitle, hasInstructions, hasPolicyPrefix)}${forkSourceSection(input.forkSource)}\n\n${label}:\n${message}${threadTitlePromptSuffix(input)}`;
   }
   const outputSchema = Schema.Struct({
     title: Schema.String,

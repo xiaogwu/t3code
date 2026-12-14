@@ -52,6 +52,8 @@ export function buildHomeListFilterMenuItems(
     readonly selectedProjectKey: string | null;
     /** The list's thread order (the fork's Sidebar v2 thread sort). */
     readonly v2ThreadSortOrder: SidebarV2ThreadSortOrder;
+    /** Hide thread sort when Boring Sidebar or Working Shelf overrides active thread order. */
+    readonly showThreadSortOrder?: boolean;
     readonly onEnvironmentChange: (environmentId: EnvironmentId | null) => void;
     readonly onProjectChange: (projectKey: string | null) => void;
     readonly onV2ThreadSortOrderChange: (sortOrder: SidebarV2ThreadSortOrder) => void;
@@ -114,17 +116,19 @@ export function buildHomeListFilterMenuItems(
   }
 
   // The project layout is fixed, but the thread order within it is the
-  // fork's Sidebar v2 thread sort and stays user-selectable.
-  items.push({
-    id: "thread-sort",
-    title: resolve(msg("Sort threads")),
-    items: THREAD_SORT_OPTIONS.map((option) => ({
-      id: `thread-sort:${option.value}`,
-      title: resolve(option.label),
-      selected: props.v2ThreadSortOrder === option.value,
-      onPress: () => props.onV2ThreadSortOrderChange(option.value),
-    })),
-  });
+  // fork's Sidebar v2 thread sort and stays user-selectable unless overridden.
+  if (props.showThreadSortOrder !== false) {
+    items.push({
+      id: "thread-sort",
+      title: resolve(msg("Sort threads")),
+      items: THREAD_SORT_OPTIONS.map((option) => ({
+        id: `thread-sort:${option.value}`,
+        title: resolve(option.label),
+        selected: props.v2ThreadSortOrder === option.value,
+        onPress: () => props.onV2ThreadSortOrderChange(option.value),
+      })),
+    });
+  }
 
   return items;
 }

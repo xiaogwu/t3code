@@ -47,6 +47,7 @@ import { formatRelativeTimeLabel } from "../timestampFormat";
 import type { SidebarThreadSummary } from "../types";
 import { hasUnseenCompletion } from "@t3tools/client-runtime/state/thread-status";
 import { useUiStateStore } from "../uiStateStore";
+import { resolveThreadLastVisitedAt } from "./Sidebar.logic";
 import { buildThreadActionItems, ITEM_ICON_CLASS } from "./CommandPalette.logic";
 import { useEnvironmentLookups, useProjectLookups } from "./CommandPaletteLookups";
 import { ThreadCommandSubtitle } from "./ThreadCommandSubtitle";
@@ -146,6 +147,7 @@ function useThreadActionItems(input: {
   const providerEntryByEnvironmentAndInstanceId = useProviderEntryByEnvironmentAndInstanceId();
   const { projectByKey } = useProjectLookups();
   const threadLastVisitedAtById = useUiStateStore((store) => store.threadLastVisitedAtById);
+  const threadManuallyUnreadById = useUiStateStore((store) => store.threadManuallyUnreadById);
   return buildThreadActionItems(
     {
       threads,
@@ -195,11 +197,16 @@ function useThreadActionItems(input: {
         );
       },
       getThreadState: (thread) => {
-        const lastVisitedAt =
-          threadLastVisitedAtById[scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))];
+        const key = scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
+        const lastVisitedAt = resolveThreadLastVisitedAt(
+          thread.lastVisitedAt,
+          threadLastVisitedAtById[key],
+        );
         return {
           completed: thread.latestRun?.status === "completed",
-          unread: hasUnseenCompletion({ ...thread, lastVisitedAt }),
+          unread:
+            threadManuallyUnreadById[key] === true ||
+            hasUnseenCompletion({ ...thread, lastVisitedAt }),
         };
       },
       runThread,
@@ -277,41 +284,46 @@ export function useCommandPaletteThreadItems(input: {
   const itemByValue = new Map(threadItems.map((item) => [item.value, item]));
   const itemForMatch = (match: EnvironmentThreadSearchMatch) =>
     itemByValue.get(`thread:${match.environmentId}:${match.threadId}`);
-  const rankedMessageItems = rankMessageMatches(
-    messageSearch.matches,
-    (match) => itemForMatch(match)?.threadSearch,
-    foldSearchQuery(threadSearchQuery),
-    now,
-    { withoutTitleMatches: true },
-  ).flatMap((match) => {
-    const item = itemForMatch(match);
-    if (!item) return [];
-    // The snippet replaces the project line, so a message row is as tall as a title row.
-    const { description: _description, ...rest } = item;
-    return [
-      {
-        ...rest,
-        // When the matching message was written, not when the thread last moved.
-        ...(match.messageCreatedAt
-          ? { timestamp: formatRelativeTimeLabel(match.messageCreatedAt, undefined, messages) }
-          : {}),
-        threadContentMatch: {
-          source: match.source,
-          snippet: match.snippet,
-          query: messageSearch.query,
-          quality: match.quality,
-        },
-        // Opens the thread with find on the word at the matched message, so it is in view.
-        run: async () => {
-          await item.run();
-          openThreadFindOnQuery(
-            scopedThreadKey(scopeThreadRef(match.environmentId, match.threadId)),
-            findForMessageMatch(match, messageSearch.query),
-          );
-        },
-      },
-    ];
-  });
+  const rankedMessageItems =
+    scope === "archived"
+      ? []
+      : rankMessageMatches(
+          messageSearch.matches,
+          (match) => itemForMatch(match)?.threadSearch,
+          foldSearchQuery(threadSearchQuery),
+          now,
+          { withoutTitleMatches: true },
+        ).flatMap((match) => {
+          const item = itemForMatch(match);
+          if (!item) return [];
+          // The snippet replaces the project line, so a message row is as tall as a title row.
+          const { description: _description, ...rest } = item;
+          return [
+            {
+              ...rest,
+              // When the matching message was written, not when the thread last moved.
+              ...(match.messageCreatedAt
+                ? {
+                    timestamp: formatRelativeTimeLabel(match.messageCreatedAt, undefined, messages),
+                  }
+                : {}),
+              threadContentMatch: {
+                source: match.source,
+                snippet: match.snippet,
+                query: messageSearch.query,
+                quality: match.quality,
+              },
+              // Opens the thread with find on the word at the matched message, so it is in view.
+              run: async () => {
+                await item.run();
+                openThreadFindOnQuery(
+                  scopedThreadKey(scopeThreadRef(match.environmentId, match.threadId)),
+                  findForMessageMatch(match, messageSearch.query),
+                );
+              },
+            },
+          ];
+        });
 
   const order = nextShownOrder(
     shownOrder,

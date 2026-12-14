@@ -8460,8 +8460,6 @@
   "b0ee53f27b5d15c8": ["New thread on ", ["branch"]],
   "b57c98da94af259e": "Unpin thread",
   "2d8ddf92810b7fc5": "Pin thread",
-  "b1eccd9d5e93f030": "Move up",
-  "91b6c64c1a445a90": "Move down",
   "f3d6329e49155a25": "Un-settle thread",
   "62430a10261a50af": "Settle thread",
   "b4ed06cfd051c3f4": "Wake thread",
@@ -22828,74 +22826,6 @@
   "6d7f7e9d1c304fbf": "Review guide failed",
   "3c0251c48f1b09b1": "Open guide",
   "f105ebba00bd4f07": "Could not start a review guide",
-  "60b223a4ed49fb07": "This machine's key changed. Refresh and compare the code again.",
-  "93cd1976850fed52": ["Relay rejected the machine request (", ["reason"], ")."],
-  "2bd26446508bc312": "This machine request no longer exists.",
-  "c68e969fff89a16e": "This machine request was already handled.",
-  "6fc38d4f0413a5d5": "Too many machines are waiting for this address.",
-  "ee5ae0984a30bebf": "Loading machine requests timed out.",
-  "d9496b9763a7f3b3": "Adding the machine timed out.",
-  "54466884913fc9fd": "Rejecting the machine timed out.",
-  "3fee85a44fb6e14e": "Could not load machine requests.",
-  "56aab9a5adf8bd92": "Could not load machine requests:",
-  "64d07c90396d11ae": "Could not add the machine.",
-  "d94081fe7365f85b": "Could not add the machine:",
-  "a91876ba6f77c9da": "Could not reject the machine.",
-  "9d4f6d521e23b390": "Could not reject the machine:",
-  "92ec6fee3f2afee1": "Sign in to T3 Connect before adding or rejecting a machine.",
-  "f86e7e678621647e": "Could not add machine",
-  "8b883c038d6b98a6": "Could not reject machine",
-  "d87189f4efe88d9a": "Try again in a moment.",
-  "cd54512f1e4f9f95": "Machines waiting to join",
-  "d0f0ffdbc8828415": [
-    "Reported: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T3 Code",
-    " ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
-  "e68641b96cc3941d": [
-    "Seen from ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "b8993e80e33c44b6": [
-    "Requested ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "b8cdfff5c128f754": "Reject",
-  "826346d0d6895dd7": "Add machine",
-  "60886391b6fa0380": "This request's key does not match. Reject it.",
-  "53d86c6c1d6bd54c": "Add it only if the machine shows this code.",
-  "ed5a32eddd489a9d": "Waiting for the machine to connect",
-  "90dc1a10c5f91071": ["Could not list pinned targets: ", ["cause"]],
-  "a76c815f75905b7c": ["Could not set connection pinned: ", ["cause"]],
-  "2738331b829934c0": "Could not pin environment",
-  "97f8c83ea826b655": "Could not unpin environment",
-  "fd9d8d170c75cbb5": "Failed to pin the environment.",
-  "4836930a469c8a9c": "Failed to unpin the environment.",
-  "70cf445fcddd0a13": "Unpin",
-  "a0264063c718257f": "Pin",
-  "3f48a92617b7e6ce": "Pinned",
-  "f505b62311ba6476": "Other environments",
-  "36fe056f9e13d36f": ["Unpin ", ["label"]],
-  "b71568956ab7ff02": ["Pin ", ["label"]],
   "4b3c32488aeb6888": ["This device's session on ", ["host"], " expired"],
   "4f999b756625e3c9": ["This device's access to ", ["host"], " was revoked"],
   "2c0262f6931c8c4d": ["T3 Code on ", ["host"], " did not receive this device's sign-in"],
@@ -22963,185 +22893,6 @@
   "3db2fe8775c0c11c": "The environment session was revoked.",
   "dfed99393c514126": "This environment session has expired. Refresh the page or pair this device again.",
   "e86e515f1ecc08b7": "This environment session was revoked. Pair this device again to restore access.",
-  "34bb5bc6948a02bf": [
-    "Could not load ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "change request",
-        "mr": "merge request",
-        "other": "pull request"
-      }
-    ],
-    " activity"
-  ],
-  "6e3c8364346c2462": ["Almost out of disk space · ", ["free"], " free"],
-  "dc7dde9e5aa8c55e": "Agents fail once the disk is full. Free space or remove unused worktrees.",
-  "58a95270c996a4c9": ["Running low on disk space · ", ["free"], " free"],
-  "db135655b9ec1f23": [["percent"], "% used · 1 disk · ", ["name"]],
-  "378baf0052fef265": [
-    ["free"],
-    " free across ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " disk"],
-        "other": [["count"], " disks"]
-      }
-    ]
-  ],
-  "0ac46648469c172c": [["used"], " / ", ["total"], " used (", ["percent"], "%)"],
-  "dad537d19fd2b20d": [["free"], " free of ", ["total"]],
-  "5e392fe6184a9cfd": [["percent"], "% used"],
-  "41301931ddd142c7": [["used"], " of ", ["total"], " used, ", ["free"], " free"],
-  "8c4d63afc3ec27fc": "Running low on disk space",
-  "efe351f7ec99eea8": "Could not read this response.",
-  "15dd6ee655517763": "Could not resume speech.",
-  "f6b33f6c6ccc404d": "Selection actions",
-  "a64fc1719e73c34e": "Read from here",
-  "96596a9c1cf43dcc": "Could not read aloud",
-  "a5f0bcfda41e0b8c": "Resume reading",
-  "945aec5c9eb93728": "Pause reading",
-  "da71f3e542e592d1": "Preparing to read",
-  "1651b2b4470b3502": "Reading aloud",
-  "ee5965c6551e270b": "Jump to current",
-  "3156457de567e2e3": "Read-aloud speed",
-  "88e63f144acff25e": "Stop reading",
-  "912fdb97fe4427d7": "Cancel speech generation",
-  "09b131a81b2a523b": "Couldn’t start signing in with OpenRouter. Try again.",
-  "02157f2744ed96c4": "OpenRouter didn’t accept this sign-in. Sign in again.",
-  "293d38ac52586556": "Couldn’t reach OpenRouter. Try again.",
-  "e395a22746810e5d": "This OpenRouter sign-in expired. Sign in again.",
-  "f4abbd30baa9742f": "OpenRouter didn’t accept this code. Sign in again.",
-  "3b93e2367d454a12": "Code from OpenRouter",
-  "efe494823426a7f9": "Sign in again",
-  "fa06965dfd9ea0d0": "Sign in with OpenRouter",
-  "afbadb4e8f9cf280": "Finish signing in on OpenRouter, then come back here.",
-  "394673f8222519ae": "or paste an API key",
-  "06b1ecea7b15828d": ["Read replies aloud with ", ["name"], "?"],
-  "bee4ec4cd3cfddf7": "Updating the key keeps read aloud on.",
-  "d714166664a03cf0": [
-    "Everyone using ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " for dictation or read aloud on",
-    " ",
-    {
-      "t": "strong",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    },
-    " ",
-    "will lose access."
-  ],
-  "6a2aa7285096e11d": [
-    "Replies you play are sent to ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " through",
-    " ",
-    {
-      "t": "strong",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    },
-    ", which bills its API key. The key is shared with dictation."
-  ],
-  "82c3fa468dc6423c": [
-    "Connect to ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " to continue."
-  ],
-  "b0900f4938210634": "API key",
-  "d36051f565e7adbe": "Could not download the model. Check the environment’s connection and disk space.",
-  "0a75e07822f0a9dc": "Could not change the model. Try again.",
-  "71c234bec79ffadf": "Word timing",
-  "3c7e71927fd34fac": "Follows each spoken word exactly and starts reading right at the word you pick. Without it, the highlight is estimated. The model is for non-commercial use only.",
-  "6824eba4ad58e35a": "Cancel word timing download",
-  "6914a3bab90407f8": "Delete the word timing model",
-  "28b12cbfd2d8ff59": ["Download ", ["size"]],
-  "5980af7915ca477f": "No speech model file was found at that path.",
-  "7cf85962765685ae": "Downloaded once to the selected environment, which reads replies without the text leaving it.",
-  "5022f68899d7f68b": "Search speech models",
-  "a895ce2cca36dcc5": "Read-aloud models",
-  "885e0aee8c35a656": "Could not load speech models. Check the selected environment and provider configuration.",
-  "261386581f512a13": "Speech provider",
-  "9ed2e7d282523c0e": [
-    ["environment"],
-    " has no ",
-    ["company"],
-    " API key. Add one with the key button."
-  ],
-  "effc8d20d853fff8": [
-    "This environment has no ",
-    ["company"],
-    " API key. Add one with the key button."
-  ],
-  "281d3070965b1ad3": "Read completed replies with the play button beside Copy. Hosted providers receive the response text through the selected environment; a local model runs on it.",
-  "6245b7bc0bbe2c25": "Read-aloud provider",
-  "16686b85fec51704": "System voices",
-  "dae732e30148d98c": "Off",
-  "d5d3f2346f187a20": "Manage read-aloud key",
-  "b4ce3aedbbaf7da7": "Model",
-  "22ad648f364e866c": ["The ", ["company"], " model that reads replies aloud."],
-  "46358e5ef2c56554": "Read-aloud model",
-  "19e2a9ff13a49122": "Voice",
-  "eebf4c72cea52c81": "An empty value uses the provider’s default voice.",
-  "3a00471c7a24c9ca": "Default",
-  "191adbb054026bc0": "Read-aloud voice",
-  "97f5396b2104de65": "Search voices",
-  "95392c8b9041ca83": "Default voice",
-  "b971c34c2a6001c1": "Speed",
-  "b406fdff78ca6204": "Playback speed.",
-  "06159fe223ae0433": "Skip code blocks",
-  "8e581086faee8a75": "Read the prose and inline identifiers without narrating fenced code blocks.",
-  "a7ed9f047a895afc": "Skip code blocks when reading",
-  "c4bc14284dfb850e": "Preview",
-  "327315889483ee44": "Play a short sample using the selected speech provider.",
-  "184c28e16922152d": "This is T3 Code. Your agent’s response is ready to read aloud.",
-  "95be9183d2878d55": "Stop preview",
-  "92d17671e6a4dff8": "Play preview",
-  "3b7e02db063aee0c": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "t": "span",
-      "i": 2,
-      "c": [
-        "via",
-        " ",
-        {
-          "i": 3,
-          "v": "v"
-        }
-      ]
-    }
-  ],
-  "26aafec418058787": "On this device",
-  "6793112a0a873441": "Manage key",
-  "172bd168010e1783": "No speech model matches.",
-  "15cf1e5f6faf65ee": "No voice matches.",
-  "466fedece1f482ae": "Model",
-  "b04d07a7e53f477b": "The OpenRouter model that transcribes your dictation.",
-  "e7099a2abf7a2773": "tts text to speech speak read aloud Grok OpenRouter ElevenLabs voice playback",
   "9cbfb8fc9be6b579": ["Watching pull requests ", ["references"]],
   "8aa9ad39cfb09049": "Relay is limiting agent activity updates from this environment.",
   "a00650204a67f954": "Only an address T3 Connect found can be paired directly.",
@@ -23203,5 +22954,125 @@
   "ca834f7ebabb9f37": [["label"], ": ", ["used"], "% used across ", ["accounts"], " accounts"],
   "39b83a62239554fc": "Reset usage limit bar direction to default",
   "1d28859f957f9a4b": "Used",
-  "4817dcff4ca87b3a": [["elapsed"], "% used by now"]
+  "4817dcff4ca87b3a": [["elapsed"], "% used by now"],
+  "cebd2675cc29081b": "Reply to this table",
+  "9a726dafca1759f6": "Reply",
+  "786041336969ed98": "Reply to this code block",
+  "05bc00cf8aec2eb6": "Compacting context: messages you send now will be sent when it finishes.",
+  "c727a08f2be376b8": "Thread unarchived",
+  "858ec61a9b6d0eeb": "It is back in the sidebar but did not load in time to open.",
+  "de3170de00ec700b": "Reveal Thread in Sidebar",
+  "ea9324e0bcd6c551": "Scroll to top of thread",
+  "bb683313d6d800f6": "Scroll to end of thread",
+  "49175bcc22423aa5": "Export thread as Markdown",
+  "1bafbec76114b5da": "Export thread as HTML",
+  "d3bb2a9097f3d635": "Export thread as PDF",
+  "55874b710d3646e4": "Share thread…",
+  "938f89afeec5c613": "Turn off auto-hide sidebar",
+  "823eb64198e95c74": "Turn on auto-hide sidebar",
+  "c36993484713abd4": "Thread state filters",
+  "512c0fd8ae5f4b68": "Archived",
+  "f11bfdc5dad9d6ca": ["Paths (", ["count"], ")"],
+  "a065944701024fe2": ["Branches (", ["count"], ")"],
+  "4e2339e4723fce78": ["Thread IDs (", ["count"], ")"],
+  "738d58543bd97d2f": "Until",
+  "46fcf33e706a17a5": [
+    "Copied ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " path"],
+        "other": [["count"], " paths"]
+      }
+    ]
+  ],
+  "5f1bca402e678013": [
+    "Copied ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " branch"],
+        "other": [["count"], " branches"]
+      }
+    ]
+  ],
+  "17cb0873aff9a271": [
+    "Copied ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread ID"],
+        "other": [["count"], " thread IDs"]
+      }
+    ]
+  ],
+  "18c649155b26b670": "Failed to copy paths",
+  "928ca9a9a5ea7648": "Failed to copy branches",
+  "c12a676aa8f61c97": "Failed to copy thread IDs",
+  "72d1c7bd9f9a10ec": "Previous month",
+  "8b20245acb50edfd": "Next month",
+  "6fde14d72aded413": "Year",
+  "a8a31561d15077a0": "Minute",
+  "381805cd2c671623": "Period",
+  "3079611f0353811f": "minutes",
+  "54cfc941ce5eb384": "hours",
+  "aba3f673b73d9a9a": "days",
+  "c8cbb2cf85775cb8": "Choose when this thread should return to your inbox.",
+  "f5feb794041f8b1a": "Choose when these threads should return to your inbox.",
+  "77c421d90fa5745b": "Snooze mode",
+  "08f84137ff220fcd": "Date and time",
+  "8e052dbae6bb304d": "How long",
+  "720d140facdddcfa": "Decrease duration",
+  "69477dd7cbc6c8ee": "Increase duration",
+  "409315b93a11c682": "Duration unit",
+  "c6b3c1914beb302e": ["Notifications snoozed until ", ["time"]],
+  "39b4070d872d2028": "Snooze",
+  "5b7ba45ff323f908": "Could not export thread",
+  "20b161536dd5c2c4": "Thread ready to share",
+  "6a46665bf291e113": "Share",
+  "1a496e9d16419e02": "Could not share thread",
+  "5f1d839ea2a4d3f7": "Saved PDF",
+  "efe7eb902362d6cc": "Could not save PDF",
+  "d378987077bac1c3": "Search prompt history",
+  "85971a8c8e556c05": "Close prompt history search",
+  "cf7aec1e38f499d2": "No prompts have been recorded yet.",
+  "e78fc0aed193b700": "No prompts match your search.",
+  "3f9d11c226deb3e7": "Export",
+  "a5cf687c30d066b7": "Reply to this block",
+  "d7ff6bd146b70c47": "Show the thread details card when a thread opens. The header button toggles it per thread.",
+  "0c888a0734110f12": "Hide the main sidebar until you point at the window's edge.",
+  "f102189836bbfb81": "Reset auto-hide sidebar to default",
+  "0db7536a8579e081": "Auto-hide sidebar",
+  "8d267fe5f889afce": "When you switch threads, scroll the sidebar to the open one, and optionally expand the folder or shelf holding it. Reveal Thread in Sidebar always does both.",
+  "08e4828d47fabb4b": "Reset reveal open thread in sidebar to default",
+  "c7e99410cb2ad2bf": "Reveal open thread in sidebar",
+  "4929612f75300777": "Expand and scroll",
+  "0114258919532af0": "Scroll only (default)",
+  "4cd343414fdf5bba": "Sort threads",
+  "ac4031a52bcaf29f": "External terminal",
+  "927a32f3f4cf8fc7": "Thread title policy",
+  "c9b790c01ade5438": "Choose how threads are ordered in the sidebar.",
+  "51936fa34faea7a2": "Choose the native terminal opened by Open Worktree in External Terminal. Automatic uses a host-appropriate fallback.",
+  "6e2488191232906a": "Tried in order when the text generation model fails, for example when its subscription limit is reached.",
+  "73c2939d594564fe": ["Remove fallback model ", ["number"]],
+  "605cb0cd20a396f5": "Add fallback",
+  "8298d01fee619513": "The policy is not valid JSON.",
+  "dea05e18ec22f18e": "Rules for automatic thread titles: fixed prefixes such as PR#123:, exact title templates with {today:MM/DD/YYYY} and {now:HH:mm}, and how many turns pass between refreshes. Titles you or an agent rename stay as they are.",
+  "8da2cb2319c96a81": "Discard",
+  "3b27a6a490c52fa4": "Apply",
+  "98c1ddfb70de2cc7": "Thread title policy JSON",
+  "66f574b002bbc8d3": "Mixed. Apply a policy to use it on all selected targets.",
+  "61462d5a6d4c6043": ["Preview failed: ", ["error"]],
+  "bf2f9f53ca11b676": "Testing examples…",
+  "64aed7fe2782226c": "Test against examples",
+  "ddfbd2c58b72fa97": ["expected ", ["expected"]],
+  "f5a798f0e685ffac": "show hide card panel header button new thread closed expanded",
+  "16cca76608f3f4de": "reveal peek hover edge float pin unpin dia",
+  "b1efa174cf486026": "scroll expand folder shelf switch thread follow",
+  "cc8e58b4c0e28b04": "sidebar order sort last user message created at",
+  "9963ab64f7db173a": "fallback backup retry generated thread titles subscription limit exhausted provider",
+  "e1afd677fe4eef25": "automatic thread titles rules prefix PR number issue radar date refresh rename"
 }

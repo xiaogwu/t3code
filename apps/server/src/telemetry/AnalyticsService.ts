@@ -155,14 +155,17 @@ export const make = Effect.gen(function* () {
   // Fork policy: PostHog analytics is opt-in; set T3CODE_TELEMETRY_ENABLED=true to send.
   const enabledByDefault = false;
   const enabledAtStartup = Option.getOrElse(telemetryConfig.enabled, () => enabledByDefault);
+  const explicitlyDisabledAtStartup =
+    Option.isSome(telemetryConfig.enabled) && !telemetryConfig.enabled.value;
   // A managed policy can switch analytics off over the environment, never on.
   const policyAllows =
     ManagedPolicy.deniedBy(yield* ManagedPolicy.ManagedPolicy, "telemetry") === undefined;
-  // A cached PATH does not establish consent from the current login shell.
+  // A cached PATH does not establish consent from the current login shell; defer latching
+  // off while desktop shell discovery is still pending unless explicitly disabled.
   const telemetryEnabled = Effect.suspend(() => {
-    if (!enabledAtStartup || !policyAllows || isDoNotTrackSet(hostEnvironment))
+    if (!policyAllows || isDoNotTrackSet(hostEnvironment) || explicitlyDisabledAtStartup)
       return Effect.succeed(false);
-    if (!awaitingShellConsent) return Effect.succeed(true);
+    if (!awaitingShellConsent) return Effect.succeed(enabledAtStartup);
     if (hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1")
       return Effect.succeed(false);
     const preference = hostEnvironment.T3CODE_TELEMETRY_ENABLED;

@@ -75,7 +75,7 @@ describe("makeTextGenerationFromRegistry fallback models", () => {
             return Effect.fail(
               new TextGenerationError({
                 operation: "generateBranchName",
-                detail: "primary is out of quota",
+                detail: "primary request timed out",
               }),
             );
           },
@@ -126,7 +126,7 @@ describe("makeTextGenerationFromRegistry fallback models", () => {
             Effect.fail(
               new TextGenerationError({
                 operation: "generateBranchName",
-                detail: "primary is out of quota",
+                detail: "primary request timed out",
               }),
             ),
         }),
@@ -166,7 +166,7 @@ describe("makeTextGenerationFromRegistry fallback models", () => {
         expect(result.failure._tag).toBe("TextGenerationError");
         expect(result.failure.operation).toBe("generateBranchName");
         expect(result.failure.detail).toContain(primaryId);
-        expect(result.failure.detail).toContain("primary is out of quota");
+        expect(result.failure.detail).toContain("primary request timed out");
         expect(result.failure.detail).toContain(fallbackId);
         expect(result.failure.detail).toContain("fallback CLI crashed");
       }
@@ -228,7 +228,7 @@ describe("makeTextGenerationFromRegistry fallback models", () => {
             return Effect.fail(
               new TextGenerationError({
                 operation: "generateBranchName",
-                detail: "primary is out of quota",
+                detail: "primary request timed out",
               }),
             );
           },
@@ -285,7 +285,7 @@ describe("makeTextGenerationFromRegistry fallback models", () => {
             return Effect.fail(
               new TextGenerationError({
                 operation: "generateBranchName",
-                detail: "primary is out of quota",
+                detail: "primary request timed out",
               }),
             );
           },
@@ -365,6 +365,45 @@ describe("makeTextGenerationFromRegistry fallback models", () => {
       expect(result.branch).toBe("branch-for-Refactor the routing layer");
       // No fallbackModelSelections and no failure: exactly one attempt, no retry delay.
       expect(calls).toBe(1);
+    }),
+  );
+
+  it.effect("advances immediately without retrying non-retryable quota or auth failures", () =>
+    Effect.gen(function* () {
+      const primaryId = ProviderInstanceId.make("codex_primary_quota");
+      let primaryCalls = 0;
+      const primary = makeStubInstance(
+        primaryId,
+        makeStubTextGeneration({
+          generateBranchName: () => {
+            primaryCalls++;
+            return Effect.fail(
+              new TextGenerationError({
+                operation: "generateBranchName",
+                detail: "primary is out of quota",
+              }),
+            );
+          },
+        }),
+      );
+      const fallbackId = ProviderInstanceId.make("codex_fallback_quota");
+      const fallback = makeStubInstance(
+        fallbackId,
+        makeStubTextGeneration({
+          generateBranchName: () => Effect.succeed({ branch: "fallback-branch" }),
+        }),
+      );
+      const tg = TextGeneration.makeTextGenerationFromRegistry(
+        makeStubRegistry([primary, fallback]),
+      );
+      const result = yield* tg.generateBranchName({
+        cwd: process.cwd(),
+        message: "Refactor the routing layer",
+        modelSelection: createModelSelection(primaryId, "gpt-5"),
+        fallbackModelSelections: [createModelSelection(fallbackId, "gpt-5")],
+      });
+      expect(result.branch).toBe("fallback-branch");
+      expect(primaryCalls).toBe(1);
     }),
   );
 });

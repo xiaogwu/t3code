@@ -14,7 +14,7 @@ import { chunkLoadState } from "./lib/chunkReloadGuard";
 
 const stopTrackingKeyboardLayout = trackKeyboardLayout();
 import.meta.hot?.dispose(stopTrackingKeyboardLayout);
-if (isElectron) {
+if (isElectron && window.desktopBridge?.debugFocusInput === true) {
   const pageInputTrace = import("./observability/pageInputTrace").then((module) =>
     module.tracePageInput(),
   );

@@ -75,14 +75,19 @@ and permission claims match what the protocol can enforce.
 - **T3 MCP tools.** Inject the thread's authenticated MCP server so agents can reach T3 tools, and
   keep turns working if that server is unreachable.
 - **OpenCode prelaunch (fork).** The `prelaunchCommand` setting runs a shell line to completion
-  before every T3-owned OpenCode server spawn (chat sessions and shared text generation), in
-  [`OpenCodeRuntime.ts`](../../packages/provider-opencode/src/server/OpenCodeRuntime.ts). It runs
-  before the port is claimed and outside the server-startup budget, with its own 5-minute budget,
-  so a slow local-model boot cannot eat the handshake timeout; a non-zero exit aborts the spawn.
-  Because it runs on every spawn the command must be idempotent (probe health, start only if
-  down). The session's model arrives as `T3_OPENCODE_MODEL`, unset when unknown (shared text
-  generation), which means "do the setup"; a mid-thread model switch does not re-run it. It is
-  skipped when `serverUrl` points at an externally managed server.
+  before T3-owned OpenCode work that needs the model backend (chat sessions and text generation,
+  never background status probes or workspace scans): in
+  [`OpenCodeRuntime.ts`](../../packages/provider-opencode/src/server/OpenCodeRuntime.ts) for 1.x
+  sessions, [`OpenCodeServerOwner.ts`](../../packages/provider-opencode/src/server/OpenCodeServerOwner.ts)
+  for 1.x text generation, and
+  [`OpenCode2Server.ts`](../../packages/provider-opencode/src/server/v2/OpenCode2Server.ts) for
+  OpenCode 2.x borrows (serialized per server). It runs before the port is claimed and outside the
+  server-startup budget, with its own 5-minute budget, so a slow local-model boot cannot eat the
+  handshake timeout; a non-zero exit aborts the borrow, and it runs non-detached so backgrounded
+  daemons survive scope close. Because it runs on every borrow the command must be idempotent
+  (probe health, start only if down). The session's model arrives as `T3_OPENCODE_MODEL`, unset
+  when unknown, which means "do the setup". It is skipped when `serverUrl` points at an externally
+  managed server.
 
 ## Model manifest
 

@@ -80,6 +80,8 @@ export interface ThreadTitleGenerationInput {
   attachments?: ReadonlyArray<ChatAttachment> | undefined;
   /** Appended to the prompt: the user's title instructions and the title policy's rule guidance. */
   instructions?: string | undefined;
+  /** True when the title policy already prepends a deterministic prefix (e.g. PR#123:). */
+  hasPolicyPrefix?: boolean | undefined;
   /** What model and provider to use for generation. */
   modelSelection: ModelSelection;
   /** Additional models to try, in order, if the primary selection fails. */

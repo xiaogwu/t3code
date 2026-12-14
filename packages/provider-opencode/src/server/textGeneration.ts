@@ -374,6 +374,7 @@ export const makeOpenCodeTextGeneration = Effect.fn("makeOpenCodeTextGeneration"
       }),
     );
 
+    const prelaunchCommand = openCodeSettings.prelaunchCommand.trim();
     const serverOutput =
       openCodeSettings.serverUrl.length > 0
         ? openCodeRuntime
@@ -386,7 +387,12 @@ export const makeOpenCodeTextGeneration = Effect.fn("makeOpenCodeTextGeneration"
                 : {}),
             })
             .pipe(Effect.flatMap(runAgainstServer), Effect.scoped)
-        : serverOwner.withServer(runAgainstServer);
+        : serverOwner.withServer(
+            runAgainstServer,
+            prelaunchCommand.length > 0
+              ? { prelaunch: { command: prelaunchCommand, model: input.modelSelection.model } }
+              : undefined,
+          );
     const rawOutput = yield* serverOutput.pipe(
       Effect.timeoutOrElse({
         duration: GENERATION_TIMEOUT,

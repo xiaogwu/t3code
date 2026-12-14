@@ -5,7 +5,7 @@ import {
   useSetThreadGroups,
 } from "../components/ThreadGroupDialog";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { scopeProjectRef } from "@t3tools/client-runtime/environment";
+import { scopeProjectRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { openGuestShareDialog } from "../components/chat/guestShareDialogState";
 import {
   type AtomCommandResult,
@@ -63,7 +63,14 @@ import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
 import { useCopyToClipboard } from "./useCopyToClipboard";
 import { useNewThreadHandler } from "./useHandleNewThread";
 import { useClientSettings } from "./useSettings";
-import { canTurnThreadIntoProject, useThreadActions } from "./useThreadActions";
+import { hasUnseenCompletion } from "@t3tools/client-runtime/state/thread-status";
+import { resolveThreadLastVisitedAt } from "../components/Sidebar.logic";
+import { useUiStateStore } from "../uiStateStore";
+import {
+  canTurnThreadIntoProject,
+  useThreadActions,
+  useThreadReadStateActions,
+} from "./useThreadActions";
 import { canShareThreadFile } from "../threadExport";
 import { useThreadExport } from "./useThreadExport";
 
@@ -107,9 +114,9 @@ export function useThreadActionMenu(input: {
     setThreadAutoSettle,
     archiveThread,
     deleteThread,
-    markThreadUnread,
     turnThreadIntoProject,
   } = useThreadActions();
+  const { markThreadManuallyUnread, markThreadRead } = useThreadReadStateActions();
   const setThreadGroups = useSetThreadGroups();
   const regenerateThreadTitle = useOrchestrationCommand(threadEnvironment.regenerateTitle, {
     reportFailure: false,
@@ -151,6 +158,17 @@ export function useThreadActionMenu(input: {
     const isRegeneratingTitle = thread.titleRegeneration != null;
     const snoozePresets = resolveSnoozePresets(now, timestampFormat, threadRef.environmentId);
     const groups = joinableGroups([thread]);
+    const threadKey = scopedThreadKey(threadRef);
+    const uiState = useUiStateStore.getState();
+    const isUnread =
+      uiState.threadManuallyUnreadById[threadKey] === true ||
+      hasUnseenCompletion({
+        ...thread,
+        lastVisitedAt: resolveThreadLastVisitedAt(
+          thread.lastVisitedAt,
+          uiState.threadLastVisitedAtById[threadKey],
+        ),
+      });
     const items = buildThreadActionMenuItems({
       canOperate: readEnvironmentScope(threadRef.environmentId, AuthOrchestrationOperateScope),
       canTriage: threadTriagePermitted(threadRef.environmentId),
@@ -167,6 +185,7 @@ export function useThreadActionMenu(input: {
       isSnoozed: supports.snooze && effectiveSnoozed(thread, { now: now.toISOString() }),
       canSnoozeNow: canSnooze(thread, { now: now.toISOString() }),
       isRegeneratingTitle,
+      isUnread,
       isRunning: !threadRuntimeCanArchive(thread.runtime),
       hasCompletedRun: canMarkLatestRunUnread(thread.latestRun),
       supports,
@@ -319,7 +338,10 @@ export function useThreadActionMenu(input: {
           return;
         }
         case "mark-unread":
-          markThreadUnread(threadRef);
+          markThreadManuallyUnread(threadRef);
+          return;
+        case "mark-read":
+          markThreadRead(threadRef, thread.updatedAt);
           return;
         case "move-workspace":
           openThreadWorkspaceDialog(threadRef, "project");

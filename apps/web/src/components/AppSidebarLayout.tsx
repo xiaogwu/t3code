@@ -497,13 +497,27 @@ function SidebarPeekRetractOnContentInteraction({ children }: { children: ReactN
   useEffect(() => {
     if (!peeked) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") retractPeek();
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (
+        document.querySelector(
+          '[data-context-menu="true"], [data-slot="menu-popup"], [data-slot="combobox-popup"], [data-slot="popover-popup"]',
+        )
+      ) {
+        return;
+      }
+      retractPeek();
     };
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target instanceof Element ? event.target : null;
-      // Only a pointerdown that lands outside the sidebar's own DOM (and
-      // outside the reveal strip) counts as "into the content".
-      if (target?.closest('[data-slot="sidebar"], [data-slot="sidebar-edge-trigger"]')) return;
+      // Only a pointerdown that lands outside the sidebar's own DOM, its
+      // reveal strip, its toggle controls, and portaled menus counts as "into the content".
+      if (
+        target?.closest(
+          '[data-slot="sidebar"], [data-slot="sidebar-edge-trigger"], [data-sidebar-control], [data-context-menu="true"], [data-slot="menu-popup"], [data-slot="combobox-popup"], [data-slot="popover-popup"]',
+        )
+      ) {
+        return;
+      }
       retractPeek();
     };
     window.addEventListener("keydown", onKeyDown);

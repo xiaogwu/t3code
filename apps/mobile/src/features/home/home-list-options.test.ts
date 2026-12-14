@@ -8,10 +8,8 @@ import { describe, expect, it, vi } from "vite-plus/test";
 vi.mock("../../state/preferences", async () => {
   const { Atom } = await import("effect/reactivity");
   return {
-    updateMobilePreferencesAtom: Atom.writable(
-      () => null,
-      () => {},
-    ),
+    mobilePreferencesAtom: Atom.make({}),
+    saveMobilePreferences: vi.fn(),
   };
 });
 

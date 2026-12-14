@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /**
  * Dia-style hover-intent state machine for the auto-hiding main sidebar.
@@ -36,7 +36,7 @@ export const RETRACT_DELAY_MS = 220;
 export const INITIAL_SIDEBAR_PEEK_STATE: SidebarPeekState = { phase: "hidden" };
 
 /** Whether the panel should be visible (rendered on screen) for a phase. */
-export function isSidebarPeekVisible(phase: SidebarPeekPhase): boolean {
+function isSidebarPeekVisible(phase: SidebarPeekPhase): boolean {
   return phase === "peeked" || phase === "retracting";
 }
 
@@ -146,11 +146,12 @@ export function useSidebarPeekHold(active: boolean): void {
 /** Panel focus counts as a hold for as long as it lasts. `focusin`/`focusout`
  * bubble, so one listener on the panel root covers every focusable descendant
  * (search field, inline rename, keyboard-navigated rows). */
-export function useSidebarPeekFocusHold(panelRef: RefObject<HTMLElement | null>): void {
+export function useSidebarPeekFocusHold(panel: HTMLElement | null): void {
   useEffect(() => {
-    const panel = panelRef.current;
     if (!panel) return;
-    let release: (() => void) | null = null;
+    let release: (() => void) | null = panel.contains(document.activeElement)
+      ? acquireSidebarPeekHold()
+      : null;
     const onFocusIn = () => {
       if (release === null) release = acquireSidebarPeekHold();
     };
@@ -171,7 +172,7 @@ export function useSidebarPeekFocusHold(panelRef: RefObject<HTMLElement | null>)
       panel.removeEventListener("focusout", onFocusOut);
       release?.();
     };
-  }, [panelRef]);
+  }, [panel]);
 }
 
 // ── Runtime controller ───────────────────────────────────────────────
@@ -181,12 +182,22 @@ export interface SidebarPeekEdgeHandlers {
   onPointerMove: (event: { clientX: number; clientY: number }) => void;
   onPointerLeave: (event: { clientX: number; clientY: number }) => void;
   onDragEnter: (event: { clientX: number; clientY: number }) => void;
+  onDragLeave: (event: { relatedTarget: EventTarget | null }) => void;
 }
 
 export interface SidebarPeekPanelHandlers {
   onPointerEnter: (event: { clientX: number; clientY: number }) => void;
   onPointerLeave: (event: { clientX: number; clientY: number }) => void;
+  onDragEnter: () => void;
+  onDragLeave: (event: { relatedTarget: EventTarget | null }) => void;
 }
+
+// Pointer events stop during HTML5 drag-and-drop, so drags track the zone with
+// drag events; moving between the edge strip and the panel keeps the peek.
+const dragStaysInPeek = (relatedTarget: EventTarget | null) =>
+  relatedTarget instanceof Element &&
+  relatedTarget.closest('[data-slot="sidebar-container"], [data-slot="sidebar-edge-trigger"]') !==
+    null;
 
 export interface SidebarPeekController {
   peeked: boolean;
@@ -291,6 +302,9 @@ export function useSidebarPeekController(enabled: boolean): SidebarPeekControlle
       onPointerMove: () => setZone("edge"),
       onPointerLeave: () => setZone("outside"),
       onDragEnter: () => setZone("edge"),
+      onDragLeave: (event) => {
+        if (!dragStaysInPeek(event.relatedTarget)) setZone("outside");
+      },
     }),
     [setZone],
   );
@@ -298,6 +312,10 @@ export function useSidebarPeekController(enabled: boolean): SidebarPeekControlle
     () => ({
       onPointerEnter: () => setZone("panel"),
       onPointerLeave: () => setZone("outside"),
+      onDragEnter: () => setZone("panel"),
+      onDragLeave: (event) => {
+        if (!dragStaysInPeek(event.relatedTarget)) setZone("outside");
+      },
     }),
     [setZone],
   );

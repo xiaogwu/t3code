@@ -11286,7 +11286,7 @@
   "a5c1aee697204304": "Created at",
   "c690eb4cecfe1ee0": "Visa trådar från alla miljöer",
   "95777969dc4e701b": "Visa trådar från alla projekt",
-  "4cd343414fdf5bba": "Sort threads",
+  "4cd343414fdf5bba": "Sortera trådar",
   "c9490daa2b447b64": "Kasta utkastet?",
   "002002033d8524aa": ["”", ["title"], "” tas bort."],
   "1abf6226cbbaa6cb": "Kasta",
@@ -13951,6 +13951,23 @@
     " % använt vid det här laget"
   ],
   "7a101aceb8045610": [
-    ["count", "plural", { "one": [["count"], " körs"], "other": [["count"], " körs"] }]
-  ]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " körs"],
+        "other": [["count"], " körs"]
+      }
+    ]
+  ],
+  "738d58543bd97d2f": "Till",
+  "38da54309d1848d5": "Snooza i",
+  "7a09acaf5bede924": "Den här tråden är inte längre tillgänglig. Gå tillbaka till trådlistan och försök igen.",
+  "b321197eda9875fd": "Stäng snoozedialog",
+  "83cf0f0ce54bb010": "Väck den här tråden",
+  "e15cd77df81cc4eb": "Tråden hålls borta från inkorgen fram till den här tiden, om den inte behöver dig tidigare.",
+  "6e25f37758806e80": "Hur länge tråden ska snoozas",
+  "1dd0a568f4475ee9": "Snoozar…",
+  "f923e3ed6cf7fd31": "Snooza tråd",
+  "5b7ba45ff323f908": "Kunde inte exportera tråden"
 }

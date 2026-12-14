@@ -1323,8 +1323,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const mobileComposerExpandFrameRef = useRef<number | null>(null);
   const mobileComposerExpandReleaseFrameRef = useRef<number | null>(null);
   const mobileComposerExpandInFlightRef = useRef(false);
-  const promptHistoryIndexRef = useRef(-1);
-  const promptHistoryTextRef = useRef<string | null>(null);
   const pendingThreadImportsRef = useRef<Map<string, number>>(new Map());
   const isRevertingCheckpointRef = useRef(isRevertingCheckpoint);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the committed checkpoint revert flag to a ref read by async handlers
@@ -1705,10 +1703,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const answeringPendingQuestion = activePendingProgress !== null;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the shared prompt ref in step with the committed draft prompt for imperative handlers
   useEffect(() => {
-    if (promptHistoryTextRef.current !== null && prompt !== promptHistoryTextRef.current) {
-      promptHistoryIndexRef.current = -1;
-      promptHistoryTextRef.current = null;
-    }
     if (isLiteralPendingAnswer) return;
     // A handoff can fill an empty draft after the composer mounted and took focus; its caret
     // belongs after that text, not at the start where the empty draft left it.
@@ -1833,15 +1827,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   ]);
 
   const composerSessionKey = `${draftId ?? ""}:${activeThreadId ?? ""}:${isLiteralPendingAnswer}`;
-  // Prompt-history navigation is per composer session; refs reset after commit.
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- resets the prompt-history cursor refs when the composer session changes
-  useEffect(() => {
-    promptHistoryIndexRef.current = -1;
-    promptHistoryTextRef.current = null;
-  }, [
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- A new composer session restarts prompt-history navigation.
-    composerSessionKey,
-  ]);
   const [shownComposerSessionKey, setShownComposerSessionKey] = useState(composerSessionKey);
   if (shownComposerSessionKey !== composerSessionKey) {
     setShownComposerSessionKey(composerSessionKey);
@@ -2972,8 +2957,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     setComposerDraftPrompt(composerDraftTarget, entry.text);
     setComposerCursor(collapseExpandedComposerCursor(entry.text, entry.text.length));
     setComposerTrigger(null);
-    promptHistoryIndexRef.current = promptHistoryStoreEntries.indexOf(entry);
-    promptHistoryTextRef.current = entry.text;
     setIsPromptHistorySearchOpen(false);
     window.requestAnimationFrame(() => composerEditorRef.current?.focusAtEnd());
   };
@@ -4644,9 +4627,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   <ComposerPromptHistorySearch
                     entries={promptHistoryStoreEntries}
                     onSelect={restorePromptHistoryEntry}
-                    onClose={() => {
+                    onClose={(restoreFocus = true) => {
                       setIsPromptHistorySearchOpen(false);
-                      window.requestAnimationFrame(() => composerEditorRef.current?.focusAtEnd());
+                      if (restoreFocus) {
+                        window.requestAnimationFrame(() => composerEditorRef.current?.focusAtEnd());
+                      }
                     }}
                   />
                 </ComposerCommandMenuLayer>

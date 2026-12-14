@@ -980,7 +980,7 @@ export function compactingComposerBannerItem(input: {
     variant: "info",
     group: "attention",
     icon: input.icon,
-    title: "Compacting context — messages you send now will be sent when it finishes.",
+    title: m(msg("Compacting context: messages you send now will be sent when it finishes.")),
   };
 }
 

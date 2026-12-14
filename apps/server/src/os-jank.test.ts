@@ -216,24 +216,28 @@ effectIt.effect(
     ).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
 
-effectIt.effect("a prepared desktop environment saves its PATH and makes no shell calls", () =>
-  withTempStateDir((stateDir) =>
-    Effect.gen(function* () {
-      const probe = vi.spyOn(NodeChildProcess, "execFileSync");
-      yield* Effect.addFinalizer(() => Effect.sync(() => probe.mockRestore()));
-      const env: NodeJS.ProcessEnv = { SHELL: "/bin/zsh", PATH: "/opt/homebrew/bin:/usr/bin" };
+effectIt.effect(
+  "a prepared desktop environment makes no shell calls and writes no CLI fallback file",
+  () =>
+    withTempStateDir((stateDir) =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const probe = vi.spyOn(NodeChildProcess, "execFileSync");
+        yield* Effect.addFinalizer(() => Effect.sync(() => probe.mockRestore()));
+        const env: NodeJS.ProcessEnv = { SHELL: "/bin/zsh", PATH: "/opt/homebrew/bin:/usr/bin" };
 
-      const pending = yield* fixPath({ shellEnvironmentPrepared: true, stateDir }).pipe(
-        Effect.provideService(HostProcess.Platform, "darwin"),
-        Effect.provideService(HostProcess.Environment, env),
-      );
+        const pending = yield* fixPath({ shellEnvironmentPrepared: true, stateDir }).pipe(
+          Effect.provideService(HostProcess.Platform, "darwin"),
+          Effect.provideService(HostProcess.Environment, env),
+        );
 
-      assert.equal(pending, false);
-      assert.equal(probe.mock.calls.length, 0);
-      assert.equal(env.PATH, "/opt/homebrew/bin:/usr/bin");
-      assert.deepEqual(yield* savedPathFile(stateDir), { PATH: "/opt/homebrew/bin:/usr/bin" });
-    }),
-  ).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+        assert.equal(pending, false);
+        assert.equal(probe.mock.calls.length, 0);
+        assert.equal(env.PATH, "/opt/homebrew/bin:/usr/bin");
+        assert.equal(yield* fs.exists(path.join(stateDir, "login-shell-path.json")), false);
+      }),
+    ).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
 
 effectIt.effect("the background retry adopts, saves, and refreshes once the shell answers", () =>

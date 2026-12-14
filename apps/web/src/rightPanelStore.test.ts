@@ -895,6 +895,7 @@ describe("rightPanelStore", () => {
       isOpen: false,
       activeSurfaceId: null,
       surfaces: [],
+      proactiveDismissed: true,
     });
   });
 

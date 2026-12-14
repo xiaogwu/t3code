@@ -57,7 +57,7 @@ export class OrchestrationEventStore extends Context.Service<
       readonly events: ReadonlyArray<OrchestrationV2DomainEvent>;
     }) => Effect.Effect<ReadonlyArray<OrchestrationV2StoredEvent>, OrchestrationEventStoreError>;
 
-    /** Unknown event types fail unless skipUnknownEventTypes logs and drops them; only client replay may opt in. */
+    /** Unknown event types are excluded in SQL on every read; `skipUnknownEventTypes` is kept for caller compatibility. */
     readonly readAgentEvents: (input?: {
       readonly afterSequence?: number;
       readonly throughSequence?: number;
@@ -102,7 +102,7 @@ export class OrchestrationEventStore extends Context.Service<
     /** Replay from a cursor below this misses pruned events; resync from a snapshot instead. */
     readonly prunedThroughSequence: Effect.Effect<number, OrchestrationEventStoreError>;
 
-    /** Unknown event types fail unless skipUnknownEventTypes logs and drops them; only client replay may opt in. */
+    /** Unknown event types are excluded in SQL on every read; `skipUnknownEventTypes` is kept for caller compatibility. */
     readonly readApplicationEvents: (input: {
       readonly afterSequence: number;
       readonly throughSequence: number;

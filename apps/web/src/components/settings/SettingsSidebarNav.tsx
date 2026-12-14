@@ -227,6 +227,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
   };
 
   const clearSearch = () => {
+    cancelPreview();
     setQuery("");
     setScrollActiveResult(true);
     setActiveResultIndex(0);
@@ -412,6 +413,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                       isActive={index === activeResultIndex}
                       className="h-auto min-h-10"
                       onMouseMove={() => {
+                        cancelPreview();
                         setScrollActiveResult(false);
                         setActiveResultIndex(index);
                       }}

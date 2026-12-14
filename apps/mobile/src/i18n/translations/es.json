@@ -11371,7 +11371,7 @@
   "a5c1aee697204304": "Created at",
   "c690eb4cecfe1ee0": "Mostrar hilos de todos los entornos",
   "95777969dc4e701b": "Mostrar hilos de todos los proyectos",
-  "4cd343414fdf5bba": "Sort threads",
+  "4cd343414fdf5bba": "Ordenar hilos",
   "c9490daa2b447b64": "¿Descartar borrador?",
   "002002033d8524aa": ["Se quitará «", ["title"], "»."],
   "1abf6226cbbaa6cb": "Descartar",
@@ -14112,7 +14112,20 @@
     [
       "count",
       "plural",
-      { "one": [["count"], " en ejecución"], "other": [["count"], " en ejecución"] }
+      {
+        "one": [["count"], " en ejecución"],
+        "other": [["count"], " en ejecución"]
+      }
     ]
-  ]
+  ],
+  "738d58543bd97d2f": "Hasta",
+  "38da54309d1848d5": "Posponer durante",
+  "7a09acaf5bede924": "Este hilo ya no está disponible. Vuelve a la lista de hilos e inténtalo de nuevo.",
+  "b321197eda9875fd": "Cerrar diálogo de posposición",
+  "83cf0f0ce54bb010": "Reactivar este hilo",
+  "e15cd77df81cc4eb": "El hilo permanece fuera de la bandeja de entrada hasta esta hora, salvo que te necesite antes.",
+  "6e25f37758806e80": "Cuánto tiempo posponer",
+  "1dd0a568f4475ee9": "Posponiendo…",
+  "f923e3ed6cf7fd31": "Posponer hilo",
+  "5b7ba45ff323f908": "No se pudo exportar el hilo"
 }

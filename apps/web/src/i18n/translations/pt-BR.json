@@ -8638,8 +8638,6 @@
   "b0ee53f27b5d15c8": ["Nova thread em ", ["branch"]],
   "b57c98da94af259e": "Desafixar thread",
   "2d8ddf92810b7fc5": "Fixar thread",
-  "b1eccd9d5e93f030": "Move up",
-  "91b6c64c1a445a90": "Move down",
   "f3d6329e49155a25": "Reabrir thread",
   "62430a10261a50af": "Concluir thread",
   "b4ed06cfd051c3f4": "Despertar thread",
@@ -21690,7 +21688,7 @@
     ]
   ],
   "5b43574dce682f85": "Ocorreu um erro",
-  "f923e3ed6cf7fd31": "Adiar thread",
+  "f923e3ed6cf7fd31": "Adiar conversa",
   "9440a93941cd8f94": "Configurando",
   "9d97a7f9e1151ede": "Meta",
   "a64bf8a49e0b84ca": "Trabalhando",
@@ -23129,73 +23127,6 @@
   "6d7f7e9d1c304fbf": "O guia de revisão falhou",
   "3c0251c48f1b09b1": "Abrir guia",
   "f105ebba00bd4f07": "Não foi possível iniciar um guia de revisão",
-  "60b223a4ed49fb07": "A chave desta máquina mudou. Atualize e compare o código novamente.",
-  "93cd1976850fed52": ["O relay rejeitou a solicitação da máquina (", ["reason"], ")."],
-  "2bd26446508bc312": "Esta solicitação de máquina não existe mais.",
-  "c68e969fff89a16e": "Esta solicitação de máquina já foi tratada.",
-  "6fc38d4f0413a5d5": "Há máquinas demais aguardando para este endereço.",
-  "ee5ae0984a30bebf": "O carregamento das solicitações de máquinas expirou.",
-  "d9496b9763a7f3b3": "A adição da máquina expirou.",
-  "54466884913fc9fd": "A rejeição da máquina expirou.",
-  "3fee85a44fb6e14e": "Não foi possível carregar as solicitações de máquinas.",
-  "56aab9a5adf8bd92": "Não foi possível carregar as solicitações de máquinas:",
-  "64d07c90396d11ae": "Não foi possível adicionar a máquina.",
-  "d94081fe7365f85b": "Não foi possível adicionar a máquina:",
-  "a91876ba6f77c9da": "Não foi possível rejeitar a máquina.",
-  "9d4f6d521e23b390": "Não foi possível rejeitar a máquina:",
-  "92ec6fee3f2afee1": "Entre no T3 Connect antes de adicionar ou rejeitar uma máquina.",
-  "f86e7e678621647e": "Não foi possível adicionar a máquina",
-  "8b883c038d6b98a6": "Não foi possível rejeitar a máquina",
-  "d87189f4efe88d9a": "Tente novamente em instantes.",
-  "cd54512f1e4f9f95": "Máquinas aguardando entrada",
-  "d0f0ffdbc8828415": [
-    "Informado: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T3 Code ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
-  "e68641b96cc3941d": [
-    "Visto de ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "b8993e80e33c44b6": [
-    "Solicitado ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "b8cdfff5c128f754": "Rejeitar",
-  "826346d0d6895dd7": "Adicionar máquina",
-  "60886391b6fa0380": "A chave desta solicitação não corresponde. Rejeite-a.",
-  "53d86c6c1d6bd54c": "Adicione-a apenas se a máquina mostrar este código.",
-  "ed5a32eddd489a9d": "Aguardando a máquina se conectar",
-  "90dc1a10c5f91071": ["Não foi possível listar os destinos fixados: ", ["cause"]],
-  "a76c815f75905b7c": ["Não foi possível fixar a conexão: ", ["cause"]],
-  "2738331b829934c0": "Não foi possível fixar o ambiente",
-  "97f8c83ea826b655": "Não foi possível desafixar o ambiente",
-  "fd9d8d170c75cbb5": "Falha ao fixar o ambiente.",
-  "4836930a469c8a9c": "Falha ao desafixar o ambiente.",
-  "70cf445fcddd0a13": "Desafixar",
-  "a0264063c718257f": "Fixar",
-  "3f48a92617b7e6ce": "Fixados",
-  "f505b62311ba6476": "Outros ambientes",
-  "36fe056f9e13d36f": ["Desafixar ", ["label"]],
-  "b71568956ab7ff02": ["Fixar ", ["label"]],
   "4b3c32488aeb6888": ["A sessão deste dispositivo em ", ["host"], " expirou"],
   "4f999b756625e3c9": ["O acesso deste dispositivo a ", ["host"], " foi revogado"],
   "2c0262f6931c8c4d": ["O T3 Code em ", ["host"], " não recebeu o login deste dispositivo"],
@@ -23263,180 +23194,6 @@
   "3db2fe8775c0c11c": "A sessão do ambiente foi revogada.",
   "dfed99393c514126": "Esta sessão do ambiente expirou. Atualize a página ou pareie este dispositivo novamente.",
   "e86e515f1ecc08b7": "Esta sessão do ambiente foi revogada. Pareie este dispositivo novamente para restaurar o acesso.",
-  "34bb5bc6948a02bf": [
-    "Não foi possível carregar a atividade ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "da solicitação de alteração",
-        "mr": "do merge request",
-        "other": "do pull request"
-      }
-    ]
-  ],
-  "6e3c8364346c2462": ["Quase sem espaço em disco · ", ["free"], " livres"],
-  "dc7dde9e5aa8c55e": "Os agentes falham quando o disco enche. Libere espaço ou remova worktrees sem uso.",
-  "58a95270c996a4c9": ["Pouco espaço em disco · ", ["free"], " livres"],
-  "db135655b9ec1f23": [["percent"], "% usado · 1 disco · ", ["name"]],
-  "378baf0052fef265": [
-    ["free"],
-    " livres em ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " disco"],
-        "other": [["count"], " discos"]
-      }
-    ]
-  ],
-  "0ac46648469c172c": [["used"], " / ", ["total"], " usados (", ["percent"], "%)"],
-  "dad537d19fd2b20d": [["free"], " livres de ", ["total"]],
-  "5e392fe6184a9cfd": [["percent"], "% usado"],
-  "41301931ddd142c7": [["used"], " de ", ["total"], " usados, ", ["free"], " livres"],
-  "8c4d63afc3ec27fc": "Pouco espaço em disco",
-  "efe351f7ec99eea8": "Não foi possível ler esta resposta.",
-  "15dd6ee655517763": "Não foi possível retomar a leitura.",
-  "f6b33f6c6ccc404d": "Ações da seleção",
-  "a64fc1719e73c34e": "Ler a partir daqui",
-  "96596a9c1cf43dcc": "Não foi possível ler em voz alta",
-  "a5f0bcfda41e0b8c": "Retomar leitura",
-  "945aec5c9eb93728": "Pausar a leitura",
-  "da71f3e542e592d1": "Preparando a leitura",
-  "1651b2b4470b3502": "Lendo em voz alta",
-  "ee5965c6551e270b": "Ir para o trecho atual",
-  "3156457de567e2e3": "Velocidade de leitura em voz alta",
-  "88e63f144acff25e": "Parar leitura",
-  "912fdb97fe4427d7": "Cancelar geração de voz",
-  "09b131a81b2a523b": "Não foi possível iniciar o login com o OpenRouter. Tente novamente.",
-  "02157f2744ed96c4": "O OpenRouter não aceitou este login. Entre novamente.",
-  "293d38ac52586556": "Não foi possível acessar o OpenRouter. Tente novamente.",
-  "e395a22746810e5d": "Este login do OpenRouter expirou. Entre novamente.",
-  "f4abbd30baa9742f": "O OpenRouter não aceitou este código. Entre novamente.",
-  "3b93e2367d454a12": "Código do OpenRouter",
-  "efe494823426a7f9": "Entrar novamente",
-  "fa06965dfd9ea0d0": "Entrar com o OpenRouter",
-  "afbadb4e8f9cf280": "Conclua o login no OpenRouter e depois volte aqui.",
-  "394673f8222519ae": "ou cole uma chave de API",
-  "06b1ecea7b15828d": ["Ler respostas em voz alta com ", ["name"], "?"],
-  "bee4ec4cd3cfddf7": "Atualizar a chave mantém a leitura em voz alta ativada.",
-  "d714166664a03cf0": [
-    "Todos que usam ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " para ditado ou leitura em voz alta em ",
-    {
-      "c": {
-        "i": 3,
-        "v": "v"
-      },
-      "i": 2,
-      "t": "strong"
-    },
-    " perderão o acesso."
-  ],
-  "6a2aa7285096e11d": [
-    "As respostas que você reproduz são enviadas à ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " por meio de ",
-    {
-      "c": {
-        "i": 3,
-        "v": "v"
-      },
-      "i": 2,
-      "t": "strong"
-    },
-    ", que cobra na chave de API dele. A chave é compartilhada com o ditado."
-  ],
-  "82c3fa468dc6423c": [
-    "Conecte-se a ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " para continuar."
-  ],
-  "b0900f4938210634": "Chave de API",
-  "d36051f565e7adbe": "Não foi possível baixar o modelo. Verifique a conexão e o espaço em disco do ambiente.",
-  "0a75e07822f0a9dc": "Não foi possível alterar o modelo. Tente novamente.",
-  "71c234bec79ffadf": "Sincronização de palavras",
-  "3c7e71927fd34fac": "Acompanha exatamente cada palavra falada e começa a ler bem na palavra que você escolher. Sem ela, o destaque é estimado. O modelo é apenas para uso não comercial.",
-  "6824eba4ad58e35a": "Cancelar o download da sincronização de palavras",
-  "6914a3bab90407f8": "Excluir o modelo de sincronização de palavras",
-  "28b12cbfd2d8ff59": ["Baixar ", ["size"]],
-  "5980af7915ca477f": "Nenhum arquivo de modelo de voz foi encontrado nesse caminho.",
-  "7cf85962765685ae": "Baixado uma vez no ambiente selecionado, que lê as respostas sem que o texto saia dele.",
-  "5022f68899d7f68b": "Pesquisar modelos de voz",
-  "a895ce2cca36dcc5": "Modelos de leitura em voz alta",
-  "885e0aee8c35a656": "Não foi possível carregar os modelos de voz. Verifique o ambiente selecionado e a configuração do provedor.",
-  "261386581f512a13": "Provedor de voz",
-  "9ed2e7d282523c0e": [
-    ["environment"],
-    " não tem uma chave de API da ",
-    ["company"],
-    ". Adicione uma com o botão de chave."
-  ],
-  "effc8d20d853fff8": [
-    "Este ambiente não tem uma chave de API da ",
-    ["company"],
-    ". Adicione uma com o botão de chave."
-  ],
-  "281d3070965b1ad3": "Leia respostas concluídas com o botão de reproduzir ao lado de Copiar. Provedores hospedados recebem o texto pelo ambiente selecionado; um modelo local é executado nele.",
-  "6245b7bc0bbe2c25": "Provedor de leitura em voz alta",
-  "16686b85fec51704": "Vozes do sistema",
-  "dae732e30148d98c": "Desativado",
-  "d5d3f2346f187a20": "Gerenciar chave de leitura em voz alta",
-  "b4ce3aedbbaf7da7": "Modelo",
-  "22ad648f364e866c": ["O modelo da ", ["company"], " que lê as respostas em voz alta."],
-  "46358e5ef2c56554": "Modelo de leitura em voz alta",
-  "19e2a9ff13a49122": "Voz",
-  "eebf4c72cea52c81": "Um valor vazio usa a voz padrão do provedor.",
-  "3a00471c7a24c9ca": "Padrão",
-  "191adbb054026bc0": "Voz de leitura em voz alta",
-  "97f5396b2104de65": "Pesquisar vozes",
-  "95392c8b9041ca83": "Voz padrão",
-  "b971c34c2a6001c1": "Velocidade",
-  "b406fdff78ca6204": "Velocidade de reprodução.",
-  "06159fe223ae0433": "Pular blocos de código",
-  "8e581086faee8a75": "Lê o texto e os identificadores em linha sem narrar os blocos de código.",
-  "a7ed9f047a895afc": "Pular blocos de código ao ler",
-  "c4bc14284dfb850e": "Prévia",
-  "327315889483ee44": "Reproduz uma amostra curta com o provedor de voz selecionado.",
-  "184c28e16922152d": "Este é o T3 Code. A resposta do seu agente está pronta para ser lida em voz alta.",
-  "95be9183d2878d55": "Parar prévia",
-  "92d17671e6a4dff8": "Reproduzir prévia",
-  "3b7e02db063aee0c": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "c": [
-        "via ",
-        {
-          "i": 3,
-          "v": "v"
-        }
-      ],
-      "i": 2,
-      "t": "span"
-    }
-  ],
-  "26aafec418058787": "Neste dispositivo",
-  "6793112a0a873441": "Gerenciar chave",
-  "172bd168010e1783": "Nenhum modelo de voz corresponde.",
-  "15cf1e5f6faf65ee": "Nenhuma voz corresponde.",
-  "466fedece1f482ae": "Modelo",
-  "b04d07a7e53f477b": "O modelo do OpenRouter que transcreve seu ditado.",
-  "e7099a2abf7a2773": "tts texto para fala ler em voz alta voz reprodução Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["Monitorando os pull requests ", ["references"]],
   "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente.",
   "a00650204a67f954": "Só é possível parear diretamente um endereço encontrado pelo T3 Connect.",
@@ -23505,5 +23262,122 @@
   "ca834f7ebabb9f37": [["label"], ": ", ["used"], "% usado em ", ["accounts"], " contas"],
   "39b83a62239554fc": "Redefinir a direção das barras de limite de uso para o padrão",
   "1d28859f957f9a4b": "Usado",
-  "4817dcff4ca87b3a": [["elapsed"], "% usado até agora"]
+  "4817dcff4ca87b3a": [["elapsed"], "% usado até agora"],
+  "cebd2675cc29081b": "Responder a esta tabela",
+  "9a726dafca1759f6": "Responder",
+  "786041336969ed98": "Responder a este bloco de código",
+  "05bc00cf8aec2eb6": "Compactando contexto: as mensagens enviadas agora serão enviadas ao concluir.",
+  "c727a08f2be376b8": "Conversa desarquivada",
+  "858ec61a9b6d0eeb": "Ela voltou para a barra lateral, mas não carregou a tempo de abrir.",
+  "de3170de00ec700b": "Mostrar conversa na barra lateral",
+  "ea9324e0bcd6c551": "Rolar para o topo da conversa",
+  "bb683313d6d800f6": "Rolar para o final da conversa",
+  "49175bcc22423aa5": "Exportar conversa como Markdown",
+  "1bafbec76114b5da": "Exportar conversa como HTML",
+  "d3bb2a9097f3d635": "Exportar conversa como PDF",
+  "55874b710d3646e4": "Compartilhar conversa…",
+  "938f89afeec5c613": "Desativar ocultação automática da barra lateral",
+  "823eb64198e95c74": "Ativar ocultação automática da barra lateral",
+  "c36993484713abd4": "Filtros de status de conversas",
+  "512c0fd8ae5f4b68": "Arquivadas",
+  "f11bfdc5dad9d6ca": ["Caminhos (", ["count"], ")"],
+  "a065944701024fe2": ["Branches (", ["count"], ")"],
+  "4e2339e4723fce78": ["IDs de conversa (", ["count"], ")"],
+  "738d58543bd97d2f": "Até",
+  "46fcf33e706a17a5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " caminho copiado"],
+        "other": [["count"], " caminhos copiados"]
+      }
+    ]
+  ],
+  "5f1bca402e678013": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " branch copiada"],
+        "other": [["count"], " branches copiadas"]
+      }
+    ]
+  ],
+  "17cb0873aff9a271": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ID de conversa copiado"],
+        "other": [["count"], " IDs de conversa copiados"]
+      }
+    ]
+  ],
+  "18c649155b26b670": "Falha ao copiar caminhos",
+  "928ca9a9a5ea7648": "Falha ao copiar branches",
+  "c12a676aa8f61c97": "Falha ao copiar IDs de conversa",
+  "72d1c7bd9f9a10ec": "Mês anterior",
+  "8b20245acb50edfd": "Próximo mês",
+  "6fde14d72aded413": "Ano",
+  "a8a31561d15077a0": "Minuto",
+  "381805cd2c671623": "Período",
+  "3079611f0353811f": "minutos",
+  "54cfc941ce5eb384": "horas",
+  "aba3f673b73d9a9a": "dias",
+  "c8cbb2cf85775cb8": "Escolha quando esta conversa deve voltar para a caixa de entrada.",
+  "f5feb794041f8b1a": "Escolha quando estas conversas devem voltar para a caixa de entrada.",
+  "77c421d90fa5745b": "Modo de adiamento",
+  "08f84137ff220fcd": "Data e hora",
+  "8e052dbae6bb304d": "Por quanto tempo",
+  "720d140facdddcfa": "Diminuir duração",
+  "69477dd7cbc6c8ee": "Aumentar duração",
+  "409315b93a11c682": "Unidade de duração",
+  "c6b3c1914beb302e": ["Notificações adiadas até ", ["time"]],
+  "39b4070d872d2028": "Adiar",
+  "5b7ba45ff323f908": "Não foi possível exportar a conversa",
+  "20b161536dd5c2c4": "Conversa pronta para compartilhar",
+  "6a46665bf291e113": "Compartilhar",
+  "1a496e9d16419e02": "Não foi possível compartilhar a conversa",
+  "5f1d839ea2a4d3f7": "PDF salvo",
+  "efe7eb902362d6cc": "Não foi possível salvar o PDF",
+  "d378987077bac1c3": "Pesquisar histórico de prompts",
+  "85971a8c8e556c05": "Fechar pesquisa do histórico de prompts",
+  "cf7aec1e38f499d2": "Nenhum prompt foi registrado ainda.",
+  "e78fc0aed193b700": "Nenhum prompt corresponde à sua pesquisa.",
+  "3f9d11c226deb3e7": "Exportar",
+  "a5cf687c30d066b7": "Responder a este bloco",
+  "d7ff6bd146b70c47": "Mostrar o cartão de detalhes da conversa ao abrir uma conversa. O botão no cabeçalho alterna por conversa.",
+  "0c888a0734110f12": "Ocultar a barra lateral principal até apontar para a borda da janela.",
+  "f102189836bbfb81": "Redefinir ocultação automática da barra lateral",
+  "0db7536a8579e081": "Ocultar barra lateral automaticamente",
+  "8d267fe5f889afce": "Ao trocar de conversa, rolar a barra lateral até a conversa aberta e, opcionalmente, expandir a pasta ou seção que a contém. “Mostrar conversa na barra lateral” sempre faz ambos.",
+  "08e4828d47fabb4b": "Redefinir “Mostrar conversa aberta na barra lateral”",
+  "c7e99410cb2ad2bf": "Mostrar conversa aberta na barra lateral",
+  "4929612f75300777": "Expandir e rolar",
+  "0114258919532af0": "Somente rolar (padrão)",
+  "4cd343414fdf5bba": "Ordenar conversas",
+  "ac4031a52bcaf29f": "Terminal externo",
+  "927a32f3f4cf8fc7": "Política de títulos de conversas",
+  "c9b790c01ade5438": "Escolha como as conversas são ordenadas na barra lateral.",
+  "51936fa34faea7a2": "Escolha o terminal nativo aberto por “Abrir worktree no terminal externo”. Automático usa uma opção adequada ao sistema.",
+  "6e2488191232906a": "Tentados em ordem quando o modelo de geração de texto falha, por exemplo quando o limite da assinatura é atingido.",
+  "73c2939d594564fe": ["Remover modelo de reserva ", ["number"]],
+  "605cb0cd20a396f5": "Adicionar reserva",
+  "8298d01fee619513": "A política não é um JSON válido.",
+  "dea05e18ec22f18e": "Regras para títulos automáticos de conversas: prefixos fixos como PR#123:, modelos exatos com {today:MM/DD/YYYY} e {now:HH:mm} e quantos turnos passam entre atualizações. Títulos renomeados por você ou por um agente permanecem como estão.",
+  "8da2cb2319c96a81": "Descartar",
+  "3b27a6a490c52fa4": "Aplicar",
+  "98c1ddfb70de2cc7": "JSON da política de títulos de conversas",
+  "66f574b002bbc8d3": "Misto. Aplique uma política para usá-la em todos os destinos selecionados.",
+  "61462d5a6d4c6043": ["Falha na pré-visualização: ", ["error"]],
+  "bf2f9f53ca11b676": "Testando exemplos…",
+  "64aed7fe2782226c": "Testar com exemplos",
+  "ddfbd2c58b72fa97": ["esperado ", ["expected"]],
+  "f5a798f0e685ffac": "mostrar ocultar cartão painel cabeçalho botão nova conversa fechado expandido",
+  "16cca76608f3f4de": "revelar espiar passar cursor borda flutuante fixar desafixar dia",
+  "b1efa174cf486026": "rolar expandir pasta seção trocar conversa seguir",
+  "cc8e58b4c0e28b04": "barra lateral ordem ordenar última mensagem usuário criado em",
+  "9963ab64f7db173a": "reserva fallback tentar novamente títulos gerados limite assinatura esgotado provedor",
+  "e1afd677fe4eef25": "títulos automáticos regras prefixo PR número issue radar data atualizar renomear"
 }

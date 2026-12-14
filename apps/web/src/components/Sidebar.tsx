@@ -711,6 +711,7 @@ function useSidebarThreads(input: {
     workingShelfExpanded,
     toggleWorkingShelf: () => setWorkingShelfExpanded((value) => !value),
     projectFolders,
+    activeSortedByUpdatedAt: partition.activeSortedByUpdatedAt,
     revealThreadContainers,
     toggleProjectFolder: (group: SidebarProjectSnapshot) => {
       const keys = sidebarFolderExpansionKeys(group);
@@ -824,11 +825,13 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
     connectedEnvironmentIds: input.connectedEnvironmentIds,
   });
   // Upstream's shared partition orders active rows by key; the fork's sort setting re-orders them.
-  const activeThreads =
-    sortActiveBySend || workingShelfEnabled || sidebarV2ThreadSortOrder === "created_at"
-      ? partition.activeThreads
-      : sortThreadsForSidebar(partition.activeThreads, sidebarV2ThreadSortOrder);
+  const activeSortedByUpdatedAt =
+    !sortActiveBySend && !workingShelfEnabled && sidebarV2ThreadSortOrder === "updated_at";
+  const activeThreads = activeSortedByUpdatedAt
+    ? sortThreadsForSidebar(partition.activeThreads, sidebarV2ThreadSortOrder)
+    : partition.activeThreads;
   return {
+    activeSortedByUpdatedAt,
     pinnedThreads:
       optimisticDrop?.section !== "pinned" || optimisticDrop.order === null
         ? partition.pinnedThreads
@@ -1119,22 +1122,33 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     },
   });
   const { copyToClipboard: copyBulkValuesToClipboard } = useCopyToClipboard<{
-    noun: string;
-    pluralNoun: string;
+    kind: "paths" | "branches" | "threadIds";
     count: number;
   }>({
-    onCopy: ({ noun, pluralNoun, count }) => {
+    onCopy: ({ kind, count }) => {
+      const title =
+        kind === "paths"
+          ? gt`Copied ${plural({ count }, { one: part`${{ count }} path`, other: part`${{ count }} paths` })}`
+          : kind === "branches"
+            ? gt`Copied ${plural({ count }, { one: part`${{ count }} branch`, other: part`${{ count }} branches` })}`
+            : gt`Copied ${plural({ count }, { one: part`${{ count }} thread ID`, other: part`${{ count }} thread IDs` })}`;
       toastManager.add({
         type: "success",
-        title: `Copied ${count} ${count === 1 ? noun : pluralNoun}`,
+        title,
       });
     },
-    onError: (error, { pluralNoun }) => {
+    onError: (error, { kind }) => {
+      const title =
+        kind === "paths"
+          ? gt`Failed to copy paths`
+          : kind === "branches"
+            ? gt`Failed to copy branches`
+            : gt`Failed to copy thread IDs`;
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: `Failed to copy ${pluralNoun}`,
-          description: error instanceof Error ? error.message : "An error occurred.",
+          title,
+          description: error instanceof Error ? error.message : gt`An error occurred.`,
         }),
       );
     },
@@ -1413,21 +1427,23 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       if (!api) return;
       void (async () => {
         const clicked = await settlePromise(() =>
-          api.contextMenu.show(
-            [
-              { id: "new-thread", label: gt`New thread` },
-              { id: "copy-path", label: gt`Copy path` },
-              ...(canPinProject(group)
-                ? [
-                    group.pinned
-                      ? { id: "unpin", label: gt`Unpin project`, icon: "pin-off" }
-                      : { id: "pin", label: gt`Pin project`, icon: "pin" },
-                  ]
-                : []),
-              { id: "project-settings", label: gt`Project settings`, icon: "settings" },
-            ],
-            position,
-            source,
+          withSidebarPeekHold(() =>
+            api.contextMenu.show(
+              [
+                { id: "new-thread", label: gt`New thread` },
+                { id: "copy-path", label: gt`Copy path` },
+                ...(canPinProject(group)
+                  ? [
+                      group.pinned
+                        ? { id: "unpin", label: gt`Unpin project`, icon: "pin-off" }
+                        : { id: "pin", label: gt`Pin project`, icon: "pin" },
+                    ]
+                  : []),
+                { id: "project-settings", label: gt`Project settings`, icon: "settings" },
+              ],
+              position,
+              source,
+            ),
           ),
         );
         if (clicked._tag === "Failure") return;
@@ -1471,6 +1487,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     workingShelfExpanded,
     toggleWorkingShelf,
     projectFolders,
+    activeSortedByUpdatedAt: activeListSortedByUpdatedAt,
     revealThreadContainers,
     toggleProjectFolder,
     toggleProjectFolderShowAll,
@@ -1724,6 +1741,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     if (isMobile) {
       setOpenMobile(false);
     }
+    retractPeek();
     void router.navigate({ to: "/draft/$draftId", params: { draftId } });
   };
 
@@ -2040,7 +2058,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     };
   };
 
-  // An in-flight reorder must not have the peeked panel retract mid-drag.
+  // An in-flight reorder or open project scope combobox must not have the peeked panel retract.
   useSidebarPeekHold(dragState !== null);
   const attachTreeRef = (node: HTMLUListElement) => {
     const detachMotion = attachListMotionRef(node);
@@ -2510,6 +2528,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const outline = groupOutlines.get(activeKey);
     if (outline) {
       const pinned = target.section === "pinned";
+      if (!pinned && activeListSortedByUpdatedAt && outline.section === "active") return null;
       const order = pinned ? target.pinnedOrder : target.activeOrder;
       const current = pinned ? pinnedKeys : activeKeys;
       if (order.every((key, index) => key === current[index])) return null;
@@ -2576,6 +2595,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       !readEnvironmentThreadGroupsEnabled(thread.environmentId)
         ? undefined
         : { from, to };
+    if (
+      activeListSortedByUpdatedAt &&
+      plan.kind === "move-active" &&
+      source === "active" &&
+      !plan.unpin &&
+      !plan.unsettle &&
+      !plan.unsnooze &&
+      group === undefined
+    ) {
+      return null;
+    }
     if (plan.kind === "none") {
       // No plan also means the order could not be written. Only a drop that keeps the order and
       // leaves the group's first place alone can change the group with no key write.
@@ -2929,7 +2959,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             null,
         })),
       );
-      const copyMenuItem = buildBulkCopyContextMenuItem(copyValues);
+      const copyMenuItem = buildBulkCopyContextMenuItem(copyValues, m);
       // Same rule as the single-thread menu: only a settled, completed run can be marked unread.
       const markUnreadThreads = selectedThreads.filter(
         (thread) =>
@@ -3074,13 +3104,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         openSnoozeForDialog({
           threadCount: selectedThreads.length,
           onSnooze: (snoozedUntil) => {
-            const preset = customSnoozePreset(snoozedUntil);
-            for (const thread of selectedThreads) {
-              attemptSnooze(scopeThreadRef(thread.environmentId, thread.id), preset, {
-                coSnoozingKeys: new Set(threadKeys),
-              });
-            }
-            clearSelection();
+            void snoozeThreads(selectedThreads, customSnoozePreset(snoozedUntil));
           },
         });
         return;
@@ -3137,24 +3161,21 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       // want to run another bulk action on the same rows next.
       if (clicked.value === "copy-paths") {
         copyBulkValuesToClipboard(copyValues.paths.join("\n"), {
-          noun: "path",
-          pluralNoun: "paths",
+          kind: "paths",
           count: copyValues.paths.length,
         });
         return;
       }
       if (clicked.value === "copy-branches") {
         copyBulkValuesToClipboard(copyValues.branches.join("\n"), {
-          noun: "branch",
-          pluralNoun: "branches",
+          kind: "branches",
           count: copyValues.branches.length,
         });
         return;
       }
       if (clicked.value === "copy-thread-ids") {
         copyBulkValuesToClipboard(copyValues.threadIds.join("\n"), {
-          noun: "thread ID",
-          pluralNoun: "thread IDs",
+          kind: "threadIds",
           count: copyValues.threadIds.length,
         });
         return;
@@ -3232,14 +3253,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           session.worktreePath ??
           projectByKey.get(`${session.environmentId}:${session.projectId}`)?.workspaceRoot;
         const clicked = await settlePromise(() =>
-          api.contextMenu.show(
-            buildDraftActionMenuItems({
-              hasPath: Boolean(workspacePath),
-              hasBranch: Boolean(session.branch),
-              hasProject: projectGroup != null,
-            }),
-            position,
-            source,
+          withSidebarPeekHold(() =>
+            api.contextMenu.show(
+              buildDraftActionMenuItems({
+                hasPath: Boolean(workspacePath),
+                hasBranch: Boolean(session.branch),
+                hasProject: projectGroup != null,
+              }),
+              position,
+              source,
+            ),
           ),
         );
         if (clicked._tag === "Failure") return;
@@ -3662,7 +3685,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         platform: navigator.platform,
         matchCommand: (candidate) =>
           capture
-            ? threadTraversalDirectionFromCommand(candidate) !== null
+            ? candidate === "thread.readState.toggle" ||
+              threadTraversalDirectionFromCommand(candidate) !== null
             : threadJumpIndexFromCommand(candidate) !== null,
         readContext: () => threadShortcutContext(routeThreadRef),
       });

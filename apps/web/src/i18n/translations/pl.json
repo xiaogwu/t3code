@@ -9513,8 +9513,6 @@
   "b0ee53f27b5d15c8": ["Nowy wątek na ", ["branch"]],
   "b57c98da94af259e": "Odepnij wątek",
   "2d8ddf92810b7fc5": "Przypnij wątek",
-  "b1eccd9d5e93f030": "Move up",
-  "91b6c64c1a445a90": "Move down",
   "f3d6329e49155a25": "Cofnij dokończenie wątku",
   "62430a10261a50af": "Dokończ wątek",
   "b4ed06cfd051c3f4": "Wybudź wątek",
@@ -24756,73 +24754,6 @@
   "6d7f7e9d1c304fbf": "Przewodnik przeglądu nie powiódł się",
   "3c0251c48f1b09b1": "Otwórz przewodnik",
   "f105ebba00bd4f07": "Nie udało się rozpocząć przewodnika przeglądu",
-  "60b223a4ed49fb07": "Klucz tego komputera się zmienił. Odśwież i ponownie porównaj kod.",
-  "93cd1976850fed52": ["Relay odrzucił żądanie komputera (", ["reason"], ")."],
-  "2bd26446508bc312": "To żądanie komputera już nie istnieje.",
-  "c68e969fff89a16e": "To żądanie komputera zostało już obsłużone.",
-  "6fc38d4f0413a5d5": "Na ten adres czeka zbyt wiele komputerów.",
-  "ee5ae0984a30bebf": "Przekroczono czas wczytywania żądań komputerów.",
-  "d9496b9763a7f3b3": "Przekroczono czas dodawania komputera.",
-  "54466884913fc9fd": "Przekroczono czas odrzucania komputera.",
-  "3fee85a44fb6e14e": "Nie udało się wczytać żądań komputerów.",
-  "56aab9a5adf8bd92": "Nie udało się wczytać żądań komputerów:",
-  "64d07c90396d11ae": "Nie udało się dodać komputera.",
-  "d94081fe7365f85b": "Nie udało się dodać komputera:",
-  "a91876ba6f77c9da": "Nie udało się odrzucić komputera.",
-  "9d4f6d521e23b390": "Nie udało się odrzucić komputera:",
-  "92ec6fee3f2afee1": "Zaloguj się do T3 Connect, zanim dodasz lub odrzucisz komputer.",
-  "f86e7e678621647e": "Nie udało się dodać komputera",
-  "8b883c038d6b98a6": "Nie udało się odrzucić komputera",
-  "d87189f4efe88d9a": "Spróbuj ponownie za chwilę.",
-  "cd54512f1e4f9f95": "Komputery czekające na dołączenie",
-  "d0f0ffdbc8828415": [
-    "Zgłoszone: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T3 Code ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
-  "e68641b96cc3941d": [
-    "Widziane z ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "b8993e80e33c44b6": [
-    "Żądanie ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "b8cdfff5c128f754": "Odrzuć",
-  "826346d0d6895dd7": "Dodaj komputer",
-  "60886391b6fa0380": "Klucz tego żądania się nie zgadza. Odrzuć je.",
-  "53d86c6c1d6bd54c": "Dodaj go tylko wtedy, gdy komputer pokazuje ten kod.",
-  "ed5a32eddd489a9d": "Oczekiwanie na połączenie komputera",
-  "90dc1a10c5f91071": ["Nie udało się wylistować przypiętych celów: ", ["cause"]],
-  "a76c815f75905b7c": ["Nie udało się zmienić stanu przypięcia połączenia: ", ["cause"]],
-  "2738331b829934c0": "Nie udało się przypiąć środowiska",
-  "97f8c83ea826b655": "Nie udało się odpiąć środowiska",
-  "fd9d8d170c75cbb5": "Przypinanie środowiska nie powiodło się.",
-  "4836930a469c8a9c": "Odpinanie środowiska nie powiodło się.",
-  "70cf445fcddd0a13": "Odepnij",
-  "a0264063c718257f": "Przypnij",
-  "3f48a92617b7e6ce": "Przypięte",
-  "f505b62311ba6476": "Pozostałe środowiska",
-  "36fe056f9e13d36f": ["Odepnij ", ["label"]],
-  "b71568956ab7ff02": ["Przypnij ", ["label"]],
   "4b3c32488aeb6888": ["Sesja tego urządzenia na ", ["host"], " wygasła"],
   "4f999b756625e3c9": ["Dostęp tego urządzenia do ", ["host"], " został odwołany"],
   "2c0262f6931c8c4d": ["T3 Code na ", ["host"], " nie otrzymał logowania tego urządzenia"],
@@ -24890,182 +24821,6 @@
   "3db2fe8775c0c11c": "Sesja środowiska została odwołana.",
   "dfed99393c514126": "Ta sesja środowiska wygasła. Odśwież stronę lub sparuj to urządzenie ponownie.",
   "e86e515f1ecc08b7": "Ta sesja środowiska została odwołana. Sparuj to urządzenie ponownie, aby przywrócić dostęp.",
-  "34bb5bc6948a02bf": [
-    "Nie udało się wczytać aktywności ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenia zmian",
-        "mr": "merge requesta",
-        "other": "pull requesta"
-      }
-    ]
-  ],
-  "6e3c8364346c2462": ["Prawie brak miejsca na dysku · ", ["free"], " wolne"],
-  "dc7dde9e5aa8c55e": "Gdy dysk się zapełni, agenci przestaną działać. Zwolnij miejsce lub usuń nieużywane worktree.",
-  "58a95270c996a4c9": ["Mało miejsca na dysku · ", ["free"], " wolne"],
-  "db135655b9ec1f23": ["Zajęto ", ["percent"], "% · 1 dysk · ", ["name"]],
-  "378baf0052fef265": [
-    ["free"],
-    " wolne na ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " dysku"],
-        "few": [["count"], " dyskach"],
-        "many": [["count"], " dyskach"],
-        "other": [["count"], " dysku"]
-      }
-    ]
-  ],
-  "0ac46648469c172c": ["Zajęto ", ["used"], " / ", ["total"], " (", ["percent"], "%)"],
-  "dad537d19fd2b20d": [["free"], " wolne z ", ["total"]],
-  "5e392fe6184a9cfd": ["Zajęto ", ["percent"], "%"],
-  "41301931ddd142c7": ["Zajęto ", ["used"], " z ", ["total"], ", ", ["free"], " wolne"],
-  "8c4d63afc3ec27fc": "Mało miejsca na dysku",
-  "efe351f7ec99eea8": "Nie udało się odczytać tej odpowiedzi.",
-  "15dd6ee655517763": "Nie udało się wznowić mowy.",
-  "f6b33f6c6ccc404d": "Działania na zaznaczeniu",
-  "a64fc1719e73c34e": "Czytaj od tego miejsca",
-  "96596a9c1cf43dcc": "Nie udało się przeczytać na głos",
-  "a5f0bcfda41e0b8c": "Wznów czytanie",
-  "945aec5c9eb93728": "Wstrzymaj czytanie",
-  "da71f3e542e592d1": "Przygotowywanie do czytania",
-  "1651b2b4470b3502": "Czytanie na głos",
-  "ee5965c6551e270b": "Przejdź do bieżącego miejsca",
-  "3156457de567e2e3": "Szybkość czytania na głos",
-  "88e63f144acff25e": "Zatrzymaj czytanie",
-  "912fdb97fe4427d7": "Anuluj generowanie mowy",
-  "09b131a81b2a523b": "Nie udało się rozpocząć logowania przez OpenRouter. Spróbuj ponownie.",
-  "02157f2744ed96c4": "OpenRouter nie zaakceptował tego logowania. Zaloguj się ponownie.",
-  "293d38ac52586556": "Nie udało się połączyć z OpenRouter. Spróbuj ponownie.",
-  "e395a22746810e5d": "To logowanie przez OpenRouter wygasło. Zaloguj się ponownie.",
-  "f4abbd30baa9742f": "OpenRouter nie zaakceptował tego kodu. Zaloguj się ponownie.",
-  "3b93e2367d454a12": "Kod z OpenRouter",
-  "efe494823426a7f9": "Zaloguj się ponownie",
-  "fa06965dfd9ea0d0": "Zaloguj się przez OpenRouter",
-  "afbadb4e8f9cf280": "Dokończ logowanie w OpenRouter, a potem wróć tutaj.",
-  "394673f8222519ae": "lub wklej klucz API",
-  "06b1ecea7b15828d": ["Czytać odpowiedzi na głos za pomocą ", ["name"], "?"],
-  "bee4ec4cd3cfddf7": "Po zaktualizowaniu klucza czytanie na głos pozostanie włączone.",
-  "d714166664a03cf0": [
-    "Wszyscy, którzy używają ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " do dyktowania lub czytania na głos w ",
-    {
-      "c": {
-        "i": 3,
-        "v": "v"
-      },
-      "i": 2,
-      "t": "strong"
-    },
-    ", stracą dostęp."
-  ],
-  "6a2aa7285096e11d": [
-    "Odtwarzane odpowiedzi są wysyłane do ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " przez ",
-    {
-      "c": {
-        "i": 3,
-        "v": "v"
-      },
-      "i": 2,
-      "t": "strong"
-    },
-    ", które płaci za nie swoim kluczem API. Klucz jest współdzielony z dyktowaniem."
-  ],
-  "82c3fa468dc6423c": [
-    "Połącz się z ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ", aby kontynuować."
-  ],
-  "b0900f4938210634": "Klucz API",
-  "d36051f565e7adbe": "Nie udało się pobrać modelu. Sprawdź połączenie środowiska i wolne miejsce na dysku.",
-  "0a75e07822f0a9dc": "Nie udało się zmienić modelu. Spróbuj ponownie.",
-  "71c234bec79ffadf": "Synchronizacja słów",
-  "3c7e71927fd34fac": "Dokładnie śledzi każde wypowiadane słowo i zaczyna czytać od wybranego słowa. Bez niego podświetlenie jest szacowane. Model jest przeznaczony wyłącznie do użytku niekomercyjnego.",
-  "6824eba4ad58e35a": "Anuluj pobieranie modelu synchronizacji słów",
-  "6914a3bab90407f8": "Usuń model synchronizacji słów",
-  "28b12cbfd2d8ff59": ["Pobierz ", ["size"]],
-  "5980af7915ca477f": "Pod tą ścieżką nie znaleziono pliku modelu mowy.",
-  "7cf85962765685ae": "Pobierany raz do wybranego środowiska, które czyta odpowiedzi bez wysyłania tekstu poza nie.",
-  "5022f68899d7f68b": "Szukaj modeli mowy",
-  "a895ce2cca36dcc5": "Modele do czytania na głos",
-  "885e0aee8c35a656": "Nie udało się wczytać modeli mowy. Sprawdź wybrane środowisko i konfigurację dostawcy.",
-  "261386581f512a13": "Dostawca mowy",
-  "9ed2e7d282523c0e": [
-    ["environment"],
-    " nie ma klucza API ",
-    ["company"],
-    ". Dodaj go przyciskiem klucza."
-  ],
-  "effc8d20d853fff8": [
-    "To środowisko nie ma klucza API ",
-    ["company"],
-    ". Dodaj go przyciskiem klucza."
-  ],
-  "281d3070965b1ad3": "Czytaj ukończone odpowiedzi przyciskiem odtwarzania obok Kopiuj. Dostawcy hostowani otrzymują tekst odpowiedzi przez wybrane środowisko; model lokalny działa w nim.",
-  "6245b7bc0bbe2c25": "Dostawca czytania na głos",
-  "16686b85fec51704": "Głosy systemowe",
-  "dae732e30148d98c": "Wył.",
-  "d5d3f2346f187a20": "Zarządzaj kluczem do czytania na głos",
-  "b4ce3aedbbaf7da7": "Model",
-  "22ad648f364e866c": ["Model ", ["company"], ", który czyta odpowiedzi na głos."],
-  "46358e5ef2c56554": "Model do czytania na głos",
-  "19e2a9ff13a49122": "Głos",
-  "eebf4c72cea52c81": "Pusta wartość oznacza domyślny głos dostawcy.",
-  "3a00471c7a24c9ca": "Domyślny",
-  "191adbb054026bc0": "Głos do czytania na głos",
-  "97f5396b2104de65": "Szukaj głosów",
-  "95392c8b9041ca83": "Domyślny głos",
-  "b971c34c2a6001c1": "Szybkość",
-  "b406fdff78ca6204": "Szybkość odtwarzania.",
-  "06159fe223ae0433": "Pomijaj bloki kodu",
-  "8e581086faee8a75": "Czytaj tekst i identyfikatory w treści bez odczytywania bloków kodu.",
-  "a7ed9f047a895afc": "Pomijaj bloki kodu podczas czytania",
-  "c4bc14284dfb850e": "Podgląd",
-  "327315889483ee44": "Odtwórz krótką próbkę z użyciem wybranego dostawcy mowy.",
-  "184c28e16922152d": "To jest T3 Code. Odpowiedź Twojego agenta jest gotowa do przeczytania na głos.",
-  "95be9183d2878d55": "Zatrzymaj podgląd",
-  "92d17671e6a4dff8": "Odtwórz podgląd",
-  "3b7e02db063aee0c": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "c": [
-        "przez ",
-        {
-          "i": 3,
-          "v": "v"
-        }
-      ],
-      "i": 2,
-      "t": "span"
-    }
-  ],
-  "26aafec418058787": "Na tym urządzeniu",
-  "6793112a0a873441": "Zarządzaj kluczem",
-  "172bd168010e1783": "Żaden model mowy nie pasuje.",
-  "15cf1e5f6faf65ee": "Żaden głos nie pasuje.",
-  "466fedece1f482ae": "Model",
-  "b04d07a7e53f477b": "Model OpenRouter, który transkrybuje Twoje dyktowanie.",
-  "e7099a2abf7a2773": "tts text to speech synteza mowy czytanie na głos czytaj mów głos odtwarzanie Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["Obserwowanie pull requestów ", ["references"]],
   "8aa9ad39cfb09049": "Relay ogranicza aktualizacje aktywności agenta z tego środowiska.",
   "a00650204a67f954": "Bezpośrednio można sparować tylko adres znaleziony przez T3 Connect.",
@@ -25134,5 +24889,122 @@
   "ca834f7ebabb9f37": [["label"], ": wykorzystano ", ["used"], "% na ", ["accounts"], " kontach"],
   "39b83a62239554fc": "Zresetuj kierunek pasków limitów użycia do domyślnego",
   "1d28859f957f9a4b": "Wykorzystano",
-  "4817dcff4ca87b3a": ["Do tej pory wykorzystano ", ["elapsed"], "%"]
+  "4817dcff4ca87b3a": ["Do tej pory wykorzystano ", ["elapsed"], "%"],
+  "cebd2675cc29081b": "Odpowiedz na tę tabelę",
+  "9a726dafca1759f6": "Odpowiedz",
+  "786041336969ed98": "Odpowiedz na ten blok kodu",
+  "05bc00cf8aec2eb6": "Kompaktowanie kontekstu: wiadomości wysłane teraz zostaną dostarczone po zakończeniu.",
+  "c727a08f2be376b8": "Przywrócono wątek z archiwum",
+  "858ec61a9b6d0eeb": "Wrócił na pasek boczny, ale nie zdążył się załadować do otwarcia.",
+  "de3170de00ec700b": "Pokaż wątek na pasku bocznym",
+  "ea9324e0bcd6c551": "Przewiń na początek wątku",
+  "bb683313d6d800f6": "Przewiń na koniec wątku",
+  "49175bcc22423aa5": "Eksportuj wątek jako Markdown",
+  "1bafbec76114b5da": "Eksportuj wątek jako HTML",
+  "d3bb2a9097f3d635": "Eksportuj wątek jako PDF",
+  "55874b710d3646e4": "Udostępnij wątek…",
+  "938f89afeec5c613": "Wyłącz automatyczne ukrywanie paska bocznego",
+  "823eb64198e95c74": "Włącz automatyczne ukrywanie paska bocznego",
+  "c36993484713abd4": "Filtry stanu wątków",
+  "512c0fd8ae5f4b68": "Zarchiwizowane",
+  "f11bfdc5dad9d6ca": ["Ścieżki (", ["count"], ")"],
+  "a065944701024fe2": ["Gałęzie (", ["count"], ")"],
+  "4e2339e4723fce78": ["ID wątków (", ["count"], ")"],
+  "738d58543bd97d2f": "Do",
+  "46fcf33e706a17a5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Skopiowano ", ["count"], " ścieżkę"],
+        "other": ["Skopiowano ścieżki: ", ["count"]]
+      }
+    ]
+  ],
+  "5f1bca402e678013": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Skopiowano ", ["count"], " gałąź"],
+        "other": ["Skopiowano gałęzie: ", ["count"]]
+      }
+    ]
+  ],
+  "17cb0873aff9a271": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Skopiowano ", ["count"], " ID wątku"],
+        "other": ["Skopiowano ID wątków: ", ["count"]]
+      }
+    ]
+  ],
+  "18c649155b26b670": "Nie udało się skopiować ścieżek",
+  "928ca9a9a5ea7648": "Nie udało się skopiować gałęzi",
+  "c12a676aa8f61c97": "Nie udało się skopiować ID wątków",
+  "72d1c7bd9f9a10ec": "Poprzedni miesiąc",
+  "8b20245acb50edfd": "Następny miesiąc",
+  "6fde14d72aded413": "Rok",
+  "a8a31561d15077a0": "Minuta",
+  "381805cd2c671623": "Pora dnia",
+  "3079611f0353811f": "minuty",
+  "54cfc941ce5eb384": "godziny",
+  "aba3f673b73d9a9a": "dni",
+  "c8cbb2cf85775cb8": "Wybierz, kiedy ten wątek ma wrócić do skrzynki odbiorczej.",
+  "f5feb794041f8b1a": "Wybierz, kiedy te wątki mają wrócić do skrzynki odbiorczej.",
+  "77c421d90fa5745b": "Tryb drzemki",
+  "08f84137ff220fcd": "Data i godzina",
+  "8e052dbae6bb304d": "Jak długo",
+  "720d140facdddcfa": "Zmniejsz czas trwania",
+  "69477dd7cbc6c8ee": "Zwiększ czas trwania",
+  "409315b93a11c682": "Jednostka czasu",
+  "c6b3c1914beb302e": ["Powiadomienia wstrzymane do ", ["time"]],
+  "39b4070d872d2028": "Uśpij",
+  "5b7ba45ff323f908": "Nie udało się wyeksportować wątku",
+  "20b161536dd5c2c4": "Wątek gotowy do udostępnienia",
+  "6a46665bf291e113": "Udostępnij",
+  "1a496e9d16419e02": "Nie udało się udostępnić wątku",
+  "5f1d839ea2a4d3f7": "Zapisano PDF",
+  "efe7eb902362d6cc": "Nie udało się zapisać PDF",
+  "d378987077bac1c3": "Przeszukaj historię promptów",
+  "85971a8c8e556c05": "Zamknij wyszukiwanie historii promptów",
+  "cf7aec1e38f499d2": "Nie zapisano jeszcze żadnych promptów.",
+  "e78fc0aed193b700": "Żaden prompt nie pasuje do wyszukiwania.",
+  "3f9d11c226deb3e7": "Eksportuj",
+  "a5cf687c30d066b7": "Odpowiedz na ten blok",
+  "d7ff6bd146b70c47": "Pokazuj kartę szczegółów wątku przy jego otwarciu. Przycisk w nagłówku przełącza ją dla pojedynczego wątku.",
+  "0c888a0734110f12": "Ukrywaj główny pasek boczny, dopóki nie najedziesz kursorem na krawędź okna.",
+  "f102189836bbfb81": "Przywróć domyślne automatyczne ukrywanie paska bocznego",
+  "0db7536a8579e081": "Automatycznie ukrywaj pasek boczny",
+  "8d267fe5f889afce": "Podczas przełączania wątków przewijaj pasek boczny do otwartego wątku i opcjonalnie rozwijaj jego folder lub sekcję. „Pokaż wątek na pasku bocznym” zawsze robi obie rzeczy.",
+  "08e4828d47fabb4b": "Przywróć domyślne pokazywanie otwartego wątku",
+  "c7e99410cb2ad2bf": "Pokaż otwarty wątek na pasku bocznym",
+  "4929612f75300777": "Rozwiń i przewiń",
+  "0114258919532af0": "Tylko przewijaj (domyślnie)",
+  "4cd343414fdf5bba": "Sortuj wątki",
+  "ac4031a52bcaf29f": "Zewnętrzny terminal",
+  "927a32f3f4cf8fc7": "Zasady tytułów wątków",
+  "c9b790c01ade5438": "Wybierz sposób sortowania wątków na pasku bocznym.",
+  "51936fa34faea7a2": "Wybierz natywny terminal uruchamiany przez „Otwórz worktree w zewnętrznym terminalu”. Automatycznie wybiera odpowiedni terminal dla systemu.",
+  "6e2488191232906a": "Używane po kolei, gdy model generowania tekstu zawiedzie, np. po wyczerpaniu limitu subskrypcji.",
+  "73c2939d594564fe": ["Usuń model zapasowy ", ["number"]],
+  "605cb0cd20a396f5": "Dodaj model zapasowy",
+  "8298d01fee619513": "Zasady nie są poprawnym formatem JSON.",
+  "dea05e18ec22f18e": "Reguły automatycznych tytułów wątków: stałe prefiksy jak PR#123:, dokładne szablony z {today:MM/DD/YYYY} i {now:HH:mm} oraz liczba tur między odświeżeniami. Tytuły zmienione przez Ciebie lub agenta pozostają bez zmian.",
+  "8da2cb2319c96a81": "Odrzuć",
+  "3b27a6a490c52fa4": "Zastosuj",
+  "98c1ddfb70de2cc7": "JSON zasad tytułów wątków",
+  "66f574b002bbc8d3": "Mieszane. Zastosuj zasady, aby użyć ich na wszystkich wybranych celach.",
+  "61462d5a6d4c6043": ["Podgląd nie powiódł się: ", ["error"]],
+  "bf2f9f53ca11b676": "Testowanie przykładów…",
+  "64aed7fe2782226c": "Testuj na przykładach",
+  "ddfbd2c58b72fa97": ["oczekiwano ", ["expected"]],
+  "f5a798f0e685ffac": "pokaż ukryj karta panel nagłówek przycisk nowy wątek zamknięty rozwinięty",
+  "16cca76608f3f4de": "pokaż podgląd najazd krawędź pływający przypnij odepnij dia",
+  "b1efa174cf486026": "przewiń rozwiń folder sekcja przełącz wątek śledź",
+  "cc8e58b4c0e28b04": "pasek boczny kolejność sortuj ostatnia wiadomość użytkownika data utworzenia",
+  "9963ab64f7db173a": "zapasowy awaryjny ponów generowane tytuły limit subskrypcji wyczerpany dostawca",
+  "e1afd677fe4eef25": "automatyczne tytuły reguły prefiks PR numer issue radar data odśwież zmień nazwę"
 }

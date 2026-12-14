@@ -172,6 +172,15 @@ const make = Effect.gen(function* () {
       : { title, history: context.message };
   });
 
+  // Forks keep the policy; side chats, workflow steps and delegated runs keep their own titles.
+  const isPrimaryPolicyThread = (thread: OrchestrationV2AppThread) =>
+    thread.lineage.sideChat !== true &&
+    thread.lineage.workflowStep !== true &&
+    thread.delegatedFrom === undefined;
+
+  const isManualThreadTitle = (thread: OrchestrationV2AppThread) =>
+    thread.titleProvenance === "manual" || thread.titleRenamed === true;
+
   const execute: ThreadTitleRegenerationService["Service"]["execute"] = Effect.fn(
     "ThreadTitleRegenerationService.execute",
   )(function* (input) {
@@ -179,41 +188,76 @@ const make = Effect.gen(function* () {
     // The policy never reports outcomes: anything short of a new title is a no-op.
     const settle = (outcome: Outcome): ExecuteResult =>
       kind.type === "policy" ? { status: "stale" as const } : outcome;
+    const rawSettings = yield* serverSettings.getSettings;
+    if (kind.type === "policy" && !rawSettings.titlePolicy.enabled) {
+      return;
+    }
+    const outerRetryTimes =
+      kind.type === "initial" && rawSettings.textGenerationFallbackModelSelections.length === 0
+        ? 2
+        : 0;
     const outcome: ExecuteResult = yield* Effect.gen(function* () {
+      const latestRawSettings = yield* serverSettings.getSettings;
+      if (kind.type === "policy" && !latestRawSettings.titlePolicy.enabled) {
+        return { status: "stale" as const };
+      }
+
+      const headerProjection =
+        kind.type === "policy" ? yield* threads.getThreadRecords(input.threadId, []) : undefined;
+      if (headerProjection !== undefined && kind.type === "policy") {
+        const headerThread = headerProjection.thread;
+        if (
+          headerThread.titleRegeneration != null ||
+          headerThread.archivedAt !== null ||
+          !isPrimaryPolicyThread(headerThread)
+        ) {
+          return { status: "stale" as const };
+        }
+        const headerPolicy = resolveProjectSettings(latestRawSettings, headerThread.projectId)
+          .settings.titlePolicy;
+        if (
+          !headerPolicy.enabled ||
+          (headerPolicy.defaults.preserveManualTitles && isManualThreadTitle(headerThread))
+        ) {
+          return { status: "stale" as const };
+        }
+      }
+
+      const policyDue =
+        kind.type === "policy" && headerProjection !== undefined
+          ? kind.runOrdinal === 1 ||
+            kind.runOrdinal %
+              resolveProjectSettings(latestRawSettings, headerProjection.thread.projectId).settings
+                .titlePolicy.defaults.refreshEveryTurns ===
+              0
+          : false;
+
       const projection = yield* threads.getThreadRecords(
         input.threadId,
         ["messages"],
         kind.type === "initial"
           ? { messageIds: [kind.messageId] }
-          : { messageRoles: ["user", "assistant"] },
+          : kind.type === "policy" && !policyDue
+            ? { messageRoles: ["user"] }
+            : { messageRoles: ["user", "assistant"] },
       );
       const thread = projection.thread;
       // The policy never races a requested title: that one lands on its own.
       if (
         kind.type === "policy"
-          ? thread.titleRegeneration != null || thread.archivedAt !== null
+          ? thread.titleRegeneration != null ||
+            thread.archivedAt !== null ||
+            !isPrimaryPolicyThread(thread)
           : thread.titleRegeneration?.requestId !== input.requestId
       ) {
         return { status: "stale" as const };
       }
 
-      const project = yield* projects.get(thread.projectId);
-      if (Option.isNone(project)) {
-        return settle({
-          status: "failed" as const,
-          message: "This thread's project no longer exists.",
-        });
-      }
-
-      const settings = resolveProjectSettings(
-        yield* serverSettings.getSettings,
-        thread.projectId,
-      ).settings;
+      const settings = resolveProjectSettings(latestRawSettings, thread.projectId).settings;
       const policy = settings.titlePolicy;
       if (
         kind.type === "policy" &&
-        (!policy.enabled ||
-          (policy.defaults.preserveManualTitles && thread.titleProvenance === "manual"))
+        (!policy.enabled || (policy.defaults.preserveManualTitles && isManualThreadTitle(thread)))
       ) {
         return { status: "stale" as const };
       }
@@ -236,31 +280,12 @@ const make = Effect.gen(function* () {
                 message: isAttachmentOnlyBootstrapPrompt(message.text) ? "" : message.text,
                 attachments: message.attachments,
               };
-        policyContext = `USER:\n${context.message}`;
+        policyContext = `USER:\n${context.message.slice(0, 32_768)}`;
       } else {
         context = formatThreadTitleContext(
           projection.messages.filter((message) => !message.streaming),
         );
         policyContext = context.message;
-      }
-      // A deleted source should not cost the fork its title.
-      const inherited = yield* forkSource(thread).pipe(
-        Effect.catchTags({
-          OrchestratorProjectionError: (error) =>
-            isProjectionStoreThreadNotFoundError(error.cause)
-              ? Effect.undefined
-              : Effect.fail(error),
-        }),
-      );
-      if (
-        context.message.length === 0 &&
-        context.attachments.length === 0 &&
-        inherited === undefined
-      ) {
-        return settle({
-          status: "failed" as const,
-          message: "This thread has no messages to title yet.",
-        });
       }
 
       const currentTitle = thread.title.trim();
@@ -285,12 +310,48 @@ const make = Effect.gen(function* () {
             ? plan.title !== currentTitle
             : plan.prefix !== null && !currentTitle.startsWith(plan.prefix);
         if (!due && !titleMissesRule) return { status: "stale" as const };
+        // Non-due rule misses loaded only user messages; fetch assistant turns before generating.
+        if (!due && plan.type === "generate") {
+          const fullProjection = yield* threads.getThreadRecords(input.threadId, ["messages"], {
+            messageRoles: ["user", "assistant"],
+          });
+          context = formatThreadTitleContext(
+            fullProjection.messages.filter((message) => !message.streaming),
+          );
+        }
+      }
+
+      const project = yield* projects.get(thread.projectId);
+      if (Option.isNone(project)) {
+        return settle({
+          status: "failed" as const,
+          message: "This thread's project no longer exists.",
+        });
       }
 
       let title: string;
       if (plan.type === "template") {
         title = plan.title;
       } else {
+        // A deleted source should not cost the fork its title.
+        const inherited = yield* forkSource(thread).pipe(
+          Effect.catchTags({
+            OrchestratorProjectionError: (error) =>
+              isProjectionStoreThreadNotFoundError(error.cause)
+                ? Effect.undefined
+                : Effect.fail(error),
+          }),
+        );
+        if (
+          context.message.length === 0 &&
+          context.attachments.length === 0 &&
+          inherited === undefined
+        ) {
+          return settle({
+            status: "failed" as const,
+            message: "This thread has no messages to title yet.",
+          });
+        }
         // Storage cleanup removes worktrees but keeps the path; CLIs cannot spawn in a missing cwd.
         const worktreePath = thread.worktreePath;
         const worktreeExists =
@@ -304,6 +365,7 @@ const make = Effect.gen(function* () {
           ...(kind.type === "initial" ? {} : { previousTitle: thread.title }),
           ...(inherited === undefined ? {} : { forkSource: inherited }),
           instructions: titleInstructions(settings.threadTitleInstructions, plan.instructions),
+          ...(plan.prefix !== null ? { hasPolicyPrefix: true } : {}),
           modelSelection: settings.textGenerationModelSelection,
           fallbackModelSelections: settings.textGenerationFallbackModelSelections,
           projectId: thread.projectId,
@@ -327,7 +389,7 @@ const make = Effect.gen(function* () {
         : { status: "renamed" as const, title };
     }).pipe(
       Effect.retry({
-        times: kind.type === "initial" ? 2 : 0,
+        times: outerRetryTimes,
         schedule: Schedule.exponential("2 seconds"),
         while: isRetryableFailure,
       }),

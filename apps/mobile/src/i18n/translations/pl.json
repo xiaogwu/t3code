@@ -12337,7 +12337,7 @@
   "a5c1aee697204304": "Created at",
   "c690eb4cecfe1ee0": "Pokazuj wątki z każdego środowiska",
   "95777969dc4e701b": "Pokazuj wątki z każdego projektu",
-  "4cd343414fdf5bba": "Sort threads",
+  "4cd343414fdf5bba": "Sortuj wątki",
   "c9490daa2b447b64": "Odrzucić szkic?",
   "002002033d8524aa": ["“", ["title"], "” zostanie usunięty."],
   "1abf6226cbbaa6cb": "Odrzuć",
@@ -15202,5 +15202,15 @@
         "other": [["count"], " działa"]
       }
     ]
-  ]
+  ],
+  "738d58543bd97d2f": "Do",
+  "38da54309d1848d5": "Uśpij na",
+  "7a09acaf5bede924": "Ten wątek nie jest już dostępny. Wróć do listy wątków i spróbuj ponownie.",
+  "b321197eda9875fd": "Zamknij okno drzemki",
+  "83cf0f0ce54bb010": "Obudź ten wątek",
+  "e15cd77df81cc4eb": "Wątek pozostanie poza skrzynką odbiorczą do tego czasu, chyba że będzie Cię potrzebować wcześniej.",
+  "6e25f37758806e80": "Czas uśpienia",
+  "1dd0a568f4475ee9": "Usypianie…",
+  "f923e3ed6cf7fd31": "Uśpij wątek",
+  "5b7ba45ff323f908": "Nie udało się wyeksportować wątku"
 }

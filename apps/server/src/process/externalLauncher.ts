@@ -1041,7 +1041,9 @@ const launchProcess = Effect.fn("externalLauncher.launchProcess")(function* <E>(
       Effect.catchDefect((cause) => Effect.fail(onError(cause))),
     );
     if (exitCode !== 0) {
-      return yield* Effect.fail(onError(new Error(`${launch.command} exited with status ${exitCode}`)));
+      return yield* Effect.fail(
+        onError(new Error(`${launch.command} exited with status ${exitCode}`)),
+      );
     }
     return;
   }
@@ -1215,6 +1217,7 @@ const terminalLaunchForCommand = (
       terminal,
       command,
       args: ["-a", terminal === "iterm2" ? "iTerm" : "Terminal", cwd],
+      waitForExit: true,
       options: DETACHED_IGNORE_STDIO_OPTIONS,
     };
   }
@@ -1226,6 +1229,7 @@ const terminalLaunchForCommand = (
       terminal,
       command,
       args: powershellTerminalArgs(cwd),
+      // Detached so PowerShell opens its own visible console; `detached: false` implies windowsHide.
       options: DETACHED_IGNORE_STDIO_OPTIONS,
     };
   }
@@ -1246,23 +1250,31 @@ const terminalLaunchForCommand = (
 
 const resolveTerminalLaunch = Effect.fn("externalLauncher.resolveTerminalLaunch")(function* (
   input: LaunchExternalTerminalInput,
-): Effect.fn.Return<TerminalLaunch, ExternalTerminalError, FileSystem.FileSystem | Path.Path> {
+): Effect.fn.Return<
+  TerminalLaunch,
+  ExternalTerminalError,
+  ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path
+> {
   const platform = yield* HostProcess.Platform;
-  const env = (yield* readExternalTerminalEnv) as NodeJS.ProcessEnv;
+  const home = yield* HostProcess.HomeDirectory;
+  const cwd = expandHomePath(input.cwd, home);
+  const rawEnv = (yield* readExternalTerminalEnv) as NodeJS.ProcessEnv;
+  const graphicalEnv = platform === "linux" ? yield* readGraphicalSessionEnv() : undefined;
+  const env = graphicalEnv ? { ...rawEnv, ...graphicalEnv } : rawEnv;
   const fileSystem = yield* FileSystem.FileSystem;
-  const stats = yield* fileSystem.stat(input.cwd).pipe(
+  const stats = yield* fileSystem.stat(cwd).pipe(
     Effect.catchTags({
       PlatformError: (cause) =>
         cause.reason._tag === "NotFound"
-          ? new ExternalTerminalCwdNotFoundError({ cwd: input.cwd })
-          : new ExternalTerminalCwdStatError({ cwd: input.cwd, cause }),
+          ? new ExternalTerminalCwdNotFoundError({ cwd })
+          : new ExternalTerminalCwdStatError({ cwd, cause }),
     }),
   );
   if (stats.type !== "Directory") {
-    return yield* new ExternalTerminalCwdNotDirectoryError({ cwd: input.cwd });
+    return yield* new ExternalTerminalCwdNotDirectoryError({ cwd });
   }
 
-  if (platform === "linux" && env.DISPLAY === undefined && env.WAYLAND_DISPLAY === undefined) {
+  if (platform === "linux" && !hasGraphicalLinuxSession(env)) {
     return yield* new ExternalTerminalUnsupportedError({ terminal: input.terminal });
   }
 
@@ -1302,7 +1314,18 @@ const resolveTerminalLaunch = Effect.fn("externalLauncher.resolveTerminalLaunch"
             ? "konsole"
             : "automatic"
         : terminal;
-  return terminalLaunchForCommand(resolvedTerminal, command.value, input.cwd, platform);
+  const launch = terminalLaunchForCommand(resolvedTerminal, command.value, cwd, platform);
+  const spawnCommand = yield* resolveSpawnCommand(launch.command, launch.args, { env });
+  return {
+    ...launch,
+    command: spawnCommand.command,
+    args: spawnCommand.args,
+    options: {
+      ...launch.options,
+      ...(spawnCommand.shell ? { shell: spawnCommand.shell } : {}),
+      ...(graphicalEnv ? { env: { ...launch.options.env, ...graphicalEnv } } : {}),
+    },
+  };
 });
 
 const launchTerminalProcess = Effect.fn("externalLauncher.launchTerminalProcess")(function* (

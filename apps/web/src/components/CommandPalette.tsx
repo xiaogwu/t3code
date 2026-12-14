@@ -1224,21 +1224,23 @@ function OpenCommandPaletteDialog(props: {
         toastManager.add(
           stackedThreadToast({
             type: "error",
-            title: "Failed to unarchive thread",
-            description: error instanceof Error ? error.message : "An error occurred.",
+            title: gt`Failed to unarchive thread`,
+            description: error instanceof Error ? error.message : gt`An error occurred.`,
           }),
         );
       }
     },
   );
 
-  const archivedThreadItems = buildThreadActionItems({
-    threads: archivedThreadSnapshots.snapshots.flatMap(({ environmentId, snapshot }) =>
+  const presentedArchivedThreads = (archivedThreadSnapshots?.snapshots ?? []).flatMap(
+    ({ environmentId, snapshot }) =>
       snapshot.threads.map((thread) => presentThreadShell(environmentId, thread)),
-    ),
+  );
+  const archivedThreadItems = buildThreadActionItems({
+    threads: presentedArchivedThreads,
     archived: true,
     projectByKey,
-    ...(threadSearchQuery.length < 2 ? { limit: RECENT_THREAD_LIMIT } : {}),
+    ...(threadSearchQuery.trim().length === 0 ? { limit: RECENT_THREAD_LIMIT } : {}),
     icon: <ArchiveIcon className={ITEM_ICON_CLASS} />,
     getContentMatch: (thread) => {
       const match = threadContentMatchByKey.get(
@@ -1290,13 +1292,13 @@ function OpenCommandPaletteDialog(props: {
       toastManager.add(
         stackedThreadToast({
           type: "info",
-          title: "Thread unarchived",
-          description: "It is back in the sidebar but did not load in time to open.",
+          title: gt`Thread unarchived`,
+          description: gt`It is back in the sidebar but did not load in time to open.`,
         }),
       );
     }, UNARCHIVE_OPEN_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
-  }, [pendingArchivedThread]);
+  }, [gt, pendingArchivedThread]);
 
   const pushPaletteView = useStableCallback((view: CommandPaletteView): void => {
     viewGeneration.current += 1;
@@ -1773,7 +1775,7 @@ function OpenCommandPaletteDialog(props: {
     actionItems.push({
       kind: "action",
       value: "action:reveal-thread-in-sidebar",
-      title: "Reveal Thread in Sidebar",
+      title: gt`Reveal Thread in Sidebar`,
       searchTerms: ["reveal", "sidebar", "scroll", "locate", "show", "thread", "expand"],
       icon: <PanelLeftIcon className={ITEM_ICON_CLASS} />,
       shortcutCommand: "sidebar.revealThread",
@@ -1928,7 +1930,7 @@ function OpenCommandPaletteDialog(props: {
         kind: "action",
         value: "action:scroll-thread-to-top",
         searchTerms: ["scroll", "top", "start", "beginning", "first"],
-        title: "Scroll to top of thread",
+        title: gt`Scroll to top of thread`,
         icon: <ArrowUpToLineIcon className={ITEM_ICON_CLASS} />,
         shortcutCommand: "thread.scrollToTop",
         run: async () => requestThreadScroll("top"),
@@ -1937,7 +1939,7 @@ function OpenCommandPaletteDialog(props: {
         kind: "action",
         value: "action:scroll-thread-to-end",
         searchTerms: ["scroll", "end", "bottom", "latest", "last"],
-        title: "Scroll to end of thread",
+        title: gt`Scroll to end of thread`,
         icon: <ArrowDownToLineIcon className={ITEM_ICON_CLASS} />,
         shortcutCommand: "thread.scrollToEnd",
         run: async () => requestThreadScroll("end"),
@@ -1949,7 +1951,7 @@ function OpenCommandPaletteDialog(props: {
         kind: "action",
         value: "action:export-thread-markdown",
         searchTerms: ["export", "download", "save", "markdown", "md", "transcript"],
-        title: "Export thread as Markdown",
+        title: gt`Export thread as Markdown`,
         icon: <DownloadIcon className={ITEM_ICON_CLASS} />,
         shortcutCommand: "thread.exportMarkdown",
         run: () => exportThread(exportRef, "markdown"),
@@ -1958,7 +1960,7 @@ function OpenCommandPaletteDialog(props: {
         kind: "action",
         value: "action:export-thread-html",
         searchTerms: ["export", "download", "save", "html", "web", "transcript"],
-        title: "Export thread as HTML",
+        title: gt`Export thread as HTML`,
         icon: <DownloadIcon className={ITEM_ICON_CLASS} />,
         run: () => exportThread(exportRef, "html"),
       },
@@ -1966,7 +1968,7 @@ function OpenCommandPaletteDialog(props: {
         kind: "action",
         value: "action:export-thread-pdf",
         searchTerms: ["export", "download", "save", "pdf", "print", "transcript"],
-        title: "Export thread as PDF",
+        title: gt`Export thread as PDF`,
         icon: <DownloadIcon className={ITEM_ICON_CLASS} />,
         shortcutCommand: "thread.exportPdf",
         run: () => exportThread(exportRef, "pdf"),
@@ -1977,7 +1979,7 @@ function OpenCommandPaletteDialog(props: {
         kind: "action",
         value: "action:share-thread",
         searchTerms: ["share", "send", "airdrop", "markdown", "export", "transcript"],
-        title: "Share thread…",
+        title: gt`Share thread…`,
         icon: <ShareIcon className={ITEM_ICON_CLASS} />,
         run: () => exportThread(exportRef, "share"),
       });
@@ -2229,8 +2231,8 @@ function OpenCommandPaletteDialog(props: {
     value: "action:sidebar-auto-hide",
     searchTerms: ["sidebar", "reveal", "peek", "hover", "edge", "float", "pin", "unpin", "dia"],
     title: clientSettings.sidebarAutoHide
-      ? "Turn off auto-hide sidebar"
-      : "Turn on auto-hide sidebar",
+      ? gt`Turn off auto-hide sidebar`
+      : gt`Turn on auto-hide sidebar`,
     icon: <PanelLeftIcon className={ITEM_ICON_CLASS} />,
     shortcutCommand: "sidebarAutoHide.toggle",
     run: async () => {
@@ -3830,10 +3832,10 @@ function OpenCommandPaletteDialog(props: {
         />
       ) : null}
       {showThreadStateFilters ? (
-        <div className="flex items-center gap-1 px-3 pt-2" aria-label="Thread state filters">
+        <div className="flex items-center gap-1 px-3 pt-2" aria-label={gt`Thread state filters`}>
           {(["completed", "unread"] as const).map((filter) => {
             const active = parsedThreadStateQuery.stateFilters.has(filter);
-            const label = filter === "completed" ? "Completed" : "Unread";
+            const label = filter === "completed" ? gt`Completed` : gt`Unread`;
             return (
               <button
                 aria-pressed={active}
@@ -3863,7 +3865,7 @@ function OpenCommandPaletteDialog(props: {
             type="button"
           >
             <ArchiveIcon className="size-3" />
-            Archived
+            {gt`Archived`}
           </button>
         </div>
       ) : null}
