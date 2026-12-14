@@ -172,8 +172,8 @@ const make = Effect.gen(function* () {
       : { title, history: context.message };
   });
 
+  // Forks keep the policy; side chats, workflow steps and delegated runs keep their own titles.
   const isPrimaryPolicyThread = (thread: OrchestrationV2AppThread) =>
-    thread.lineage.parentThreadId === null &&
     thread.lineage.sideChat !== true &&
     thread.lineage.workflowStep !== true &&
     thread.delegatedFrom === undefined;
