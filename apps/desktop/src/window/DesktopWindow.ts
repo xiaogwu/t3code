@@ -18,6 +18,7 @@ import {
   DEFAULT_CLIENT_SETTINGS,
 } from "@t3tools/contracts";
 
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as DesktopAssets from "../app/DesktopAssets.ts";
 import * as DesktopClerk from "../app/DesktopClerk.ts";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
@@ -1032,14 +1033,15 @@ export const make = Effect.gen(function* () {
             Electron.BrowserWindow.fromWebContents(focused) === window))
       );
     };
-    const pageHasFocus = Effect.tryPromise({
-      try: () =>
-        window.webContents.executeJavaScript("document.hasFocus()", false) as Promise<unknown>,
-      catch: () => "error" as const,
-    }).pipe(
-      Effect.timeoutOrElse({ duration: "1 second", orElse: () => Effect.succeed("timeout") }),
-      Effect.orElseSucceed(() => "error"),
-    );
+    const pageEval = (code: string) =>
+      Effect.tryPromise({
+        try: () => window.webContents.executeJavaScript(code, false) as Promise<unknown>,
+        catch: () => "error" as const,
+      }).pipe(
+        Effect.timeoutOrElse({ duration: "1 second", orElse: () => Effect.succeed("timeout") }),
+        Effect.orElseSucceed(() => "error"),
+      );
+    const pageHasFocus = pageEval("document.hasFocus()");
     const resyncReady = () =>
       !window.isDestroyed() &&
       window.isFocused() &&
@@ -1072,14 +1074,92 @@ export const make = Effect.gen(function* () {
       if (resyncFiber !== undefined) runFork(Fiber.interrupt(resyncFiber));
       resyncFiber = runFork(focusResync(trigger));
     };
+    // Detection only: hasFocus() is briefly false on every normal activation, so instead
+    // send a synthetic mouse move through Chromium's input path and check page code saw it
+    // (electron/electron#56084: input stops reaching the renderer after an app switch).
+    const canaryArmScript = (cursorX: number, cursorY: number) => `(() => {
+      window.__t3InputCanary?.stop();
+      const w = innerWidth, h = innerHeight;
+      const usable = (x, y) => {
+        if (x < 0 || y < 0 || x >= w || y >= h) return false;
+        const el = document.elementFromPoint(x, y);
+        if (!el || /^(IFRAME|WEBVIEW)$/.test(el.tagName)) return false;
+        return getComputedStyle(el).getPropertyValue("-webkit-app-region") !== "drag";
+      };
+      const point = [[${cursorX}, ${cursorY}], [w / 2, h / 2], [w / 4, h / 2], [w * 0.75, h * 0.75]]
+        .map(([x, y]) => [Math.round(x), Math.round(y)])
+        .find(([x, y]) => usable(x, y));
+      if (!point) return "no-point";
+      const state = { got: 0 };
+      const onMove = () => { state.got += 1; };
+      addEventListener("mousemove", onMove, true);
+      state.stop = () => removeEventListener("mousemove", onMove, true);
+      window.__t3InputCanary = state;
+      return { x: point[0], y: point[1] };
+    })()`;
+    const canaryReadScript = `(() => {
+      const state = window.__t3InputCanary;
+      if (!state) return "missing";
+      state.stop();
+      delete window.__t3InputCanary;
+      return state.got > 0;
+    })()`;
+    const inputCanary = Effect.fn("desktop.window.inputCanary")(function* (trigger: string) {
+      yield* Effect.sleep("500 millis");
+      if (window.isDestroyed() || !window.isFocused() || !window.isVisible()) return;
+      const bounds = window.getContentBounds();
+      const cursor = Electron.screen.getCursorScreenPoint();
+      const armed = yield* pageEval(
+        canaryArmScript(Math.round(cursor.x - bounds.x), Math.round(cursor.y - bounds.y)),
+      );
+      if (
+        typeof armed !== "object" ||
+        armed === null ||
+        !("x" in armed) ||
+        !("y" in armed) ||
+        typeof armed.x !== "number" ||
+        typeof armed.y !== "number"
+      ) {
+        traceFocusInput("input-canary", { trigger, received: `arm-${String(armed)}` });
+        return;
+      }
+      const { x, y } = armed;
+      if (window.isDestroyed()) return;
+      // Two moves so Blink cannot drop a move to an unchanged position; ends at the cursor.
+      window.webContents.sendInputEvent({ type: "mouseMove", x: x + 1, y });
+      window.webContents.sendInputEvent({ type: "mouseMove", x, y });
+      yield* Effect.sleep("500 millis");
+      if (window.isDestroyed()) return;
+      const received = yield* pageEval(canaryReadScript);
+      const hasFocus = yield* pageHasFocus;
+      traceFocusInput("input-canary", {
+        trigger,
+        received: String(received),
+        hasFocus: String(hasFocus),
+        x,
+        y,
+      });
+    });
+    // Opt-in (T3CODE_DEBUG_FOCUS_INPUT=1): the canary sends synthetic pointer moves.
+    const debugFocusInput = (yield* HostProcess.Environment).T3CODE_DEBUG_FOCUS_INPUT === "1";
+    let canaryFiber: Fiber.Fiber<void, never> | undefined;
+    const scheduleInputCanary = (trigger: string) => {
+      if (!debugFocusInput) return;
+      if (canaryFiber !== undefined) runFork(Fiber.interrupt(canaryFiber));
+      canaryFiber = runFork(inputCanary(trigger));
+    };
     window.on("focus", () => {
       if (window.isDestroyed()) return;
       const refocused = !focusHeldElsewhere() && !window.webContents.isFocused();
       if (refocused) window.webContents.focus();
       traceFocusInput("window-focus", { refocused });
       scheduleFocusResync("focus");
+      scheduleInputCanary("focus");
     });
-    window.on("show", () => scheduleFocusResync("show"));
+    window.on("show", () => {
+      scheduleFocusResync("show");
+      scheduleInputCanary("show");
+    });
     window.on("blur", () => traceFocusInput("window-blur"));
     window.on("show", () => traceFocusInput("window-show"));
     window.on("hide", () => traceFocusInput("window-hide"));
