@@ -29,9 +29,6 @@ export interface ResolvedHomeListOptions extends HomeListOptions {
   readonly projectGroupingMode: SidebarProjectGroupingMode;
 }
 
-// Lives with the menu builder, which must stay free of app-runtime imports.
-export { THREAD_SORT_OPTIONS } from "./home-list-filter-menu";
-
 function defaultHomeListOptions(filters?: ThreadListFilters): HomeListOptions {
   return {
     selectedEnvironmentId: filters?.environmentId ?? null,

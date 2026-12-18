@@ -1,5 +1,4 @@
-import { msg } from "gt-react";
-import { m } from "../../i18n/messages";
+import { mSource, msg } from "gt-react";
 
 type HastNode = {
   type?: string;
@@ -64,7 +63,8 @@ function replyButton(): HastNode {
     tagName: "button",
     properties: {
       type: "button",
-      ariaLabel: m(msg("Reply to this block")),
+      // Built inside the cached markdown pipeline, outside React, so it reads the source copy.
+      ariaLabel: mSource(msg("Reply to this block")),
       dataReplyBlockButton: "",
       className: REPLY_BUTTON_CLASS_NAME.split(" "),
     },

@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { describe, expect, it } from "@effect/vitest";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
@@ -87,6 +88,7 @@ function withRuntime<A, E>(
       Layer.succeed(ChildProcessSpawner.ChildProcessSpawner, makeRecordingSpawner(options)),
     ),
     Layer.provide(OpenCodeServerLedger.layerTest),
+    Layer.provide(NodeCrypto.layer),
   );
   return Effect.gen(function* () {
     const runtime = yield* OpenCodeRuntime;

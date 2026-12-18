@@ -7,7 +7,7 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { msg } from "gt-react-native";
 
 import * as Dialog from "../../components/ui/Dialog";
-import { m } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import { beginForegroundHandoff } from "../../lib/foreground-handoff";
 import { uuidv4 } from "../../lib/uuid";
 import { appAtomRegistry } from "../../state/atom-registry";
@@ -24,10 +24,13 @@ let shareInFlight = false;
  * through the native share sheet so large transcripts never overflow Android's
  * Binder IPC limit.
  */
-export async function shareThreadMarkdown(target: {
-  readonly environmentId: EnvironmentId;
-  readonly threadId: ThreadId;
-}): Promise<void> {
+export async function shareThreadMarkdown(
+  target: {
+    readonly environmentId: EnvironmentId;
+    readonly threadId: ThreadId;
+  },
+  m: MessageResolver,
+): Promise<void> {
   if (shareInFlight) return;
   shareInFlight = true;
   try {

@@ -271,9 +271,6 @@ const runWithFallback = Effect.fn("TextGeneration.runWithFallback")(function* <
   });
 });
 
-// Review guides investigate the checkout read-only; the other drivers reject that request.
-const INVESTIGATING_DRIVERS = new Set(["codex", "claudeAgent"]);
-
 /**
  * When the selected provider's usage window is already exhausted, swap the
  * primary selection for an available text-generation-capable provider before any attempt.
@@ -291,21 +288,24 @@ const resolveUsageLimitedSelection = Effect.fn("TextGeneration.resolveUsageLimit
   ): Effect.fn.Return<ModelSelection, TextGenerationError, never> {
     const textGenerator =
       textGenerators === undefined ? undefined : yield* textGenerators.runner(selection.instanceId);
-    // A review guide reaches a text generator only through a fallback; it needs an agent instead.
-    const textGeneratorCannotRun =
-      textGenerator !== undefined && operation === "generateReviewGuide";
-    if (textGenerator !== undefined && !textGeneratorCannotRun) return selection;
-    const snapshots = yield* registry.listInstances.pipe(
-      Effect.flatMap((instances) =>
-        Effect.forEach(instances, (instance) => instance.snapshot.getSnapshot),
-      ),
-    );
+    if (textGenerator !== undefined && operation !== "generateReviewGuide") return selection;
+    const instances = yield* registry.listInstances;
+    const snapshots = yield* Effect.forEach(instances, (instance) => instance.snapshot.getSnapshot);
+    const investigates = (instanceId: string) =>
+      instances.some(
+        (instance) => instance.instanceId === instanceId && instance.investigatesCheckout === true,
+      );
     const now = DateTime.toEpochMillis(yield* DateTime.now);
     const selected = snapshots.find((provider) => provider.instanceId === selection.instanceId);
     const selectedDisabled = selected?.enabled === false;
+    // A review guide reaches a text generator or non-investigating agent only through a fallback.
+    const cannotInvestigate =
+      operation === "generateReviewGuide" &&
+      (textGenerator !== undefined ||
+        (selected !== undefined && !investigates(selected.instanceId)));
     // Only a failed probe counts: a pending one is also not installed yet.
     const unusable =
-      textGeneratorCannotRun ||
+      cannotInvestigate ||
       selectedDisabled ||
       (selected?.enabled === true &&
         (!isProviderTextGenerationCapable(selected) ||
@@ -327,7 +327,7 @@ const resolveUsageLimitedSelection = Effect.fn("TextGeneration.resolveUsageLimit
     const fallbackWhere = (sameInstance: boolean) =>
       fallbackTextGenerationModelSelection(
         settings.providerInstances,
-        (instanceId, driver, model) => {
+        (instanceId, _driver, model) => {
           const provider = snapshots.find((candidate) => candidate.instanceId === instanceId);
           return (
             (sameInstance ? model !== selection.model : instanceId !== selection.instanceId) &&
@@ -340,7 +340,7 @@ const resolveUsageLimitedSelection = Effect.fn("TextGeneration.resolveUsageLimit
             isProviderTextGenerationCapable(provider) &&
             provider.models.find((candidate) => candidate.slug === model)
               ?.supportsTextGeneration !== false &&
-            (operation !== "generateReviewGuide" || INVESTIGATING_DRIVERS.has(driver)) &&
+            (operation !== "generateReviewGuide" || investigates(instanceId)) &&
             !exhaustedUsageWindow(provider, now, model)
           );
         },
@@ -348,7 +348,7 @@ const resolveUsageLimitedSelection = Effect.fn("TextGeneration.resolveUsageLimit
       );
     // Another instance first; the rejected instance's other models only when none qualifies.
     const resolved = fallbackWhere(false) ?? fallbackWhere(true) ?? selection;
-    if (textGeneratorCannotRun && resolved.instanceId === selection.instanceId) {
+    if (cannotInvestigate && resolved.instanceId === selection.instanceId) {
       return yield* new TextGenerationError({
         operation,
         detail:

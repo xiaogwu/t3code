@@ -1,9 +1,8 @@
 import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 import { SearchIcon, XIcon } from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
 
-import { m } from "../../i18n/messages";
 import { type PromptHistoryEntry } from "../../promptHistoryStore";
 import { formatRelativeTimeLabel } from "../../timestampFormat";
 import { Button } from "../ui/button";
@@ -30,6 +29,7 @@ export const ComposerPromptHistorySearch = memo(function ComposerPromptHistorySe
   onClose: (restoreFocus?: boolean) => void;
 }) {
   const { entries, onClose, onSelect } = props;
+  const m = useMessages();
   const drawerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const itemRefs = useRef<Array<HTMLDivElement | null>>([]);

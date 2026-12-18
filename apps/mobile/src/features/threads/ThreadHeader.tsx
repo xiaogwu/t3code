@@ -1,5 +1,12 @@
 import { useGT, useMessages } from "gt-react-native";
 import { useAtomValue } from "@effect/atom-react";
+import { useNavigation } from "@react-navigation/native";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import {
+  threadTitleSnoozes,
+  threadTitleActions,
+  threadTitleDeadline,
+} from "@t3tools/client-runtime/state/thread-list";
 import { AuthOrchestrationOperateScope, EnvironmentId } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
 import { AsyncResult } from "effect/reactivity";
@@ -7,11 +14,18 @@ import { AsyncResult } from "effect/reactivity";
 import * as Dialog from "../../components/ui/Dialog";
 import { serverEnvironment } from "../../state/server";
 import { shellEnvironment } from "../../state/shell";
-import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
+import {
+  readEnvironmentScope,
+  useEnvironmentScope,
+  useEnvironmentScopeDenied,
+} from "../../state/session";
+import { useNowAfter } from "../../lib/clock";
+import { useThreadListActions } from "../home/useThreadListActions";
+import { useThreadListNow } from "./use-thread-list-now";
 import { useAtomCommand } from "../../state/use-atom-command";
 
 import { AppBar } from "../../components/ui/AppBar";
-import type { AppBarAction, AppBarMenu } from "../../components/ui/AppBar.types";
+import type { AppBarAction, AppBarMenu, AppBarMenuItem } from "../../components/ui/AppBar.types";
 import {
   useAdaptiveWorkspaceLayout,
   useWorkspacePaneState,
@@ -25,18 +39,18 @@ import {
 } from "./ThreadGitControls";
 
 export function ThreadHeader(props: {
+  readonly thread?: EnvironmentThreadShell;
   readonly title: string;
   readonly subtitle: string;
   readonly subtitleAccent?: boolean;
   readonly gitControls: ThreadGitControlsProps;
+  readonly activityMenu?: AppBarMenu | null;
   readonly onReturnToThread?: () => void;
   readonly draft?: boolean;
   readonly hasThreadCwd: boolean;
   readonly cwd: string | null;
   readonly inspectorMode: ThreadInspectorMode | null;
   readonly onOpenFilesInspector: () => void;
-  readonly hasSubagents?: boolean;
-  readonly onOpenAgentsInspector?: () => void;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -47,20 +61,73 @@ export function ThreadHeader(props: {
   const terminalMenu = threadTerminalMenu(props.gitControls, m);
   const environmentId = EnvironmentId.make(String(props.gitControls.environmentId));
   const serverConfig = useAtomValue(serverEnvironment.configValueAtom(environmentId));
+  const denied = useEnvironmentScopeDenied(environmentId, AuthOrchestrationOperateScope);
+  const thread = !denied && serverConfig ? props.thread : undefined;
+  const triage = useThreadListActions();
+  const navigation = useNavigation();
+  const listNow = useThreadListNow(thread ? [thread] : []);
+  const gateNow = useNowAfter(threadTitleDeadline(thread ?? null));
+  const now = new Date(Math.max(Date.parse(listNow), gateNow)).toISOString();
+  const menu = thread && threadTitleActions(thread, now);
+  const snoozeKey = thread && menu?.snooze ? `${environmentId}:${thread.id}` : null;
+  const titleMenu: AppBarMenuItem[] = [];
+  if (thread && menu && serverConfig) {
+    const pin = menu.pin;
+    titleMenu.push({
+      id: pin,
+      ...(pin === "pinThread"
+        ? { title: gt({ context: "verb, thread action" })`Pin`, icon: "pin" }
+        : { title: gt({ context: "verb, thread action" })`Unpin`, icon: "pin.slash" }),
+      onPress: () => void triage[pin](thread),
+    });
+    if (snoozeKey) {
+      const date = new Date(now);
+      const choices = threadTitleSnoozes(date, serverConfig.settings.snoozePresets, m);
+      titleMenu.push({
+        id: `${snoozeKey}:${date.toDateString()}`,
+        title: gt`Snooze until`,
+        icon: "clock",
+        items: [
+          ...choices.map(({ pick, ...item }) => ({
+            ...item,
+            onPress: () => {
+              const until = pick();
+              if (until) void triage.snoozeThread(thread, until);
+              else
+                Dialog.alert(
+                  gt`Could not snooze thread`,
+                  gt`That snooze time has passed. Choose another time.`,
+                );
+            },
+          })),
+          {
+            id: "snooze-for",
+            title: gt({ context: "custom snooze time" })`Until…`,
+            onPress: () =>
+              navigation.navigate("SnoozeFor", {
+                environmentId: String(thread.environmentId),
+                threadId: String(thread.id),
+              }),
+          },
+        ],
+      });
+    }
+    const id = menu.primary;
+    const action =
+      id === "unsnoozeThread"
+        ? { title: gt`Wake thread`, icon: "clock" }
+        : id === "unsettleThread"
+          ? {
+              title: gt({ context: "verb, thread action" })`Un-settle`,
+              icon: "arrow.uturn.backward",
+            }
+          : { title: gt({ context: "verb, thread action" })`Settle`, icon: "checkmark" };
+    titleMenu.push({ id, ...action, onPress: () => void triage[id](thread) });
+  }
   const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });
   const filesVisible = props.inspectorMode === "files" && panes.auxiliaryPaneVisible;
-  const agentsVisible = props.inspectorMode === "agents" && panes.auxiliaryPaneVisible;
   const actions: AppBarAction[] = [];
-  if (props.hasSubagents && props.onOpenAgentsInspector) {
-    actions.push({
-      accessibilityLabel: gt`Agents`,
-      icon: "person.2",
-      selected: agentsVisible,
-      separateBackground: false,
-      onPress: agentsVisible ? toggleAuxiliaryPane : props.onOpenAgentsInspector,
-    });
-  }
   if (props.hasThreadCwd) {
     actions.push({
       accessibilityLabel: filesVisible ? gt`Close files` : gt`Open files`,
@@ -91,11 +158,16 @@ export function ThreadHeader(props: {
       },
     });
   }
-  const menus = [gitMenu, terminalMenu].filter((menu): menu is AppBarMenu => menu !== null);
+  const threadMenu =
+    gitMenu && props.activityMenu
+      ? { ...gitMenu, items: [...props.activityMenu.items, ...gitMenu.items] }
+      : (gitMenu ?? props.activityMenu);
+  const menus = [threadMenu, terminalMenu].filter((menu): menu is AppBarMenu => menu != null);
 
   return (
     <AppBar
       title={props.title}
+      titleMenu={{ items: titleMenu, paneWidth: panes.contentPaneWidth }}
       subtitle={props.subtitle}
       subtitleAccent={props.subtitleAccent}
       onBackToList={goBack}

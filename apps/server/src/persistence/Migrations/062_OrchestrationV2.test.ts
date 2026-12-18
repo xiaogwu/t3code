@@ -15,7 +15,7 @@ layer("062_OrchestrationV2", (it) => {
     Effect.sync(() => {
       assert.deepStrictEqual(
         migrationEntries.map(([id]) => id),
-        Array.from({ length: 140 }, (_, index) => index + 1),
+        Array.from({ length: 168 }, (_, index) => index + 1),
       );
     }),
   );
@@ -106,6 +106,34 @@ layer("062_OrchestrationV2", (it) => {
         [138, "WorkflowRunResultPreviews"],
         [139, "DropCommandReceiptSequenceIndex"],
         [140, "StripStoredToolOutputImageBytes"],
+        [141, "RefreshLinkLabelSearchText"],
+        [142, "ScheduledTaskGateScript"],
+        [143, "DropUnusedNodeAndTurnItemIndexes"],
+        [144, "EffectClaimIndex"],
+        [145, "ActiveShellIndexDelegatedFrom"],
+        [146, "TurnItemFoldPlanningIndexes"],
+        [147, "LimitRecoveryWakeIndex"],
+        [148, "PendingHandoffIndex"],
+        [149, "ThreadWorktreeLookupIndex"],
+        [150, "IssueThreadIndex"],
+        [151, "ScheduledTaskSendMode"],
+        [152, "SubagentResultTransferIndex"],
+        [153, "EffectOutboxPruneIndex"],
+        [154, "WorkflowStepThreadIndex"],
+        [155, "HomeWidgets"],
+        [156, "HomeWidgetInlineWorkOutput"],
+        [157, "ActiveThreadGroupIndex"],
+        [158, "WebhookTaskDueIndex"],
+        [159, "GuestShareLookupIndex"],
+        [160, "RunUpdatedEventIndex"],
+        [161, "WorkflowRunsByWorkflowIndex"],
+        [162, "WorkflowExpiryIndexes"],
+        [163, "WorkflowRunningStepIndex"],
+        [164, "FreshContextRunIndex"],
+        [165, "WorkflowRunsParentWaitIndex"],
+        [166, "LiveRunForkIndex"],
+        [167, "ProjectSettledThreadsIndex"],
+        [168, "TimelineHistoryReadIndexes"],
       ]);
       assert.deepStrictEqual(yield* runMigrations(), []);
 

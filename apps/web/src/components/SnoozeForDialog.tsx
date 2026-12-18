@@ -3,10 +3,9 @@ import {
   resolveSnoozeForDefault,
   type SnoozeDurationUnit,
 } from "@t3tools/client-runtime/state/thread-settled";
-import { useGT } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 import { type FormEvent, useState, useSyncExternalStore } from "react";
 
-import { m } from "../i18n/messages";
 import {
   closeSnoozeForDialog,
   readSnoozeForDialogState,
@@ -53,6 +52,7 @@ function SnoozeForForm(props: {
   const [amount, setAmount] = useState<number | null>(2);
   const [unit, setUnit] = useState<SnoozeDurationUnit>("hours");
   const [error, setError] = useState<string | null>(null);
+  const m = useMessages();
 
   const durationUnits: ReadonlyArray<{ readonly id: SnoozeDurationUnit; readonly label: string }> =
     [

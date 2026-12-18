@@ -1,6 +1,6 @@
 import type { EnvironmentId } from "@t3tools/contracts";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
-import { msg } from "gt-react";
+import { mSource, msg } from "gt-react";
 import {
   pickSnoozePreset as pickSharedSnoozePreset,
   resolveSnoozePresets as resolveSharedSnoozePresets,
@@ -9,7 +9,7 @@ import {
   type SnoozePreset,
 } from "@t3tools/client-runtime/state/thread-settled";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import { getFormattingLocale } from "../i18n/runtime";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { serverEnvironment } from "../state/server";
@@ -58,7 +58,7 @@ function matchesLocalParts(
 export function parseSnoozeForInput(
   input: string,
   options: { readonly now: Date },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): SnoozeForInputResult {
   const match = /^(\d{4,})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(input);
   if (!match) return { ok: false, error: resolve(msg("Choose a valid date and time.")) };
@@ -101,7 +101,7 @@ export function resolveSnoozePresets(
   now: Date,
   timestampFormat: TimestampFormat,
   environmentId: EnvironmentId,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ReadonlyArray<SnoozePreset> {
   return resolveSharedSnoozePresets(now, snoozeOptions(timestampFormat, environmentId), resolve);
 }
@@ -112,7 +112,7 @@ export function pickSnoozePreset(
   id: string,
   timestampFormat: TimestampFormat,
   environmentId: EnvironmentId,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): SnoozePreset | undefined {
   const picked = pickSharedSnoozePreset({
     shown,
@@ -150,7 +150,7 @@ function snoozeOptions(timestampFormat: TimestampFormat, environmentId: Environm
  */
 export function customSnoozePreset(
   snoozedUntil: string,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): SnoozePreset {
   return { id: "hour", label: resolve(msg("Until")), whenLabel: "", snoozedUntil };
 }

@@ -13,6 +13,7 @@ import { useOwnerWindow } from "../../lib/ownerWindow";
 import { useUiStateStore } from "../../uiStateStore";
 import { environmentThreadShells, threadEnvironment } from "../../state/threads";
 import { observeThreadCompletionReadability } from "../ChatView.logic";
+import { threadOpens } from "~/state/threadOpens";
 
 // A selected route is not necessarily being read: a hidden or unfocused window
 // leaves the thread's completion unread until the user comes back to it.
@@ -55,6 +56,7 @@ function threadVisitTrackerFor(view: Window) {
   };
   const isReadable = () => isDocumentReadable(view);
   const tracker = createThreadVisitTracker({
+    threadOpens,
     threadShellAtom: (ref) => wakeAwareVisitShell(threadKey(ref)),
     sessionGenerationAtom: environmentCatalog.sessionGenerationAtom,
     visit: threadEnvironment.visit,

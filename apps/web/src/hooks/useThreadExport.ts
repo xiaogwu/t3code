@@ -3,10 +3,10 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
-import { m } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import { downloadTextFile } from "../proposedPlan";
 import { orchestrationEnvironment } from "../state/orchestration";
 import { useAtomCommand } from "../state/use-atom-command";
@@ -14,7 +14,7 @@ import { buildThreadExportHtml, printHtmlDocument, shareThreadFile } from "../th
 
 export type ThreadExportFormat = "markdown" | "html" | "pdf" | "share";
 
-function failureToast(title: string, error: unknown) {
+function failureToast(title: string, error: unknown, m: MessageResolver) {
   toastManager.add(
     stackedThreadToast({
       type: "error",
@@ -31,6 +31,7 @@ function failureToast(title: string, error: unknown) {
  * Share hands the Markdown file to the system share sheet.
  */
 export function useThreadExport() {
+  const m = useMessages();
   const exportThreadCommand = useAtomCommand(orchestrationEnvironment.exportThread, {
     reportFailure: false,
   });
@@ -42,7 +43,7 @@ export function useThreadExport() {
     });
     if (result._tag === "Failure") {
       if (!isAtomCommandInterrupted(result)) {
-        failureToast(m(msg("Could not export thread")), squashAtomCommandFailure(result));
+        failureToast(m(msg("Could not export thread")), squashAtomCommandFailure(result), m);
       }
       return;
     }
@@ -66,13 +67,13 @@ export function useThreadExport() {
             onClick: () => {
               toastManager.close(id);
               void shareThreadFile(payload).catch((error) =>
-                failureToast(m(msg("Could not share thread")), error),
+                failureToast(m(msg("Could not share thread")), error, m),
               );
             },
           },
         });
       } catch (error) {
-        failureToast(m(msg("Could not share thread")), error);
+        failureToast(m(msg("Could not share thread")), error, m);
       }
       return;
     }
@@ -99,7 +100,7 @@ export function useThreadExport() {
         });
       }
     } catch (error) {
-      failureToast(m(msg("Could not save PDF")), error);
+      failureToast(m(msg("Could not save PDF")), error, m);
     }
   };
 }

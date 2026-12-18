@@ -1,4 +1,5 @@
 import { EnvironmentId, MessageId, ThreadBookmarkId, ThreadId } from "@t3tools/contracts";
+import { createRef } from "react";
 import { describe, expect, it } from "vite-plus/test";
 
 import { render } from "../../../test/render";
@@ -42,9 +43,8 @@ function minimap(
     <div style={{ position: "relative", height: 300 }}>
       <TimelineMinimap
         hasPersistentGutter
+        ref={createRef()}
         hitStrip={{ left: 32, width: 40 }}
-        currentIndex={null}
-        atEnd={false}
         items={items}
         stripMap={stripMap}
         onWheel={() => {}}
