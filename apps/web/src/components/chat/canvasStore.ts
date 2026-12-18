@@ -7,7 +7,7 @@ import {
   resolveChatCanvasLayout,
   type ChatCanvasPreview,
 } from "./chatCanvasLayout";
-import { resolveThreadDetailsCardLayout } from "./threadDetailsCardLayout";
+import { resolveThreadDetailsCardLayout, THREAD_DETAILS_CARD_GAP } from "./threadDetailsCardLayout";
 
 interface CanvasEdges {
   readonly left: number;
@@ -252,6 +252,14 @@ export function resolveChatCanvasModel({
   };
 }
 
+// Chats center left of the card, so no card is a stand-in at the canvas edge (reserve 0) cleared
+// by the padding. The lane's end then sits `padding + reserve * laneShare` from the canvas end, a
+// line through both, so the lane never doubles back while the reserve moves one way.
+const laneShare = (measurements: ChatCanvasMeasurements) =>
+  1 -
+  (measurements.padding - DETAILS_CARD_CLEARANCE) /
+    (measurements.detailsCardWidth + THREAD_DETAILS_CARD_GAP);
+
 function layoutBesideCard(
   measurements: ChatCanvasMeasurements,
   width: number,
@@ -269,11 +277,11 @@ function layoutBesideCard(
       right: width - cardReserve + measurements.detailsCardWidth,
       bottom: 0,
     },
+    detailsCardClearance: measurements.padding - (1 - laneShare(measurements)) * cardReserve,
   });
 }
 
-// An open inline card's lane once the canvas settles at `width`. Without a card the reserve is
-// what leaves the chat its padding.
+// An open inline card's lane once the canvas settles at `width`.
 function settledCardLane(measurements: ChatCanvasMeasurements, width: number): CardLaneAnchor {
   const card = resolveThreadDetailsCardLayout({
     container: { width, height: measurements.height },
@@ -282,7 +290,7 @@ function settledCardLane(measurements: ChatCanvasMeasurements, width: number): C
     frame: null,
     topInset: measurements.findBar?.bottom ?? 0,
   });
-  const cardReserve = card ? width - card.x : measurements.padding - DETAILS_CARD_CLEARANCE;
+  const cardReserve = card ? width - card.x : 0;
   return {
     width,
     cardReserve,
@@ -291,9 +299,9 @@ function settledCardLane(measurements: ChatCanvasMeasurements, width: number): C
 }
 
 // The lane across a panel transition. The reserve is a line over the canvas width, clamped
-// between both ends' reserves. Where the canvas grows by more than the reserve does, the line
-// follows the canvas edge from the wide end, so the chat stands still while a panel slides past
-// it. The chat's left edge never passes the further of both ends, so it moves one way only.
+// between both ends' reserves. Where the canvas grows by more than the lane's end does, the line
+// holds the lane's end where the wide end has it, so the chat stands still while a panel slides
+// past it. The chat's left edge never passes the further of both ends, so it moves one way only.
 function waitingCardLane(measurements: ChatCanvasMeasurements) {
   const { transition, width } = measurements;
   const to = settledCardLane(measurements, transition?.endWidth ?? width);
@@ -304,7 +312,7 @@ function waitingCardLane(measurements: ChatCanvasMeasurements) {
       ? 0
       : (wide.cardReserve - narrow.cardReserve) / (wide.width - narrow.width);
   const anchor = from.width === to.width ? to : wide;
-  const slope = rise > 0 ? Math.max(1, rise) : rise;
+  const slope = rise > 0 ? Math.max(1 / laneShare(measurements), rise) : rise;
   const min = rise === 0 ? to.cardReserve : Math.min(from.cardReserve, to.cardReserve);
   const max = rise === 0 ? to.cardReserve : Math.max(from.cardReserve, to.cardReserve);
   const cardReserve = Math.min(
@@ -368,8 +376,8 @@ function reserveWaitingCardLane(
       },
     },
     // resolveChatCanvasLayout's end inset beside the stand-in, for the live width: the chat stops
-    // at the card's clearance, a chat at full width is pushed off center by it, and its left edge
+    // at the stand-in's clearance, a chat at full width centers left of it, and its left edge
     // stays within maxChatLeft.
-    chatLaneInsetEnd: `max(0px, min(${lane.liveCardReserve} - ${padding - DETAILS_CARD_CLEARANCE}px, 2 * ${lane.liveCardReserve} + ${DETAILS_CARD_CLEARANCE * 2 + maxChatWidth}px - 100%), 100% - ${lane.maxChatLeft * 2 + maxChatWidth}px)`,
+    chatLaneInsetEnd: `max(0px, ${lane.liveCardReserve} * ${laneShare(measurements)}, min(${lane.liveCardReserve}, 100% - ${padding * 2 + maxChatWidth}px), 100% - ${lane.maxChatLeft * 2 + maxChatWidth}px)`,
   };
 }
