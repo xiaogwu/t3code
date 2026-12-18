@@ -235,11 +235,14 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
     });
   };
 
-  const clearSearch = () => {
-    cancelPreview();
+  const resetSearch = () => {
     setQuery("");
     setScrollActiveResult(true);
     setActiveResultIndex(0);
+  };
+  const clearSearch = () => {
+    cancelPreview();
+    resetSearch();
   };
   const cancelPreview = () => clearTimeout(previewTimerRef.current);
   const schedulePreview = (item: SettingsSearchItem) => {
@@ -262,7 +265,8 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
   };
 
   // The narrow nav collapses to an icon strip with no room for results.
-  if (isNarrow && isSearching && !compactSearchOpen) clearSearch();
+  // State only: the preview timer lives in a ref, which render must not touch.
+  if (isNarrow && isSearching && !compactSearchOpen) resetSearch();
   const handleSearchResultClick = (item: SettingsSearchItem) => {
     cancelPreview();
     setCompactSearchOpen(false);
