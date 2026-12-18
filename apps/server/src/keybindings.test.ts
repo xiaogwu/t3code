@@ -136,26 +136,26 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
         ]);
       }
 
-      assert.include(defaultsByCommand.get("thread.previous"), "mod+shift+[");
-      assert.include(defaultsByCommand.get("thread.next"), "mod+shift+]");
-      assert.include(defaultsByCommand.get("thread.readState.toggle"), "mod+alt+u");
-      assert.include(defaultsByCommand.get("thread.copyReference"), "mod+shift+c");
-      assert.include(defaultsByCommand.get("thread.settle"), "mod+shift+s");
-      assert.include(defaultsByCommand.get("thread.pin"), "mod+shift+p");
-      assert.include(defaultsByCommand.get("thread.jump.1"), "mod+1");
-      assert.include(defaultsByCommand.get("thread.jump.9"), "mod+9");
-      assert.include(defaultsByCommand.get("modelPicker.toggle"), "mod+shift+m");
-      assert.include(defaultsByCommand.get("themeEditor.toggle"), "mod+alt+shift+t");
-      assert.include(defaultsByCommand.get("filePicker.toggle"), "mod+p");
-      assert.include(defaultsByCommand.get("projectSearch.toggle"), "mod+shift+f");
-      assert.include(defaultsByCommand.get("sidebar.toggle"), "mod+b");
-      assert.include(defaultsByCommand.get("sidebar.version.toggle"), "mod+alt+b");
-      assert.include(defaultsByCommand.get("rightPanel.toggle"), "mod+shift+b");
+      assert.include(defaultsByCommand.get("thread.previous") ?? [], "mod+shift+[");
+      assert.include(defaultsByCommand.get("thread.next") ?? [], "mod+shift+]");
+      assert.include(defaultsByCommand.get("thread.readState.toggle") ?? [], "mod+alt+u");
+      assert.include(defaultsByCommand.get("thread.copyReference") ?? [], "mod+shift+c");
+      assert.include(defaultsByCommand.get("thread.settle") ?? [], "mod+shift+s");
+      assert.include(defaultsByCommand.get("thread.pin") ?? [], "mod+shift+p");
+      assert.include(defaultsByCommand.get("thread.jump.1") ?? [], "mod+1");
+      assert.include(defaultsByCommand.get("thread.jump.9") ?? [], "mod+9");
+      assert.include(defaultsByCommand.get("modelPicker.toggle") ?? [], "mod+shift+m");
+      assert.include(defaultsByCommand.get("themeEditor.toggle") ?? [], "mod+alt+shift+t");
+      assert.include(defaultsByCommand.get("filePicker.toggle") ?? [], "mod+p");
+      assert.include(defaultsByCommand.get("projectSearch.toggle") ?? [], "mod+shift+f");
+      assert.include(defaultsByCommand.get("sidebar.toggle") ?? [], "mod+b");
+      assert.include(defaultsByCommand.get("sidebar.version.toggle") ?? [], "mod+alt+b");
+      assert.include(defaultsByCommand.get("rightPanel.toggle") ?? [], "mod+shift+b");
       assert.isFalse(defaultsByCommand.has("rightPanel.toggleMaximized"));
-      assert.include(defaultsByCommand.get("rightPanel.close"), "mod+w");
-      assert.include(defaultsByCommand.get("terminal.splitVertical"), "mod+shift+d");
-      assert.include(defaultsByCommand.get("modelPicker.jump.1"), "mod+1");
-      assert.include(defaultsByCommand.get("modelPicker.jump.9"), "mod+9");
+      assert.include(defaultsByCommand.get("rightPanel.close") ?? [], "mod+w");
+      assert.include(defaultsByCommand.get("terminal.splitVertical") ?? [], "mod+shift+d");
+      assert.include(defaultsByCommand.get("modelPicker.jump.1") ?? [], "mod+1");
+      assert.include(defaultsByCommand.get("modelPicker.jump.9") ?? [], "mod+9");
     }),
   );
   it.effect("uses defaults in runtime when config is malformed without overriding file", () =>
