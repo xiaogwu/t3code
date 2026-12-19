@@ -386,6 +386,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
               <SidebarInput
                 ref={searchInputRef}
                 nativeInput
+                data-keep-focus-on-navigate=""
                 type="text"
                 value={query}
                 onChange={(event) => {
@@ -396,6 +397,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                 }}
                 onKeyDown={handleSearchKeyDown}
                 onFocus={() => setCompactSearchOpen(true)}
+                onBlur={cancelPreview}
                 placeholder={gt`Search`}
                 aria-label={gt`Search settings`}
                 role="combobox"

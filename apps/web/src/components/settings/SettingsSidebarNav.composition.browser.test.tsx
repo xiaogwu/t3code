@@ -1,7 +1,18 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+  useLocation,
+} from "@tanstack/react-router";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { act, render } from "../../../test/render";
+import { AppRouteModal } from "../AppRouteModal";
 import { SidebarProvider } from "../ui/sidebar";
+import { SettingsPageContainer, SettingsRow } from "./settingsLayout";
 import { SettingsSidebarNav } from "./SettingsSidebarNav";
 import { type SettingsSearchItem } from "./settingsSearch";
 
@@ -168,27 +179,102 @@ it("navigates from a section label in the compact search overlay and closes on b
   expect(documentEscapes).toBe(1);
 });
 
-it("previews the highlighted result on arrow keys without leaving the search", async () => {
-  setup([THEME_ITEM, { id: "theme-font", title: "Theme font", to: "/settings/chat" }]);
-  await using screen = await render(
-    <SidebarProvider defaultOpen>
-      <SettingsSidebarNav pathname="/settings/general" />
-    </SidebarProvider>,
-    { router: "/settings/general" },
-  );
+it("previews every highlighted result on arrow keys inside Settings without losing focus", async () => {
+  setup([
+    THEME_ITEM,
+    { id: "theme-font", title: "Theme font", to: "/settings/chat" },
+    { id: "theme-accent", title: "Theme accent", to: "/settings/appearance" },
+  ]);
+  function SettingsModalHarness() {
+    const pathname = useLocation({ select: (location) => location.pathname });
+    return (
+      <AppRouteModal label="Settings">
+        <div className="flex min-h-0 flex-1">
+          <SidebarProvider defaultOpen>
+            <SettingsSidebarNav pathname={pathname} />
+          </SidebarProvider>
+          <Outlet />
+        </div>
+      </AppRouteModal>
+    );
+  }
+  const rootRoute = createRootRoute({ component: SettingsModalHarness });
+  const router = createRouter({
+    routeTree: rootRoute.addChildren([
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/settings/general",
+        component: () => <SettingsPageContainer>{null}</SettingsPageContainer>,
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/settings/appearance",
+        component: () => (
+          <SettingsPageContainer>
+            <SettingsRow id="theme" title="Theme" />
+            <SettingsRow id="theme-accent" title="Theme accent" />
+          </SettingsPageContainer>
+        ),
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/settings/chat",
+        component: () => (
+          <SettingsPageContainer>
+            <SettingsRow id="theme-font" title="Theme font" />
+          </SettingsPageContainer>
+        ),
+      }),
+    ]),
+    history: createMemoryHistory({ initialEntries: ["/settings/general"] }),
+  });
+  await using _screen = await render(<RouterProvider router={router} />, { router: false });
   const search = page.getByRole("combobox", { name: "Search settings" });
   await search.fill("theme");
   await expect.element(page.getByRole("option", { name: /Theme font/ })).toBeVisible();
 
   await userEvent.keyboard("{ArrowDown}");
   await vi.waitFor(() => {
-    const location = screen.router?.state.location;
-    expect(location?.pathname).toBe("/settings/chat");
-    expect(location?.hash).toBe("theme-font");
-    expect(location?.state.settingsTargetFocus).toBe(false);
+    expect(router.state.location.pathname).toBe("/settings/chat");
+    expect(document.getElementById("theme-font")).toHaveClass("settings-search-target-pulse");
   });
   await expect.element(search).toHaveFocus();
   await expect.element(search).toHaveValue("theme");
+  await expect
+    .element(search)
+    .toHaveAttribute("aria-activedescendant", "settings-search-result-theme-font");
+
+  await userEvent.keyboard("{ArrowDown}");
+  await vi.waitFor(() => {
+    expect(router.state.location.pathname).toBe("/settings/appearance");
+    expect(document.getElementById("theme-accent")).toHaveClass("settings-search-target-pulse");
+  });
+  await expect.element(search).toHaveFocus();
+  await expect
+    .element(search)
+    .toHaveAttribute("aria-activedescendant", "settings-search-result-theme-accent");
+
+  // Wrap around to the first result on the same settings page.
+  await userEvent.keyboard("{ArrowDown}");
+  await vi.waitFor(() => {
+    expect(router.state.location.pathname).toBe("/settings/appearance");
+    expect(document.getElementById("theme")).toHaveClass("settings-search-target-pulse");
+  });
+  await expect.element(search).toHaveFocus();
+  await expect
+    .element(search)
+    .toHaveAttribute("aria-activedescendant", "settings-search-result-theme");
+
+  // ArrowUp steps back across routes too.
+  await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+  await vi.waitFor(() => {
+    expect(router.state.location.pathname).toBe("/settings/chat");
+    expect(document.getElementById("theme-font")).toHaveClass("settings-search-target-pulse");
+  });
+  await expect.element(search).toHaveFocus();
+  await expect
+    .element(search)
+    .toHaveAttribute("aria-activedescendant", "settings-search-result-theme-font");
   await expect
     .element(page.getByRole("listbox", { name: "Settings search results" }))
     .toBeVisible();
