@@ -1,5 +1,6 @@
 import "../../index.css";
 
+import { GTProvider } from "gt-react";
 import { act, useLayoutEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -42,9 +43,11 @@ function OpenCapture() {
 async function renderAutoHide(autoHide: boolean, defaultOpen: boolean) {
   await act(async () => {
     root.render(
-      <SidebarProvider autoHide={autoHide} defaultOpen={defaultOpen}>
-        <OpenCapture />
-      </SidebarProvider>,
+      <GTProvider>
+        <SidebarProvider autoHide={autoHide} defaultOpen={defaultOpen}>
+          <OpenCapture />
+        </SidebarProvider>
+      </GTProvider>,
     );
   });
 }
