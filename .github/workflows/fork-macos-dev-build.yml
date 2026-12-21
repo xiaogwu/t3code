@@ -1,7 +1,8 @@
-# Fork-only: builds the (DEV) macOS app from `integration-v2` on GitHub-hosted
-# runners. Upstream's workflows target Blacksmith runners, which this fork has
-# no access to, so they queue forever here. This one uses `macos-26` (arm64),
-# free for public repositories.
+# Fork-only: builds the (DEV) macOS app from `integration-v2` on Sean's Mac mini,
+# a self-hosted runner labelled `t3-fork-mac`. Upstream's workflows target
+# Blacksmith runners, which this fork has no access to. GitHub's free `macos-26`
+# runners routinely never picked the job up at US midday. If the mini is offline
+# the job queues instead of falling back to a hosted runner.
 #
 # The zip comes out unsigned. Signing stays on the Mac so the keychain's
 # "Always Allow" survives rebuilds; `upgrade-integration.sh --v2 --from-ci`
@@ -24,7 +25,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: [self-hosted, macOS, ARM64, t3-fork-mac]
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
