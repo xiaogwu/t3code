@@ -34,23 +34,30 @@ function bookmark(id: string): TimelineMinimapItem {
   };
 }
 
-// The rail is capped at 4rem in a 300px parent, so it holds only a dozen or so strips.
+// The rail portals into the scroller; capped at 4rem in a 300px one, it holds a dozen or so strips.
+function scrollHost() {
+  const node = document.createElement("div");
+  node.style.position = "relative";
+  node.style.height = "300px";
+  document.body.append(node);
+  return { node, [Symbol.dispose]: () => node.remove() };
+}
+
 function minimap(
   items: ReadonlyArray<TimelineMinimapItem>,
   stripMap: Map<string, HTMLSpanElement>,
+  scrollNode: HTMLElement,
 ) {
   return (
-    <div style={{ position: "relative", height: 300 }}>
-      <TimelineMinimap
-        hasPersistentGutter
-        ref={createRef()}
-        hitStrip={{ left: 32, width: 40 }}
-        items={items}
-        stripMap={stripMap}
-        onWheel={() => {}}
-        onSelect={() => {}}
-      />
-    </div>
+    <TimelineMinimap
+      scrollNode={scrollNode}
+      hasPersistentGutter
+      ref={createRef()}
+      hitStrip={{ left: 32, width: 40 }}
+      items={items}
+      stripMap={stripMap}
+      onSelect={() => {}}
+    />
   );
 }
 
@@ -62,8 +69,9 @@ describe("TimelineMinimap bookmark strips", () => {
   it("styles a bookmark's own strip as a bookmark and prompts as prompts", async () => {
     const items = [prompt("p1"), bookmark("b1"), prompt("p2")];
     const stripMap = new Map<string, HTMLSpanElement>();
-    await using screen = await render(minimap(items, stripMap));
-    const strips = stripsIn(screen.container);
+    using host = scrollHost();
+    await using _screen = await render(minimap(items, stripMap, host.node));
+    const strips = stripsIn(host.node);
 
     expect(strips.map((strip) => strip.dataset.minimapStripKind)).toEqual([
       "prompt",
@@ -80,8 +88,9 @@ describe("TimelineMinimap bookmark strips", () => {
       ...Array.from({ length: 20 }, (_, index) => prompt(`c${index}`)),
     ];
     const stripMap = new Map<string, HTMLSpanElement>();
-    await using screen = await render(minimap(items, stripMap));
-    const strips = stripsIn(screen.container);
+    using host = scrollHost();
+    await using _screen = await render(minimap(items, stripMap, host.node));
+    const strips = stripsIn(host.node);
 
     expect(strips.length).toBeLessThan(items.length);
     const bookmarkStrip = stripMap.get("b1");
