@@ -855,7 +855,7 @@ function mountThreadMenu(overrides: Partial<EnvironmentThreadShell>) {
   vi.mocked(useQuietThreadShells).mockReturnValue([thread]);
   vi.mocked(useThreadRouteTarget).mockReturnValue({ kind: "server", threadRef });
   // A loaded server config is what enables the snooze entries.
-  vi.mocked(readEnvironmentServerConfigLoaded).mockReturnValue(true);
+  vi.mocked(useServerConfigEnvironmentIds).mockReturnValue(new Set([activeProject.environmentId]));
   vi.mocked(useHandleNewThread).mockReturnValue({
     activeDraftThread: null,
     activeThread: null,
