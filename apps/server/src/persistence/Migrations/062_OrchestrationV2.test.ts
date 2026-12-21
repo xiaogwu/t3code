@@ -15,7 +15,7 @@ layer("062_OrchestrationV2", (it) => {
     Effect.sync(() => {
       assert.deepStrictEqual(
         migrationEntries.map(([id]) => id),
-        Array.from({ length: 168 }, (_, index) => index + 1),
+        Array.from({ length: 180 }, (_, index) => index + 1),
       );
     }),
   );
@@ -134,6 +134,18 @@ layer("062_OrchestrationV2", (it) => {
         [166, "LiveRunForkIndex"],
         [167, "ProjectSettledThreadsIndex"],
         [168, "TimelineHistoryReadIndexes"],
+        [169, "LegacyCommandReceiptsIndex"],
+        [170, "ThreadMessageCjkSearch"],
+        [171, "ProviderThreadNativeIdIndex"],
+        [172, "ProviderTurnUsageIndex"],
+        [173, "PendingMergeBackTransferIndex"],
+        [174, "RemoteDelegatedTaskIndex"],
+        [175, "TurnPlanningIndexes"],
+        [176, "LiveWindowReadIndexes"],
+        [177, "TaskFolderBaseBranch"],
+        [178, "DeletedThreadWorktreeIndex"],
+        [179, "PullRequestWatchCandidateIndex"],
+        [180, "RemoteResultIndex"],
       ]);
       assert.deepStrictEqual(yield* runMigrations(), []);
 

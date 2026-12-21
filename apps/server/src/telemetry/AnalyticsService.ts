@@ -160,8 +160,8 @@ export const make = Effect.gen(function* () {
   // A managed policy can switch analytics off over the environment, never on.
   const policyAllows =
     ManagedPolicy.deniedBy(yield* ManagedPolicy.ManagedPolicy, "telemetry") === undefined;
-  // A cached PATH does not establish consent from the current login shell; defer latching
-  // off while desktop shell discovery is still pending unless explicitly disabled.
+  // The desktop's startup preference can come from the previous login shell's cache; defer
+  // latching off while desktop shell discovery is still pending unless explicitly disabled.
   const telemetryEnabled = Effect.suspend(() => {
     if (!policyAllows || isDoNotTrackSet(hostEnvironment) || explicitlyDisabledAtStartup)
       return Effect.succeed(false);

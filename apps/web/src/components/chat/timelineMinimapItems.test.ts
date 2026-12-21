@@ -9,6 +9,7 @@ import {
 import type { MessagesTimelineRow } from "./MessagesTimeline.logic";
 import {
   deriveTimelineMinimapItems,
+  markdownPlainText,
   resolveTimelineMinimapPreview,
   type TimelineMinimapItem,
 } from "./timelineMinimapItems";
@@ -184,6 +185,7 @@ describe("resolveTimelineMinimapPreview", () => {
     });
     expect(preview?.userText).toBe("Run the tests first.");
     expect(preview?.assistantText).toBe("Done. The cache is cold. [!TIP] Keep this.");
+    expect(markdownPlainText("> \\[!NOTE\\]\n> Literal.")).toBe("[!NOTE] Literal.");
   });
   it("runs the text inside inline HTML together, as the reply shows it", () => {
     const preview = previewPrompt({
@@ -261,5 +263,27 @@ describe("resolveTimelineMinimapPreview", () => {
       assistantText: "<dl><dt>Term</dt><dd><p>One.</p><p>Two.</p></dd></dl>",
     });
     expect(preview?.assistantText).toBe("Term One. Two.");
+  });
+
+  it("keeps task list markers, as copied text does", () => {
+    const preview = previewPrompt({
+      id: "turn-1",
+      rowIndex: 0,
+      userText: "- [x] Ship it\n- [ ] Tell people",
+      assistantText: "- [x] Tests\n\n- [ ] Docs",
+    });
+    expect(preview?.userText).toBe("[x] Ship it [ ] Tell people");
+    expect(preview?.assistantText).toBe("[x] Tests [ ] Docs");
+  });
+
+  it("keeps adjacent badge labels apart, linked or not", () => {
+    const preview = previewPrompt({
+      id: "turn-1",
+      rowIndex: 0,
+      userText: null,
+      assistantText:
+        "[![build](https://x/b.svg)](https://x/ci)[![coverage](https://x/c.svg)](https://x/cov)![](https://x/e.svg)![license](https://x/l.svg)",
+    });
+    expect(preview?.assistantText).toBe("build coverage license");
   });
 });

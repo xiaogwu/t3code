@@ -11,6 +11,7 @@ import {
   readEnvironmentFromLoginShell,
   readEnvironmentFromLoginShellAsync,
   readPathFromLaunchctl,
+  readUserLoginShell,
   resolveWindowsEnvironment,
   setWindowsPath,
   type ShellEnvironmentAsyncReader,
@@ -64,6 +65,11 @@ export const PosixShellProbeExecFile = Context.Reference<PosixShellProbeExecFile
   {
     defaultValue: () => NodeChildProcess.execFileSync,
   },
+);
+
+export const PosixAccountShell = Context.Reference<() => string | undefined>(
+  "t3/os-jank/PosixAccountShell",
+  { defaultValue: () => readUserLoginShell },
 );
 
 function readSlowLoginShellEnvironment(
@@ -223,6 +229,16 @@ function hydratePosixHome(
   }
 }
 
+function hydratePosixShell(env: NodeJS.ProcessEnv, resolveShell: () => string | undefined): void {
+  if ((env.SHELL?.trim() ?? "").length > 0) return;
+
+  const shell = resolveShell();
+  // Service accounts use nologin/false as a login guard; terminals then fall back to bash.
+  if (shell && !/(?:^|\/)(?:nologin|false)$/.test(shell)) {
+    env.SHELL = shell;
+  }
+}
+
 /**
  * Resolves the server's PATH. Returns true when no login shell PATH is in hand
  * (the launch probe failed), so the caller should keep retrying in the background.
@@ -265,6 +281,14 @@ export const fixPath = Effect.fn("fixPath")(function* (options?: {
     Effect.catchDefect((defect) =>
       Effect.sync(() => {
         logPathHydrationWarning("Failed to hydrate HOME from the user account.", defect);
+      }),
+    ),
+  );
+  const readAccountShell = yield* PosixAccountShell;
+  yield* Effect.sync(() => hydratePosixShell(env, readAccountShell)).pipe(
+    Effect.catchDefect((defect) =>
+      Effect.sync(() => {
+        logPathHydrationWarning("Failed to hydrate SHELL from the user account.", defect);
       }),
     ),
   );

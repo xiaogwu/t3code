@@ -1,4 +1,5 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import {
   foldSearchQuery,
   isMessagePhraseMatch,
@@ -44,7 +45,7 @@ import { filterFilesystemBrowseEntries } from "@t3tools/client-runtime/state/fil
 import { type ReactNode } from "react";
 import { mSource, msg } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
-import { formatRelativeTimeLabel } from "../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { type Project, type SidebarThreadSummary, type Thread } from "../types";
 
 export const RECENT_THREAD_LIMIT = 12;
@@ -532,6 +533,7 @@ export type BuildThreadActionItemsThread = Pick<
   | "environmentId"
   | "id"
   | "lineage"
+  | "latestRun"
   | "latestUserMessageAt"
   | "modelSelection"
   | "projectId"
@@ -658,8 +660,7 @@ export function buildThreadActionItems<TThread extends BuildThreadActionItemsThr
         timestamp: formatRelativeTimeLabel(
           input.archived
             ? (thread.archivedAt ?? thread.createdAt)
-            : (thread.latestUserMessageAt ?? thread.updatedAt ?? thread.createdAt),
-          undefined,
+            : (resolveThreadActivityTimestamp(thread) ?? thread.createdAt),
           resolve,
         ),
         icon: input.icon,

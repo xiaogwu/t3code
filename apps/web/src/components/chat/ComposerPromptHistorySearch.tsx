@@ -4,7 +4,7 @@ import { SearchIcon, XIcon } from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
 
 import { type PromptHistoryEntry } from "../../promptHistoryStore";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { Button } from "../ui/button";
 import { Command, CommandGroup, CommandItem, CommandList } from "../ui/command";
 import { Input } from "../ui/input";
@@ -161,7 +161,7 @@ export const ComposerPromptHistorySearch = memo(function ComposerPromptHistorySe
                     {historyEntrySnippet(entry.text)}
                   </span>
                   <span className="shrink-0 text-[10px] text-secondary-label max-sm:hidden">
-                    {formatRelativeTimeLabel(entry.createdAt)}
+                    {formatRelativeTimeLabel(entry.createdAt, m)}
                   </span>
                 </CommandItem>
               ))
