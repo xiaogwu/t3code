@@ -50,6 +50,7 @@
     "enableProviderUpdateChecks": { "value": true, "locked": true },
     "environmentIcon": { "value": null, "locked": true },
     "environmentName": { "value": "", "locked": true },
+    "externalTerminal": { "value": "automatic", "locked": true },
     "fallbackModelSelection": { "value": null, "locked": true },
     "fastWorktreeCheckout": { "value": false, "locked": true },
     "favorites": { "value": null, "locked": true },
@@ -123,6 +124,7 @@
       },
       "locked": true
     },
+    "textGenerationFallbackModelSelections": { "value": [], "locked": true },
     "textGenerationModelSelection": {
       "value": {
         "instanceId": "codex",
@@ -134,6 +136,22 @@
     "textGenerators": { "value": {}, "locked": true },
     "threadGroupsEnabled": { "value": false, "locked": true },
     "threadTitleInstructions": { "value": "", "locked": true },
+    "titlePolicy": {
+      "value": {
+        "version": 1,
+        "enabled": true,
+        "defaults": {
+          "maxCharacters": 50,
+          "refreshEveryTurns": 4,
+          "renameOnGoalChange": true,
+          "preserveManualTitles": true
+        },
+        "rules": [],
+        "suggestions": [],
+        "examples": []
+      },
+      "locked": true
+    },
     "usageHistoryRetentionDays": { "value": 92, "locked": true },
     "usageLimitSources": { "value": {}, "locked": true },
     "usageModelAliases": { "value": {}, "locked": true },
