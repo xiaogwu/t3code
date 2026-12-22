@@ -1,20 +1,27 @@
-# Fork-only: builds the (DEV) macOS app from `integration-v2` on Sean's Mac mini,
-# a self-hosted runner labelled `t3-fork-mac`. Upstream's workflows target
-# Blacksmith runners, which this fork has no access to. GitHub's free `macos-26`
-# runners routinely never picked the job up at US midday. If the mini is offline
-# the job queues instead of falling back to a hosted runner.
+# Fork-only: builds the (DEV) macOS app from `integration-v2` on Sean's own Macs,
+# self-hosted runners. Upstream's workflows target Blacksmith runners, which this
+# fork has no access to, and GitHub's free `macos-26` runners routinely never
+# picked the job up at US midday. A push runs on the Mac mini (`t3-fork-mac`).
+# If the mini never picks it up, upgrade-integration.sh dispatches this workflow
+# by hand with runner_label=t3-fork-m1 (the M1 MacBook Pro), and only then falls
+# back to a local build. A queued job never moves to a hosted runner.
 #
 # The zip comes out unsigned. Signing stays on the Mac so the keychain's
-# "Always Allow" survives rebuilds; `upgrade-integration.sh --v2 --from-ci`
+# "Always Allow" survives rebuilds; `upgrade-integration.sh --v2`
 # downloads it, and `v2-test-build.sh` signs and stages it as the v2 test app.
-# A schedule or workflow_dispatch trigger only works from the default branch,
-# and `main` mirrors upstream, so pushes are the trigger. `integration` stays
-# listed so the build keeps running once v2 takes over that branch name.
+# Pushes are the normal trigger; workflow_dispatch works because
+# integration-v2 is the repo's default branch.
 name: Fork macOS DEV build
 
 on:
   push:
     branches: [integration, integration-v2]
+  workflow_dispatch:
+    inputs:
+      runner_label:
+        description: Runner to build on (t3-fork-mac or t3-fork-m1)
+        type: string
+        default: t3-fork-mac
 
 concurrency:
   group: fork-macos-dev-build-${{ github.ref_name }}
@@ -25,7 +32,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: [self-hosted, macOS, ARM64, t3-fork-mac]
+    runs-on: [self-hosted, macOS, ARM64, "${{ inputs.runner_label || 't3-fork-mac' }}"]
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
