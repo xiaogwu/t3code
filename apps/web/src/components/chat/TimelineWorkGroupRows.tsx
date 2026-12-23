@@ -537,6 +537,7 @@ export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind:
         )
       }
       active={live}
+      shimmer={live}
     />
   );
   const { groupId } = row;
@@ -561,6 +562,7 @@ function LiveActivityRow({
   toolIcon,
   failed = false,
   active = false,
+  shimmer = false,
 }: {
   label: ReactNode;
   /** The direction of a label the agent wrote. */
@@ -571,8 +573,10 @@ function LiveActivityRow({
   toolIcon?: ToolActivityIcon | undefined;
   failed?: boolean;
   active?: boolean;
+  shimmer?: boolean;
 }) {
   const animated = active && !failed;
+  const showShimmer = animated && shimmer;
   return (
     <div
       ref={animated ? observeVisibleAnimation : undefined}
@@ -586,8 +590,9 @@ function LiveActivityRow({
         toolIcon={toolIcon}
         failed={failed}
         announceFailure={failed}
+        active={animated && !shimmer}
       />
-      {animated ? (
+      {showShimmer ? (
         <ActivityShimmerOverlay>
           <LiveActivityContent
             label={label}
@@ -611,6 +616,7 @@ function LiveActivityContent({
   toolIcon,
   failed = false,
   announceFailure = false,
+  active = false,
   highlighted = false,
 }: {
   label: ReactNode;
@@ -620,6 +626,7 @@ function LiveActivityContent({
   toolIcon?: ToolActivityIcon | undefined;
   failed?: boolean;
   announceFailure?: boolean;
+  active?: boolean;
   highlighted?: boolean;
 }) {
   const gt = useGT();
@@ -656,8 +663,18 @@ function LiveActivityContent({
         ) : null
       }
       label={
-        <span className={cn("block truncate", highlighted && "text-foreground")} dir={dir}>
+        <span
+          className={cn(
+            "block truncate",
+            highlighted && "text-foreground",
+            active && "live-tool-shine relative",
+          )}
+          dir={dir}
+        >
           {label}
+          {active ? (
+            <ActivityShimmerOverlay className="truncate">{label}</ActivityShimmerOverlay>
+          ) : null}
         </span>
       }
       trailing={
