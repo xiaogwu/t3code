@@ -6,12 +6,17 @@ import {
   type SearchMatchHint,
   type SearchRange,
 } from "@t3tools/shared/paletteSearch";
-import { textDirection } from "~/textDirection";
+import { cn } from "~/lib/utils";
+import { markdownProseDirection, textDirection } from "~/textDirection";
 
 /** `text` with each range in semibold foreground. */
-function HighlightedSearchText(props: { text: string; ranges: ReadonlyArray<SearchRange> }) {
+function HighlightedSearchText(props: {
+  text: string;
+  ranges: ReadonlyArray<SearchRange>;
+  direction: ReturnType<typeof textDirection>;
+}) {
   return (
-    <bdi dir={textDirection(props.text)}>
+    <bdi className="min-w-0 truncate" dir={props.direction}>
       {splitSearchText(props.text, props.ranges).map((part) =>
         part.highlighted ? (
           <mark className="bg-transparent font-semibold text-foreground" key={part.start}>
@@ -30,11 +35,15 @@ export function SearchMatchHintLine(props: { hint: SearchMatchHint }) {
   const gt = useGT();
   const messages = useMessages();
   return (
-    <span className="truncate text-xs text-muted-foreground/85">
-      <span className="text-muted-foreground/70">
+    <span className="flex min-w-0 gap-1 text-xs text-muted-foreground/85">
+      <span className="shrink-0 text-muted-foreground/70">
         {gt`${{ label: searchMatchHintLabel(props.hint.field, messages) }}:`}
-      </span>{" "}
-      <HighlightedSearchText text={props.hint.text} ranges={props.hint.ranges} />
+      </span>
+      <HighlightedSearchText
+        text={props.hint.text}
+        ranges={props.hint.ranges}
+        direction={textDirection(props.hint.text)}
+      />
     </span>
   );
 }
@@ -45,7 +54,8 @@ export interface ThreadSearchMatch {
   readonly query: string;
 }
 
-export const THREAD_SEARCH_MATCH_EXCERPT_CLASS = "truncate text-xs text-muted-foreground/85";
+export const THREAD_SEARCH_MATCH_EXCERPT_CLASS =
+  "flex min-w-0 gap-1 text-xs text-muted-foreground/85";
 
 /**
  * The speaker label and highlighted snippet, without a wrapper. Callers that
@@ -56,12 +66,13 @@ export function ThreadSearchMatchContent(props: { match: ThreadSearchMatch }) {
   const isUser = props.match.source === "user";
   return (
     <>
-      <span className={isUser ? "text-info-foreground" : "text-success-foreground"}>
+      <span className={cn("shrink-0", isUser ? "text-info-foreground" : "text-success-foreground")}>
         {isUser ? <T>You:</T> : <T>Agent:</T>}
-      </span>{" "}
+      </span>
       <HighlightedSearchText
         text={props.match.snippet}
         ranges={findSearchTokenRanges(props.match.snippet, props.match.query)}
+        direction={markdownProseDirection(props.match.snippet)}
       />
     </>
   );

@@ -554,6 +554,23 @@ export const migrationEntries = [
     () => import("./Migrations/179_PullRequestWatchCandidateIndex.ts"),
   ],
   [180, "RemoteResultIndex", () => import("./Migrations/180_RemoteResultIndex.ts")],
+  // Upstream ships these as 174-181.
+  [181, "DeletedThreadIndex", () => import("./Migrations/181_DeletedThreadIndex.ts")],
+  [182, "RunProviderInstanceIndex", () => import("./Migrations/182_RunProviderInstanceIndex.ts")],
+  [183, "WorkflowStepThreadIndexes", () => import("./Migrations/183_WorkflowStepThreadIndexes.ts")],
+  [
+    184,
+    "ProviderAutoUpdateReleases",
+    () => import("./Migrations/184_ProviderAutoUpdateReleases.ts"),
+  ],
+  [185, "ScheduledTaskCreatedFrom", () => import("./Migrations/185_ScheduledTaskCreatedFrom.ts")],
+  [186, "ContextHandoffWindowIndex", () => import("./Migrations/186_ContextHandoffWindowIndex.ts")],
+  [
+    187,
+    "ScopedMessageSearchThreadTriggers",
+    () => import("./Migrations/187_ScopedMessageSearchThreadTriggers.ts"),
+  ],
+  [188, "RefreshEscapeSearchText", () => import("./Migrations/188_RefreshEscapeSearchText.ts")],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);
@@ -561,7 +578,7 @@ export const migrationManifest = migrationEntries.map(([id, name]) => [id, name]
 // Startup screens warn before steps that scan or rewrite every turn item, event, or message.
 const LONG_MIGRATION_IDS: ReadonlySet<number> = new Set([
   67, 69, 71, 73, 75, 76, 79, 80, 88, 89, 92, 93, 95, 99, 101, 102, 106, 137, 140, 141, 146, 156,
-  160, 168, 170, 172, 175,
+  160, 168, 170, 172, 175, 188,
 ]);
 
 // The newest migration that can outlast the fixed 30-minute deadline of older service launchers on

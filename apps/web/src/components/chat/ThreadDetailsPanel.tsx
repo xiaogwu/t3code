@@ -212,9 +212,9 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
       {(density) => {
         // Section flags follow the rows that will render, so no empty section steals the divider rule.
         const show = {
-          environment: density === "full" && visible.environment,
-          workspace: density === "full" && visible.workspace,
-          openIn: density !== "essential" && visible.openIn && props.showOpenInPicker,
+          environment: visible.environment,
+          workspace: visible.workspace,
+          openIn: visible.openIn && props.showOpenInPicker,
           scripts: visible.scripts && props.activeProjectScripts !== undefined,
           export: visible.export && props.draftId === undefined,
           branch: offersGit && folderIsRepo && visible.branch,
@@ -384,10 +384,11 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
         return (
           <>
             <div className="group/details-items">
-              <ThreadDetailsBlocks order={order} blocks={blocks} density={density} />
+              <ThreadDetailsBlocks order={order} blocks={blocks} />
 
-              {/* Shown only when no section above has content, so an emptied card can be refilled. */}
-              <div className="p-2 group-has-[[data-thread-details-block]:not(:empty)]/details-items:hidden">
+              {/* Shown only when no section above has content, so an emptied card can be refilled.
+                  `:not(:empty)` instead of `>*` makes WebKit restyle the page for each added icon. */}
+              <div className="p-2 group-has-[[data-thread-details-block]>*]/details-items:hidden">
                 <ThreadDetailsControl
                   size="xs"
                   variant="ghost"

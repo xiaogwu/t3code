@@ -1,33 +1,60 @@
-import type { ManagedPolicySummary } from "@t3tools/contracts";
+import type { ManagedPolicySummary, TelemetryTier } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   nodeProcessRuntimeAttributes,
   processServiceInstanceId,
 } from "@t3tools/shared/observability";
-import { isRelayTracingEnabled } from "@t3tools/shared/otelEnvironment";
+import { chosenTelemetryTier, isRelayTracingEnabled } from "@t3tools/shared/otelEnvironment";
 import * as RelayTracing from "@t3tools/shared/relayTracing";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Stream from "effect/Stream";
 
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import { isTelemetryOptedIn, resolveRelayClientTracingConfig } from "./publicConfig.ts";
 
 /**
- * `false` unless the environment explicitly opted in and no managed policy opted out. Until the
- * desktop has read the login shell, a shell-profile preference is unknown, so tracing stays off.
+ * `false` unless the environment explicitly opted in (fork policy) and neither the saved
+ * telemetry tier nor a managed policy opted out. Until the desktop has read the login shell, a
+ * shell-profile preference is unknown, so tracing stays off.
  */
 export const allowedFor = (
   env: Readonly<Record<string, string | undefined>>,
   policy: ManagedPolicySummary | undefined,
+  configuredTier?: TelemetryTier,
 ) =>
   policy?.limits?.telemetry !== false &&
   env.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING !== "1" &&
   isTelemetryOptedIn(env) &&
-  isRelayTracingEnabled(env);
+  isRelayTracingEnabled(env, { configuredTier });
 
-/** Relay traces leave the machine for T3 Connect, so a policy with `telemetry: false` stops them. */
-export const relayLayer = (
+/** Gives `set` the saved tier now and after each settings change. Unreadable settings read `off`. */
+const followSavedTier = Effect.fn("RelayTracing.followSavedTier")(function* (
+  set: (tier: TelemetryTier) => void,
+) {
+  const settings = yield* ServerSettings.ServerSettingsService;
+  // Subscribed before the first read, so a change between the two is not lost.
+  const changes = yield* settings.subscribeChanges;
+  set(
+    yield* settings.getSettings.pipe(
+      Effect.map(chosenTelemetryTier),
+      Effect.orElseSucceed((): TelemetryTier => "off"),
+    ),
+  );
+  yield* Stream.runForEach(changes, (saved) => Effect.sync(() => set(chosenTelemetryTier(saved)))).pipe(
+    Effect.forkScoped,
+  );
+});
+
+/** For one-shot CLI commands, which run without the settings service. */
+const readSavedTier = (set: (tier: TelemetryTier) => void) =>
+  Effect.map(ServerSettings.readServerSettingsFromDisk, (saved) => set(chosenTelemetryTier(saved)));
+
+/** Relay traces leave the machine for T3 Connect, so a policy or the `off` tier stops them. */
+export const relayLayer = <E, R>(
   resource: Omit<RelayTracing.RelayClientTracingResource, "serviceInstanceId">,
+  savedTier: (set: (tier: TelemetryTier) => void) => Effect.Effect<void, E, R>,
   tracingConfig?: ReturnType<typeof resolveRelayClientTracingConfig>,
 ) =>
   Layer.unwrap(
@@ -41,26 +68,40 @@ export const relayLayer = (
           : resolveRelayClientTracingConfig(environment, undefined, {
               allowPendingShellDiscovery: true,
             });
+      let configuredTier: TelemetryTier = "off";
+      const consent = RelayTracing.makeConsent(() =>
+        allowedFor(environment, undefined, configuredTier),
+      );
+      yield* savedTier((tier) => {
+        configuredTier = tier;
+        consent.update();
+      });
       return RelayTracing.layer(
         ManagedPolicy.deniedBy(policy, "telemetry") === undefined ? resolvedConfig : null,
         // Never the operator's own `service.instance.id`: it names their machine for their receiver.
         { ...resource, serviceInstanceId: processServiceInstanceId() },
-        { isEnabled: () => allowedFor(environment, undefined) },
+        { consent },
       );
     }),
   );
 
-export const layerHeadlessRelayClient = relayLayer({
-  serviceName: "t3code-server",
-  runtime: "node",
-  attributes: nodeProcessRuntimeAttributes(),
-  client: "headless-cli",
-});
+export const layerHeadlessRelayClient = relayLayer(
+  {
+    serviceName: "t3code-server",
+    runtime: "node",
+    attributes: nodeProcessRuntimeAttributes(),
+    client: "headless-cli",
+  },
+  readSavedTier,
+);
 
-export const layerServerRelayBroker = relayLayer({
-  serviceName: "t3code-server",
-  runtime: "node",
-  attributes: nodeProcessRuntimeAttributes(),
-  client: "environment-server",
-  component: "relay-broker",
-});
+export const layerServerRelayBroker = relayLayer(
+  {
+    serviceName: "t3code-server",
+    runtime: "node",
+    attributes: nodeProcessRuntimeAttributes(),
+    client: "environment-server",
+    component: "relay-broker",
+  },
+  followSavedTier,
+);
