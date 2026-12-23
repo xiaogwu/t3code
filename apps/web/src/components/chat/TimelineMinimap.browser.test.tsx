@@ -61,7 +61,7 @@ function minimap(
   );
 }
 
-function stripsIn(container: HTMLElement) {
+function stripsIn(container: ParentNode = document) {
   return [...container.querySelectorAll<HTMLElement>("[data-minimap-strip]")];
 }
 
@@ -71,7 +71,7 @@ describe("TimelineMinimap bookmark strips", () => {
     const stripMap = new Map<string, HTMLSpanElement>();
     using host = scrollHost();
     await using _screen = await render(minimap(items, stripMap, host.node));
-    const strips = stripsIn(host.node);
+    const strips = stripsIn();
 
     expect(strips.map((strip) => strip.dataset.minimapStripKind)).toEqual([
       "prompt",
@@ -90,7 +90,7 @@ describe("TimelineMinimap bookmark strips", () => {
     const stripMap = new Map<string, HTMLSpanElement>();
     using host = scrollHost();
     await using _screen = await render(minimap(items, stripMap, host.node));
-    const strips = stripsIn(host.node);
+    const strips = stripsIn();
 
     expect(strips.length).toBeLessThan(items.length);
     const bookmarkStrip = stripMap.get("b1");

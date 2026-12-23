@@ -320,18 +320,23 @@ describe("CommandPalette current thread actions", () => {
       router: "/local/thread-test",
     });
 
-    openCommandPalette({ query: "" });
-    await expect.element(page.getByRole("option").first()).toBeVisible();
-    const titles = [...document.querySelectorAll("[role=option]")]
-      .map((option) => option.textContent ?? "")
-      .filter((text) => !text.includes("Settings ·"));
+    // The root list is virtualized, so search to bring each group into the rendered rows.
+    const titlesFor = async (query: string, first: string) => {
+      openCommandPalette({ query });
+      await expect.element(page.getByRole("option", { name: first }).first()).toBeVisible();
+      return [...document.querySelectorAll("[role=option]")]
+        .map((option) => option.textContent ?? "")
+        .filter((text) => !text.includes("Settings ·"));
+    };
 
-    expect(titles.filter((title, index) => titles.indexOf(title) !== index)).toEqual([]);
-    expect(titles.filter((title) => /^Reveal/.test(title))).toEqual(["Reveal Thread in Sidebar"]);
-    expect(titles.filter((title) => /^Export/.test(title))).toEqual([
+    const exports = await titlesFor("export thread", "Export thread as Markdown");
+    expect(exports.filter((title, index) => exports.indexOf(title) !== index)).toEqual([]);
+    expect(exports.filter((title) => /^Export/.test(title))).toEqual([
       "Export thread as Markdown",
       "Export thread as HTML",
       "Export thread as PDF",
     ]);
+    const reveals = await titlesFor("reveal", "Reveal Thread in Sidebar");
+    expect(reveals.filter((title) => /^Reveal/.test(title))).toEqual(["Reveal Thread in Sidebar"]);
   });
 });
