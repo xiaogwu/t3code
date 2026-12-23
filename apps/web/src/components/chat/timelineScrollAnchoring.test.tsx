@@ -155,7 +155,7 @@ describe("remembered timeline positions", () => {
         atEnd: false,
         rowCreatedAt: "2026-09-17T00:00:00.000Z",
         disclosures: {
-          runs: new Set([RunId.make("run-1")]),
+          runs: { expandedRunIds: new Set([RunId.make("run-1")]), autoExpandedRunId: null },
           workGroups: new Set(["group-1"]),
           attempts: new Set(),
           workGroupState: { scrollPositions: new Map(), expandedEntries: new Set() },
