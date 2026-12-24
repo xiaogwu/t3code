@@ -1,8 +1,5 @@
-import {
-  DEFAULT_SERVER_SETTINGS,
-  TitlePolicy,
-  type TitlePolicyPreviewResult,
-} from "@t3tools/contracts";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
+import { TitlePolicy, type TitlePolicyPreviewResult } from "@t3tools/contracts/titlePolicy";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

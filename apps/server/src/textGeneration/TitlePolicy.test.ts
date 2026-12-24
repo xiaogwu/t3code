@@ -1,4 +1,4 @@
-import { defaultTitlePolicy, type TitlePolicyRule } from "@t3tools/contracts";
+import { defaultTitlePolicy, type TitlePolicyRule } from "@t3tools/contracts/titlePolicy";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 

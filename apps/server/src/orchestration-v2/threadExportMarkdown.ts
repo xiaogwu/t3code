@@ -1,4 +1,5 @@
-import type { OrchestrationV2ProjectedTurnItem, ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
 import { renderAssistantCitationsAsText } from "@t3tools/shared/assistantCitations";
 import * as DateTime from "effect/DateTime";
 

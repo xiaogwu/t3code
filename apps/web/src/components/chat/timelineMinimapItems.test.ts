@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
-import { EnvironmentId, MessageId, ThreadBookmarkId, ThreadId } from "@t3tools/contracts";
-import type { AssistantThreadBookmark } from "@t3tools/contracts";
+import type { AssistantThreadBookmark } from "@t3tools/contracts/assistantCitations";
+import {
+  EnvironmentId,
+  MessageId,
+  ThreadBookmarkId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
 import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
 import {
   formatComposerContextReference,

@@ -5,7 +5,7 @@ import {
   snoozeForTimeError,
   type SnoozeDurationUnit,
 } from "@t3tools/client-runtime/state/thread-settled";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import { useGT, useMessages } from "gt-react-native";
 import { useCallback, useState } from "react";

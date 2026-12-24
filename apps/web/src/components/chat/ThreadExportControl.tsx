@@ -1,4 +1,5 @@
-import type { ResolvedKeybindingsConfig, ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
 import { useGT } from "gt-react";
 import { FileDownIcon } from "lucide-react";
 import { useRef } from "react";

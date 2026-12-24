@@ -3,10 +3,10 @@ import { assert, describe, it } from "@effect/vitest";
 import {
   EnvironmentId,
   MessageId,
-  ProviderInstanceId,
   ProviderSessionId,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as Duration from "effect/Duration";
@@ -417,6 +417,27 @@ describe("Regressions: Provider turn startup", () => {
         assert.equal(runs[0]?.status, "interrupted");
         assert.isNull(providerThreads[0]?.nativeThreadRef);
         assert.isEmpty(providerTurns);
+      }),
+    );
+  });
+
+  it.effect("[#63941] two Stops during the start keep the native session", () => {
+    const thread = Thread.ref("stopped-twice-during-start");
+    const stoppedStart = (text: string) => [
+      Story.when(Thread.send(thread, text)),
+      Story.call(Provider.startTurn, { threadId: thread }),
+      Story.when(Thread.stop(thread)),
+    ];
+    return Story.make({ name: "stopped-twice-during-start" })(
+      Story.runningTurn(thread, "Baseline"),
+      Story.emit(Provider.turnCompleted(thread)),
+      ...stoppedStart("First stopped"),
+      ...stoppedStart("Second stopped"),
+      Story.when(Thread.send(thread, "Continue here")),
+      Story.turnStarts(thread, /Continue here$/),
+      Story.projection(thread, ({ providerThreads, turnItems }) => {
+        assert.equal(providerThreads[0]?.nativeThreadRef?.nativeId, `native:codex:${thread}`);
+        assert.isFalse(turnItems.some((item) => item.type === "handoff"));
       }),
     );
   });

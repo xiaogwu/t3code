@@ -1,4 +1,4 @@
-import type { AssistantThreadBookmark } from "@t3tools/contracts";
+import type { AssistantThreadBookmark } from "@t3tools/contracts/assistantCitations";
 import { useGT } from "gt-react";
 import { XIcon } from "lucide-react";
 import { useState } from "react";

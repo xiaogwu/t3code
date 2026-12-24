@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { AssistantThreadBookmark } from "@t3tools/contracts";
+import type { AssistantThreadBookmark } from "@t3tools/contracts/assistantCitations";
 
 import { findOverlappingBookmark, orderThreadMarks } from "./threadBookmarks.logic";
 

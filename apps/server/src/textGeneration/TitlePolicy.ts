@@ -5,7 +5,7 @@
  *
  * @module textGeneration/TitlePolicy
  */
-import type { TitlePolicy, TitlePolicyRule } from "@t3tools/contracts";
+import type { TitlePolicy, TitlePolicyRule } from "@t3tools/contracts/titlePolicy";
 
 // Bounded, linear patterns only: no nested quantifiers over the same class,
 // so untrusted policy text (urlMatches) can't trigger backtracking blowup.

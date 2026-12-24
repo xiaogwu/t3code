@@ -1,5 +1,6 @@
 import { expect, it } from "@effect/vitest";
-import { ThreadId, type OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 
 import { renderThreadMarkdown, threadExportFileName } from "./threadExportMarkdown.ts";

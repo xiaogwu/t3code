@@ -1,7 +1,7 @@
 import {
   DEFAULT_SIDEBAR_PROJECT_SORT_ORDER,
   DEFAULT_SIDEBAR_V2_THREAD_SORT_ORDER,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 // The real preferences module pulls in Expo, which cannot load under the unit runner.

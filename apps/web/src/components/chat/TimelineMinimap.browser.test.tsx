@@ -1,4 +1,9 @@
-import { EnvironmentId, MessageId, ThreadBookmarkId, ThreadId } from "@t3tools/contracts";
+import {
+  EnvironmentId,
+  MessageId,
+  ThreadBookmarkId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
 import { createRef } from "react";
 import { describe, expect, it } from "vite-plus/test";
 

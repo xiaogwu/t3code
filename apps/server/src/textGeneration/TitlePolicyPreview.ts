@@ -4,7 +4,7 @@
  *
  * @module textGeneration/TitlePolicyPreview
  */
-import type { TitlePolicy, TitlePolicyPreviewResult } from "@t3tools/contracts";
+import type { TitlePolicy, TitlePolicyPreviewResult } from "@t3tools/contracts/titlePolicy";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 

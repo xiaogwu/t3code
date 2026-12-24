@@ -1,14 +1,12 @@
-import type {
-  EnvironmentId,
-  SidebarProjectGroupingMode,
-  SidebarV2ThreadSortOrder,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
+  type SidebarProjectGroupingMode,
+  type SidebarV2ThreadSortOrder,
   DEFAULT_SIDEBAR_PROJECT_SORT_ORDER,
   DEFAULT_SIDEBAR_V2_THREAD_SORT_ORDER,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { createContext, createElement, useContext, useState, type PropsWithChildren } from "react";
 
 import type { ThreadListFilters } from "../../persistence/mobile-preferences";

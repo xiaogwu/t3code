@@ -1,4 +1,5 @@
-import type { AssistantThreadBookmark, MessageId } from "@t3tools/contracts";
+import type { AssistantThreadBookmark } from "@t3tools/contracts/assistantCitations";
+import type { MessageId } from "@t3tools/contracts/baseSchemas";
 import {
   assistantCitationsToPlainText,
   collectAssistantCitations,

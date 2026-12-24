@@ -1,6 +1,6 @@
 import "~/index.css";
 
-import type { AssistantThreadBookmark } from "@t3tools/contracts";
+import type { AssistantThreadBookmark } from "@t3tools/contracts/assistantCitations";
 import { expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 

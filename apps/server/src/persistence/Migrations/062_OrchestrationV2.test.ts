@@ -15,7 +15,7 @@ layer("062_OrchestrationV2", (it) => {
     Effect.sync(() => {
       assert.deepStrictEqual(
         migrationEntries.map(([id]) => id),
-        Array.from({ length: 188 }, (_, index) => index + 1),
+        Array.from({ length: 189 }, (_, index) => index + 1),
       );
     }),
   );
@@ -154,6 +154,7 @@ layer("062_OrchestrationV2", (it) => {
         [186, "ContextHandoffWindowIndex"],
         [187, "ScopedMessageSearchThreadTriggers"],
         [188, "RefreshEscapeSearchText"],
+        [189, "WorkflowStepMessage"],
       ]);
       assert.deepStrictEqual(yield* runMigrations(), []);
 

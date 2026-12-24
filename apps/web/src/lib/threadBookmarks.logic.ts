@@ -1,4 +1,4 @@
-import type { AssistantThreadBookmark } from "@t3tools/contracts";
+import type { AssistantThreadBookmark } from "@t3tools/contracts/assistantCitations";
 
 /**
  * Finds the bookmark whose anchor overlaps the given selection, so the
