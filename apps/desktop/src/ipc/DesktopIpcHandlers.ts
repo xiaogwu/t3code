@@ -64,6 +64,7 @@ import {
   checkSystemPermission,
   pasteAsText,
   probeRemoteEditors,
+  flushLocalStorage,
   revealWindow,
   allowThreadPopout,
   revealThreadPopout,
@@ -75,7 +76,6 @@ import {
   setTheme,
   setDockIcon,
   syncHtmlFullscreen,
-  showContextMenu,
 } from "./methods/window.ts";
 import {
   acknowledgeSnapShot,
@@ -182,7 +182,6 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(exportThreadPdf);
   yield* ipc.handle(setTheme);
   yield* ipc.handle(setDockIcon);
-  yield* ipc.handle(showContextMenu);
   yield* ipc.handle(openExternal);
   yield* ipc.handle(readMedia);
   yield* ipc.handle(takeWslImagePaste);
@@ -195,6 +194,7 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(appleSpeechPrepare);
   yield* ipc.handle(appleSpeechTranscribe);
   yield* ipc.handle(pasteAsText);
+  yield* ipc.handle(flushLocalStorage);
   yield* ipc.handle(revealWindow);
   yield* ipc.handle(allowThreadPopout);
   yield* ipc.handle(revealThreadPopout);

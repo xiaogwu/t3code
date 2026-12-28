@@ -368,6 +368,12 @@ const make = Effect.gen(function* () {
           fallbackModelSelections: settings.textGenerationFallbackModelSelections,
           projectId: thread.projectId,
         });
+        if (result.declined) {
+          return settle({
+            status: "failed" as const,
+            message: "The model declined to write a title for this thread.",
+          });
+        }
         const generated = result.title.trim();
         if (generated === "New thread") {
           return settle({ status: "unchanged" as const });
