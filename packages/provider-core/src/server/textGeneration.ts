@@ -75,6 +75,8 @@ export interface ThreadTitleGenerationInput {
   projectTitle?: string | undefined;
   previousTitle?: string | undefined;
   forkSource?: ThreadTitleForkSource | undefined;
+  /** Titles of the existing threads the message names by chip, link, or id. */
+  referencedThreadTitles?: ReadonlyArray<string> | undefined;
   attachments?: ReadonlyArray<ChatAttachment> | undefined;
   /** Appended to the prompt: the user's title instructions and the title policy's rule guidance. */
   instructions?: string | undefined;

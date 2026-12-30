@@ -15,7 +15,7 @@ layer("062_OrchestrationV2", (it) => {
     Effect.sync(() => {
       assert.deepStrictEqual(
         migrationEntries.map(([id]) => id),
-        Array.from({ length: 197 }, (_, index) => index + 1),
+        Array.from({ length: 198 }, (_, index) => index + 1),
       );
     }),
   );
@@ -163,6 +163,7 @@ layer("062_OrchestrationV2", (it) => {
         [195, "RefreshMultilineInlineCodeSearchText"],
         [196, "SharedSessionSubagentIndexes"],
         [197, "LaunchNotices"],
+        [198, "SubagentThreadIndex"],
       ]);
       assert.deepStrictEqual(yield* runMigrations(), []);
 
