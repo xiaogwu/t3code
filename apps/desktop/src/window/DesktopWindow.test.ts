@@ -1163,6 +1163,9 @@ describe("DesktopWindow", () => {
         yield* Effect.gen(function* () {
           const desktopWindow = yield* DesktopWindow.DesktopWindow;
           yield* desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773"));
+          // Fork: the main window persists its bounds only after its first reveal.
+          fakeWindow.windowListeners.get("ready-to-show")?.();
+          yield* Effect.promise(() => Promise.resolve());
 
           fakeWindow.windowListeners.get("maximize")?.();
           getAllDisplays.mockReturnValue([display] as unknown as Electron.Display[]);

@@ -3145,17 +3145,22 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       target: target === "dmg" ? [target, "zip"] : [target],
       icon: "icon.icns",
       // Without an asset catalog, macOS 26 and newer draw some sizes of our .icns on a grey tile.
-      extraResources: [
-        {
-          from: path.join(
-            repoRoot,
-            "assets",
-            updateChannel === "nightly" ? "nightly" : "prod",
-            "Assets.car",
-          ),
-          to: "Assets.car",
-        },
-      ],
+      // Dev builds skip it: the catalog holds channel artwork and would hide the dev .icns.
+      ...(dev
+        ? {}
+        : {
+            extraResources: [
+              {
+                from: path.join(
+                  repoRoot,
+                  "assets",
+                  updateChannel === "nightly" ? "nightly" : "prod",
+                  "Assets.car",
+                ),
+                to: "Assets.car",
+              },
+            ],
+          }),
       category: "public.app-category.developer-tools",
       // Composed in one place because the dev marker below has to extend this
       // key rather than replace it: a spread of a second `extendInfo` would
@@ -3173,7 +3178,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       // treats the next official nightly as an upgrade and replaces the bundle
       // in place, silently reverting every local change.
       extendInfo: {
-        CFBundleIconName: "app-icon",
+        ...(dev ? {} : { CFBundleIconName: "app-icon" }),
         // macOS 26 offers Messages/Mail codes in every text field unless opted out.
         NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac: true,
         NSLocalNetworkUsageDescription:

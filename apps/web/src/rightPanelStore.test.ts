@@ -119,9 +119,12 @@ describe("rightPanelStore", () => {
       first.getState().openFile(refA, "src/a.ts");
       first.getState().closeSurface(refC, "file:src/shared.ts");
       second.getState().open(refB, "files");
+      // Fork (ui/sticky-panel-dismissal): closing thread C's last tab closes its panel, and the
+      // thread keeps that dismissal with no tabs instead of dropping its entry.
       expect(await saved()).toEqual({
         "thread-A": ["file:src/a.ts"],
         "thread-B": ["files"],
+        "thread-C": [],
       });
 
       // Both tabs on one thread: the last change wins.

@@ -1234,7 +1234,12 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         ...baseExtendInfo,
         LSEnvironment: { T3CODE_DESKTOP_DEV_BUILD: "1", T3CODE_DISABLE_AUTO_UPDATE: "1" },
       });
-      assert.deepStrictEqual((nightly.mac as Record<string, unknown>).extendInfo, baseExtendInfo);
+      assert.deepStrictEqual((nightly.mac as Record<string, unknown>).extendInfo, {
+        CFBundleIconName: "app-icon",
+        ...baseExtendInfo,
+      });
+      // The channel asset catalog would override the dev .icns on macOS 26.
+      assert.isUndefined((dev.mac as Record<string, unknown>).extraResources);
     }).pipe(Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} })))),
   );
 
