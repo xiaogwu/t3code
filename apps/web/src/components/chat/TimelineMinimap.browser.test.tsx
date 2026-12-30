@@ -61,6 +61,7 @@ function minimap(
       hitStrip={{ left: 32, width: 40 }}
       items={items}
       stripMap={stripMap}
+      onMarksRegroup={() => {}}
       onSelect={() => {}}
     />
   );
