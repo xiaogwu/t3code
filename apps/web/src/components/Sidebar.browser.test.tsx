@@ -25,7 +25,7 @@ import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { describe, expect, it, vi, type Mock } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi, type Mock } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { useState } from "react";
 
@@ -971,6 +971,11 @@ function shownItems(show: Mock) {
 }
 
 describe("sidebar thread menu actions", () => {
+  // Each test stubs the native menu; later tests need the real one back.
+  afterEach(() => {
+    vi.mocked(readLocalApi).mockReset();
+  });
+
   it("offers Mark read on a thread marked unread", async () => {
     using stack = new DisposableStack();
     const { thread, threadRef } = mountThreadMenu({
