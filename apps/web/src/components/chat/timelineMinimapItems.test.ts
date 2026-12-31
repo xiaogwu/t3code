@@ -21,8 +21,11 @@ import {
 
 type PromptMinimapItem = Extract<TimelineMinimapItem, { kind: "prompt" }>;
 
-function previewPrompt(item: Omit<PromptMinimapItem, "kind">): PromptMinimapItem | null {
-  const preview = resolveTimelineMinimapPreview({ kind: "prompt", ...item });
+function previewPrompt(
+  item: Omit<PromptMinimapItem, "kind">,
+  catalog?: Parameters<typeof resolveTimelineMinimapPreview>[1],
+): PromptMinimapItem | null {
+  const preview = resolveTimelineMinimapPreview({ kind: "prompt", ...item }, catalog);
   return preview?.kind === "prompt" ? preview : null;
 }
 
@@ -183,7 +186,7 @@ describe("resolveTimelineMinimapPreview", () => {
       catalogReads += 1;
       return (instanceId: string, model: string) => known.has(`${instanceId}/${model}`);
     };
-    const preview = resolveTimelineMinimapPreview(
+    const preview = previewPrompt(
       {
         id: "turn-1",
         rowIndex: 0,
@@ -198,7 +201,7 @@ describe("resolveTimelineMinimapPreview", () => {
     expect(preview?.assistantText).toBe("Ran “o1” and model:codex/o1-extra.");
     expect(catalogReads).toBe(2);
 
-    resolveTimelineMinimapPreview(
+    previewPrompt(
       { id: "turn-2", rowIndex: 1, userText: "# model:codex/o1", assistantText: "No mention." },
       catalog,
     );
@@ -209,7 +212,7 @@ describe("resolveTimelineMinimapPreview", () => {
       `${instanceId}/${model}` === "codex/o1";
     const cutAfterO1 = `${"Ask model:codex/o1 [Details](https://example.org/".padEnd(1_483, "a")}) model\\:codex/o1`;
     expect(cutAfterO1).toHaveLength(1_500);
-    const preview = resolveTimelineMinimapPreview(
+    const preview = previewPrompt(
       {
         id: "turn-1",
         rowIndex: 0,
@@ -223,7 +226,7 @@ describe("resolveTimelineMinimapPreview", () => {
     expect(preview?.assistantText).toMatch(/^Ask o1 first\. Then model:codex\/o1 a+$/);
 
     // A definition past the cut makes the bracketed text a link's label, which the message leaves as written.
-    const labelled = resolveTimelineMinimapPreview(
+    const labelled = previewPrompt(
       {
         id: "turn-3",
         rowIndex: 2,
@@ -236,7 +239,7 @@ describe("resolveTimelineMinimapPreview", () => {
       /^Use o1\. See \[model:codex\/o1\]\[docs\] and \[the new model:codex\/o1\]\. Then o1 again\. a+$/,
     );
 
-    const whole = resolveTimelineMinimapPreview(
+    const whole = previewPrompt(
       { id: "turn-2", rowIndex: 1, userText: cutAfterO1, assistantText: null },
       catalog,
     );

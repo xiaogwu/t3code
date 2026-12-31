@@ -55,6 +55,7 @@ function minimap(
 ) {
   return (
     <TimelineMinimap
+      environmentId={EnvironmentId.make("env-1")}
       scrollNode={scrollNode}
       hasPersistentGutter
       ref={createRef()}
