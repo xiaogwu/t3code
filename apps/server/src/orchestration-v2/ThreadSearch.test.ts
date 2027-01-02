@@ -411,7 +411,11 @@ it.layer(layerTest)("ThreadSearch", (it) => {
       // The matched message id lets the client reveal that exact message.
       assert.deepEqual(
         result.matches.map((match) => match.messageId),
-        [MessageId.make("both-user-new"), MessageId.make("assistant-only")],
+        [
+          MessageId.make("both-user-new"),
+          MessageId.make("captain-sent"),
+          MessageId.make("assistant-only"),
+        ],
       );
       // Archived is its own scope: only archived threads, still never deleted ones.
       const archived = yield* search.search({ query: "needle", scope: "archived" });

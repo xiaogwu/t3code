@@ -202,8 +202,12 @@ describe("DesktopPreReadyPlatform", () => {
     vi.stubEnv("T3CODE_DESKTOP_DEV_BUILD", "1");
     getSwitchValueMock.mockReturnValue("");
     let desktopEntry: string | undefined;
+    let stagedEntry = "";
     writeFileSyncMock.mockImplementation((path: string, contents: string) => {
-      if (path === "/xdg/applications/com.t3tools.T3Code.desktop") desktopEntry = contents;
+      if (path.endsWith(".tmp")) stagedEntry = String(contents);
+    });
+    renameSyncMock.mockImplementation((_from: string, to: string) => {
+      if (to === "/xdg/applications/com.t3tools.T3Code.desktop") desktopEntry = stagedEntry;
     });
 
     return Effect.scoped(
