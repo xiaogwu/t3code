@@ -2706,6 +2706,10 @@ describe("MessagesTimeline thread find", () => {
     const [staticProps] = useState(baseProps);
     const listRef = useRef<LegendListRef | null>(null);
     const follow = useTimelineFollow({
+      timelineMessages: [],
+      threadHistoryControls: undefined,
+      anchorRunSettled: true,
+      activeTurnInProgress: false,
       legendListRef: listRef,
       composerTimelineInset: 0,
       routeThreadKey,
@@ -2881,6 +2885,10 @@ describe("MessagesTimeline reopened thread", () => {
     const [staticProps] = useState(baseProps);
     const listRef = useRef<LegendListRef | null>(null);
     const follow = useTimelineFollow({
+      timelineMessages: [],
+      threadHistoryControls: undefined,
+      anchorRunSettled: true,
+      activeTurnInProgress: false,
       legendListRef: listRef,
       composerTimelineInset: 0,
       routeThreadKey,
@@ -3673,6 +3681,10 @@ it("follows the end and pages in a thread pop-out while the main window draws no
     const [staticProps] = useState(baseProps);
     const listRef = useRef<LegendListRef | null>(null);
     const follow = useTimelineFollow({
+      timelineMessages: [],
+      threadHistoryControls: undefined,
+      anchorRunSettled: true,
+      activeTurnInProgress: false,
       legendListRef: listRef,
       composerTimelineInset: 0,
       routeThreadKey,
