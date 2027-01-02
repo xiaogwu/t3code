@@ -28,7 +28,8 @@ Use `ProviderHost` instead of importing the server. Keep client exports browser 
   installer-owned binaries. Keep uploads outside the workspace.
 - Gate Stop on the provider's turn-start signal. Settle pending tools, subagents and requests
   on every exit. Check pending work and listening servers before recycling a process.
-- Report quota and rate limits as `usage_limit` with the reset time when known.
+- Report quota limits as `usage_limit` with the reset time when known. When the provider tells a
+  short rate limit apart, keep the ordinary failure class and set `rateLimited` on the event.
 - Bump `updatedAt` on every [manifest](../../apps/server/src/provider/model-manifest.json) edit.
   Replay real recordings through orchestration. Register every adapter in `adapterContract`.
 - OpenCode prelaunch (fork): `prelaunchCommand` runs a shell line to completion before T3-owned
@@ -45,3 +46,5 @@ Use `ProviderHost` instead of importing the server. Keep client exports browser 
   (probe health, start only if down). The session's model arrives as `T3_OPENCODE_MODEL`, unset
   when unknown, which means "do the setup". It is skipped when `serverUrl` points at an externally
   managed server.
+- A captain only talks and coordinates. Leave out T3's general instructions and remove the agent's own
+  tools where the provider allows it. Never narrow the modes of the threads it runs.

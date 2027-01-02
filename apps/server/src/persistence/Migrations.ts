@@ -618,6 +618,8 @@ export const migrationEntries = [
     "RunInstanceExecutionOrder",
     () => import("./Migrations/199_RunInstanceExecutionOrder.ts"),
   ],
+  // Upstream ships this as 193.
+  [200, "FewerTurnItemIndexes", () => import("./Migrations/200_FewerTurnItemIndexes.ts")],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);
