@@ -203,7 +203,8 @@ describe("DesktopPreReadyPlatform", () => {
     getSwitchValueMock.mockReturnValue("");
     let desktopEntry: string | undefined;
     let stagedEntry = "";
-    writeFileSyncMock.mockImplementation((path: string, contents: string) => {
+    readFileSyncMock.mockImplementation(() => "{}");
+    writeFileSyncMock.mockImplementation((path: string, contents: string | Buffer) => {
       if (path.endsWith(".tmp")) stagedEntry = String(contents);
     });
     renameSyncMock.mockImplementation((_from: string, to: string) => {
@@ -212,19 +213,14 @@ describe("DesktopPreReadyPlatform", () => {
 
     return Effect.scoped(
       Effect.gen(function* () {
+        const portalEntry = Promise.resolve().then(() => desktopEntry);
         yield* Layer.build(
-          DesktopPreReadyPlatform.layer.pipe(
-            Layer.provide(Layer.succeed(HostProcess.Platform, "linux")),
-            Layer.provide(
-              DesktopConfig.layerTest({
-                XDG_DATA_HOME: "/xdg",
-                APPIMAGE: "/Applications/current.AppImage",
-              }),
-            ),
-          ),
+          layerPrimaryLinuxStartup({
+            XDG_DATA_HOME: "/xdg",
+            APPIMAGE: "/Applications/current.AppImage",
+          }),
         );
-
-        assert.include(desktopEntry ?? "", "Name=T3 Code (Dev)");
+        assert.include((yield* Effect.promise(() => portalEntry)) ?? "", "Name=T3 Code (Dev)");
       }),
     ).pipe(Effect.ensuring(Effect.sync(() => vi.unstubAllEnvs())));
   });
